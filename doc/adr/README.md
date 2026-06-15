@@ -7,8 +7,8 @@
 | # | Décision | Statut |
 |---|---|---|
 | [0001](ADR-0001-adapters-inlines.md) | Adapters **inlinés** (le stable) ; `.ai/` = volatil — **pas** de matérialisation-vers-`.ai/` + pointeurs | ✅ Accepté |
-| 0002 | **Commandes** : packs **namespacés** + fragments additifs + sélection **par pack** | 🕓 à rédiger |
-| 0003 | **Stacks** : hiérarchie `kind`/`extends` + détection **file-driven** (B-épurée, zéro table JS) | 🕓 à rédiger |
+| [0002](ADR-0002-commandes-packs-namespaces.md) | **Commandes** : packs **namespacés** + fragments additifs + sélection **par pack** | ✅ Accepté |
+| [0003](ADR-0003-stacks-kind-extends-detection-file-driven.md) | **Stacks** : hiérarchie `kind`/`extends` + détection **file-driven** (B-épurée, zéro table JS) | ✅ Accepté |
 | 0004 | **Forge** : un **fragment** (pas une stack-fichier) + détection **suggestion seule** (SaaS + `/_git/`, opaque = on le dit) | 🕓 à rédiger |
 | 0005 | **Complétion guidée** : méta-ordre **résoudre/apprendre** + gel `.ai/resolved/<cmd>.md` | 🕓 à rédiger |
 
