@@ -77,7 +77,9 @@ jobs:
       - name: npm pack — tests/ et sorties ne doivent PAS être publiés
         run: |
           npm pack --dry-run 2>&1 | tee pack.log
-          if grep -Eq 'tests/|\.sync-out|\.ci-out|\.github/workflows|templates/' pack.log; then
+          # Ancré sur la RACINE (espace avant, format `npm notice <taille> <chemin>`) : interdit les dossiers
+          # racine tests/ et templates/ SANS faux-positiver le pack légitime commands/tests/.
+          if grep -Eq ' (tests|templates)/|\.sync-out|\.ci-out|\.github/workflows' pack.log; then
             echo "::error::Fichiers indésirables dans le package (voir pack.log)"; exit 1
           fi
           echo "Package OK — seuls conventions/ commands/ tools/ (+ README/HOWTO) sont publiés."
