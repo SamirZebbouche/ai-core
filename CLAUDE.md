@@ -112,6 +112,12 @@ Une tâche large ne se livre pas d'un bloc. L'IA la **découpe en lots cohérent
 avant le suivant). C'est la **gate humaine appliquée à la livraison**, pas seulement au design : le diff
 reste petit, donc relisible, donc réellement gaté. Annoncer ses lots à l'avance, puis s'y tenir.
 
+**Protocole de proposition de commits** (quand l'IA propose des commits que l'humain validera) :
+- **Au plus 2 commits proposés à la fois.** Au-delà, l'humain ne peut plus relire ni arbitrer sereinement.
+- **Stage le 1ᵉʳ commit** (`git add` de ses fichiers) : l'humain n'a pas à **trier *a posteriori*** quels
+  fichiers vont dans quel commit. *Stager ≠ committer* — ça **prépare**, ça ne franchit pas la gate
+  (cf. « jamais committer/pousser sans GO »).
+
 <!-- ───── global.md ───── -->
 # Constitution globale — s'applique PARTOUT
 
@@ -260,6 +266,23 @@ Heuristique de priorité du réfuteur : face au choix, **corriger le bug d'abord
 **sauf** quand le refacto **dérisque** le fix (le rend sûr ou possible). On ne laisse pas une régression
 attendre derrière du nettoyage esthétique. *(Cohérent avec « le refacto est déclenché par la friction » :
 un bug **est** une friction, et prioritaire.)*
+
+## 11. Un contrat public se conçoit *extensible* (pour ne jamais avoir à le casser)
+
+Un **contrat exposé** — API, signature publique, **nom de commande, clé de config, champ de frontmatter,
+arborescence générée** — est la **porte à sens unique par excellence** : dès que des consommateurs en
+dépendent, le **modifier** casse. La parade n'est pas « choisir parfaitement du premier coup » mais
+**concevoir pour l'ÉTENDRE de façon additive** (Open/Closed) :
+
+- **Additif, pas mutant** : ajouter (un pack, une clé, un champ optionnel) ne doit jamais *exiger* de
+  changer l'existant ; le défaut **tolère l'absence** du nouveau.
+- **Namespacer / versionner** ce qui peut entrer en collision (`/git:commit` ≠ `/craft:commit`) — résolu
+  **par construction**, pas par rename *a posteriori* (qui casserait les consommateurs).
+- **Réservé > permissif** : exposer le **minimum** ; un contrat large s'étend plus mal sans surprise.
+
+> Application de §3 : un contrat *conçu extensible* transforme une porte à sens unique (« l'étendre =
+> breaking ») en double sens (« l'étendre = additif »). Pour une **lib**, c'est non négociable —
+> **YAGNI ne s'applique pas à la *forme du contrat public*, seulement à l'*implémentation* derrière.**
 
 <!-- ───── taxonomy.md ───── -->
 # Taxonomie — où va quoi ? (le rangement EST une convention)
