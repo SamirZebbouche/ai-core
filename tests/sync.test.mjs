@@ -323,6 +323,14 @@ test('pack git : la stack forge github COLORE create-pr (fragment gh), et ne fui
   clean(dir); clean(d2);
 });
 
+test('extensibilité (§11) : ajouter le pack craft est ADDITIF — /craft:codify-rule namespacé, sans toucher git', () => {
+  const { dir } = sync(['--models', 'anthropic']);
+  assert.ok(existsSync(join(dir, '.claude', 'commands', 'craft', 'codify-rule.md')), 'craft/codify-rule manquante');
+  assert.ok(existsSync(join(dir, '.claude', 'commands', 'craft', 'audit-conventions.md')), 'craft/audit-conventions manquante');
+  assert.ok(existsSync(join(dir, '.claude', 'commands', 'git', 'commit.md')), 'le pack git ne doit pas être affecté (additif)');
+  clean(dir);
+});
+
 test('project-local reste À PLAT (bespoke, pas de pack) et toujours généré', () => {
   const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
   mkdirSync(join(dir, '.ai', 'commands', 'deploy'), { recursive: true });

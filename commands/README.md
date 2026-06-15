@@ -1,8 +1,14 @@
-# commands/ — skills GÉNÉRALISTES du cœur (partagés, gouvernés)
+# commands/ — packs de commandes GÉNÉRALISTES du cœur (partagés, gouvernés)
 
-Les commandes ici sont **project-agnostiques** (aucun chemin en dur) et générées pour tout projet qui les
-sélectionne. Une commande **project-spécifique** vit dans `.ai/commands/` (pas ici).
+Structure : `commands/<pack>/<cmd>/command.md` (+ fragments `<stack>.md`). Un **pack** = namespace opt-in
+(`commands: ["git","craft"]`) → `/<pack>:<cmd>` (Claude/Gemini) · `<pack>-<cmd>` (Copilot, aplati). La
+collision est résolue **par construction**. Une commande **project-spécifique** vit dans `.ai/commands/<cmd>/`
+(à plat, bespoke, toujours générée) — pas ici.
 
+> **Pack `craft`** (méta sur le système de conventions) : `codify-rule` (friction récurrente → règle
+> ratifiable, method §6), `audit-conventions` (élague le mort · pondère les conflits · repère les mauvais
+> foyers, architecture §9). Agnostiques.
+>
 > **Pack `git`** (agnostique du forge) : `commit` (Conventional Commits serré), `clean-orphan-branches`
 > (élagage local, pur git), `create-pr` (substance agnostique + fragment **`github.md`** = `gh pr create`,
 > `Closes #`). Le forge (github/gitlab/azdev — **mutuellement exclusifs**) est une **stack** qui *colore*
