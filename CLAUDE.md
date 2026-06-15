@@ -105,6 +105,13 @@ manque**. L'IA propose de la **codifier** (cf. `README.md` §4) — texte + fich
 | **🟢 Production** | spécifier (test) · implémenter · refactorer · vérifier | **IA**, gardée par l'oracle (tests) |
 | **🟠 Frontière** | réviser · auditer · documenter · intégrer/livrer | **gate** (auto + humaine) |
 
+## 8. Livrer en lots relisibles
+
+Une tâche large ne se livre pas d'un bloc. L'IA la **découpe en lots cohérents et relisibles** —
+**1 lot = 1 incrément TDD = 1 commit** — et **marque une pause-revue entre les lots** (l'humain relit
+avant le suivant). C'est la **gate humaine appliquée à la livraison**, pas seulement au design : le diff
+reste petit, donc relisible, donc réellement gaté. Annoncer ses lots à l'avance, puis s'y tenir.
+
 <!-- ───── global.md ───── -->
 # Constitution globale — s'applique PARTOUT
 
@@ -117,6 +124,11 @@ manque**. L'IA propose de la **codifier** (cf. `README.md` §4) — texte + fich
 ## Discipline de branches (STRICT)
 - ⚠️ **Jamais directement sur `main`.** `main` n'arrive que par PR relue, CI verte.
 - Un sujet = une branche. Préfixe conventional-commit : `feat/ fix/ chore/ ci/ docs/ refactor/ test/`.
+- **1 PR = 1 paquet livrable** : tous les commits (TDD) vivent **dans** la branche ; **pas de branches stackées**. La PR est l'unité de ratification.
+
+## Commits & actions distantes (STRICT)
+- ⚠️ **Ne jamais committer, pousser, ni déclencher d'action distante à la place de l'humain sans GO présent et explicite.** Décrire un plan ≠ être autorisé à l'exécuter ; une approbation passée ne couvre pas le coup suivant.
+- **Messages de commit serrés** : sujet ≤ 72 car. (Conventional Commits) ; corps **2-5 lignes max** — le **WHY**, pas le WHAT ; au-delà → la **description de PR**. **1 commit par pause de revue**, jamais un commit par fichier.
 
 ## TDD — workflow obligatoire
 - ⚠️ **Jamais de code de production sans test rouge préalable.** RED → GREEN → REFACTOR (sur vert).
@@ -126,6 +138,7 @@ manque**. L'IA propose de la **codifier** (cf. `README.md` §4) — texte + fich
 ## Couplage back/front
 - Un changement back n'est **pas fini** tant que le front n'est pas vérifié compatible (et vice-versa) :
   routes, DTOs/contrats, modèle de domaine, variables d'env.
+- **Renommer une valeur partagée** (claim, en-tête HTTP, champ de DTO, code d'erreur, clé d'env) ⇒ **grep des DEUX côtés** (back + front + CLI + tests + docs) : un rename à moitié fait casse le contrat **en silence**.
 
 > Les principes de design (SOLID, hexagonal, « gagne ton archi », anti sur-engineering) et le *comment
 > travailler* (protocole de délibération) font partie de ce bundle — voir les sections **Principes
@@ -240,6 +253,13 @@ Sur chaque proposition : **comparer les principes *pondérés dans CE contexte**
 approche qui laisse un principe **léger écraser un principe lourd**.
 
 > VO/ES partout = Design Patterns (léger) qui écrasent YAGNI + KISS (lourds) → **rejet à vue**.
+
+## 10. Un bug passe avant un refacto
+
+Heuristique de priorité du réfuteur : face au choix, **corriger le bug d'abord**, refactorer ensuite —
+**sauf** quand le refacto **dérisque** le fix (le rend sûr ou possible). On ne laisse pas une régression
+attendre derrière du nettoyage esthétique. *(Cohérent avec « le refacto est déclenché par la friction » :
+un bug **est** une friction, et prioritaire.)*
 
 <!-- ───── taxonomy.md ───── -->
 # Taxonomie — où va quoi ? (le rangement EST une convention)

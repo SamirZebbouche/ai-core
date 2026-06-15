@@ -89,13 +89,13 @@
 - [ ] **Remonter la stack .NET riche** de cvGenerator (procédure rich-vs-anemic, DI) dans `stacks/dotnet.md`.
 - [ ] **Bibliothèque de commandes *craft* au cœur** : aujourd'hui aucune commande cœur. **Candidats** = les commandes craft de cvGenerator (`/check`, `/watch`, `/create-pr`, `/clean-orphan-branches`) — **pas** project-spécifiques, seuls quelques **chemins** le sont. → les **migrer en commandes cœur** (fragments par stack pour `check`/`watch`). Le projet les **sélectionne** (`commands`). **~~⚠️ Gaté par la paramétrisation~~ → débloqué par la *complétion guidée*** (cf. 🧭 Modèle stabilisé) : le fragment découvre/confirme/fige les chemins au 1ᵉʳ run. *(Les commandes vraiment bespoke restent project-local opaques.)*
 
-**Bonnes pratiques captées sur cvGenerator** *(mémoire Claude perso → à **ratifier** au cœur ; c'est la boucle `method.md` §6 en vrai : friction → codifier → ratifier ; futur `/codify-rule`)* :
-- [ ] **Lots relisibles** → `method.md` : découper une tâche large en **lots cohérents relisibles** (1 lot = 1 commit TDD), **pause-review** entre lots. *(Prolonge la délibération + la gate humaine.)*
-- [ ] **Rename cross-stack** → enrichit `global.md` §Couplage back/front : renommer une **valeur partagée** (claim, header, champ DTO, code d'erreur) ⇒ **grep des DEUX côtés** (back + front + CLI + tests + docs), sinon rename silencieusement incomplet.
-- [ ] **Messages de commit serrés** → `global.md` (ou pack `git`) : sujet ≤ 72 (Conventional Commits), corps **2-5 lignes max** (le *WHY*, pas le *WHAT*) ; au-delà → description de PR. **1 commit par pause**, pas de split-by-file.
-- [ ] **Bug > refacto** → `meta/architecture-principles.md` : un **bug passe toujours avant** un refacto (sauf si le refacto dérisque le fix). Heuristique de priorité du réfuteur.
-- [ ] **Gate d'action (commit/push)** → `global.md`/`method.md` : ne jamais **committer** ni **pousser** (ni action distante) **à la place de l'humain** sans **GO présent explicite**. *Décrire un plan ≠ autoriser.* (Vécu cette session.)
-- [ ] **1 PR = 1 paquet livrable** → `global.md` : commits TDD **dans** la branche, **pas** de branches stackées. *(La partie « merge `main` = déploiement » reste **project-local** — c'est le CI/CD de cvGenerator, pas une règle cœur.)*
+**Bonnes pratiques captées sur cvGenerator** — **✅ ratifiées** (session `feat/roadmap-applys`) *(la boucle `method.md` §6 en vrai : friction → codifier → ratifier ; futur `/codify-rule`)* :
+- [x] ~~**Lots relisibles**~~ → `method.md` §8 : tâche large = **lots cohérents relisibles** (1 lot = 1 commit TDD), **pause-revue** entre lots.
+- [x] ~~**Rename cross-stack**~~ → `global.md` §Couplage : valeur partagée renommée ⇒ **grep des DEUX côtés** (back + front + CLI + tests + docs).
+- [x] ~~**Messages de commit serrés**~~ → `global.md` §Commits : sujet ≤ 72, corps 2-5 lignes (le *WHY*), **1 commit par pause**.
+- [x] ~~**Bug > refacto**~~ → `meta/architecture-principles.md` §10 : le bug d'abord, sauf si le refacto **dérisque** le fix.
+- [x] ~~**Gate d'action (commit/push)**~~ → `global.md` §Commits & actions distantes : jamais committer/pousser sans **GO explicite**. *(Vécu cette session.)*
+- [x] ~~**1 PR = 1 paquet livrable**~~ → `global.md` §Branches : commits TDD **dans** la branche, pas de branches stackées. *(« merge `main` = déploiement » reste project-local.)*
 
 ## 💡 Gros morceaux (plus tard)
 

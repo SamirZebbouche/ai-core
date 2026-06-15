@@ -106,3 +106,10 @@ Sur chaque proposition : **comparer les principes *pondérés dans CE contexte**
 approche qui laisse un principe **léger écraser un principe lourd**.
 
 > VO/ES partout = Design Patterns (léger) qui écrasent YAGNI + KISS (lourds) → **rejet à vue**.
+
+## 10. Un bug passe avant un refacto
+
+Heuristique de priorité du réfuteur : face au choix, **corriger le bug d'abord**, refactorer ensuite —
+**sauf** quand le refacto **dérisque** le fix (le rend sûr ou possible). On ne laisse pas une régression
+attendre derrière du nettoyage esthétique. *(Cohérent avec « le refacto est déclenché par la friction » :
+un bug **est** une friction, et prioritaire.)*

@@ -77,3 +77,10 @@ manque**. L'IA propose de la **codifier** (cf. `README.md` §4) — texte + fich
 | **🔵 Découverte** | comprendre · diagnostiquer · explorer · **décider/concevoir** | **humain** (IA assiste, ne décide pas) |
 | **🟢 Production** | spécifier (test) · implémenter · refactorer · vérifier | **IA**, gardée par l'oracle (tests) |
 | **🟠 Frontière** | réviser · auditer · documenter · intégrer/livrer | **gate** (auto + humaine) |
+
+## 8. Livrer en lots relisibles
+
+Une tâche large ne se livre pas d'un bloc. L'IA la **découpe en lots cohérents et relisibles** —
+**1 lot = 1 incrément TDD = 1 commit** — et **marque une pause-revue entre les lots** (l'humain relit
+avant le suivant). C'est la **gate humaine appliquée à la livraison**, pas seulement au design : le diff
+reste petit, donc relisible, donc réellement gaté. Annoncer ses lots à l'avance, puis s'y tenir.
