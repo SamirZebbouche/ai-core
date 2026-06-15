@@ -107,6 +107,37 @@ function detectStacks() {
   return ev;
 }
 
+// Host du remote, SANS identifiants (jamais fuiter un token d'une URL https://user:token@host/…).
+const gitHost = (url) => url.replace(/^[a-z][\w+.-]*:\/\//i, '').replace(/^[^@/]+@/, '').split(/[/:]/)[0];
+// Les forges RECONNUS (source unique). Un forge « disponible » = il a un fragment create-pr/<forge>.md
+// embarqué (sinon il est juste reconnu à la détection, fragment à contribuer). Cf. `--list`.
+const FORGES = ['github', 'gitlab', 'azdev', 'bitbucket'];
+const FORGE_HOSTS = [['github.com', 'github'], ['gitlab.com', 'gitlab'], ['bitbucket.org', 'bitbucket']];
+// Détecte le FORGE depuis le remote `origin`. NON file-driven, exprès : un forge SE LIT du remote (pas d'un
+// fichier projet). On ne détecte que ce que l'URL RÉVÈLE VRAIMENT :
+//   • host SaaS connu (github.com…) → CONFIANT ;
+//   • Azure DevOps via la signature de chemin `/_git/` (survit même à un host on-prem OPAQUE) → CONFIANT ;
+//   • remote présent mais host opaque (ex. GitLab on-prem `btvm231090`) → INCERTAIN { name:null } : on le DIT,
+//     l'humain ajoute (on ne DEVINE pas un forge depuis un host opaque — ce serait une fausse confiance).
+// Le forge = un nom activateur du fragment create-pr/<forge>.md, PAS une stack-fichier.
+function detectForge() {
+  const cfg = join(projectDir, '.git', 'config');
+  if (!existsSync(cfg)) return null;
+  let url = '';
+  try { const m = read(cfg).match(/\[remote "origin"\][^[]*?\burl\s*=\s*([^\r\n]+)/); url = m ? m[1].trim() : ''; } catch { return null; }
+  if (!url) return null;
+  const low = url.toLowerCase();
+  if (/\/_git\//.test(low) || low.includes('dev.azure.com') || low.includes('visualstudio.com')) return { name: 'azdev', proof: `remote origin → ${gitHost(url)} (signature /_git/)` };
+  const hit = FORGE_HOSTS.find(([h]) => low.includes(h));
+  if (hit) return { name: hit[1], proof: `remote origin → ${hit[0]}` };
+  return { name: null, proof: gitHost(url) }; // remote présent, forge non reconnu (host opaque) → on le DIT
+}
+// Détections (stacks file-driven) + le forge CONFIANT (suggestion seule). L'incertain n'entre PAS dans `stacks`
+// (on ne suggère pas un nom qu'on n'a pas reconnu) — il est signalé à part par `forgeNote`.
+function detectedWithForge() { const ev = detectStacks(); const f = detectForge(); if (f && f.name) ev[f.name] = f.proof; return ev; }
+// Convivial : la détection ne se tait pas, mais ne fait pas non plus la leçon — elle explique et oriente.
+const forgeNote = (f) => (f && !f.name) ? `\n💡 J'ai repéré un remote (${f.proof}) mais je ne reconnais pas son forge — souvent une instance on-prem au host neutre. Si tu utilises un forge supporté, ajoute-le à "stacks" et je colorerai /git:create-pr pour lui. Les forges disponibles : npx ai-core-sync --list.` : '';
+
 // Repère (honnêtement, chemin cité) les docs de convention courants : lexique, glossaire, ADR,
 // architecture, contributing… Pour que l'IA les considère : les pointer depuis un context (cf. taxonomy).
 function findConventionDocs() {
@@ -155,7 +186,7 @@ Seul le bloc <!-- ai-core:start … end --> est réécrit ; ta zone libre est pr
 }
 
 if (args.includes('--detect-config') || args.includes('--detectConfig') || args.includes('--detect')) {
-  const ev = detectStacks();
+  const ev = detectedWithForge();
   const detected = Object.keys(ev);
   console.log('Config ai-core suggérée (lecture seule — `--config` pour l\'écrire dans package.json) :\n');
   console.log('  "ai-core": {');
@@ -165,6 +196,7 @@ if (args.includes('--detect-config') || args.includes('--detectConfig') || args.
   if (detected.length) { console.log('Détections (vérifie — retire ce qui n\'est pas une vraie stack du projet) :'); for (const s of detected) console.log(`  - ${s}  ←  ${ev[s]}`); }
   else console.log('Aucune stack détectée — ajoute les tiennes (npx ai-core-sync --list).');
   console.log('Modèles : anthropic, gemini, copilot — retire ceux que tu n\'utilises pas (alias claude=anthropic).');
+  const note = forgeNote(detectForge()); if (note) console.log(note);
   process.exit(0);
 }
 
@@ -173,7 +205,7 @@ if (args.includes('--config')) {
   if (!existsSync(pkgPath)) { console.error('Pas de package.json à la racine — `npm init` d\'abord (ou `--detect-config` pour juste afficher).'); process.exit(1); }
   let raw, pkg;
   try { raw = read(pkgPath); pkg = JSON.parse(raw); } catch { console.error('package.json illisible / JSON invalide.'); process.exit(1); }
-  const ev = detectStacks();
+  const ev = detectedWithForge();
   const detected = Object.keys(ev);
   const cfg = pkg['ai-core'];
   let msg;
@@ -184,7 +216,7 @@ if (args.includes('--config')) {
     // ADDITIF : ajoute les stacks détectées absentes ; PRÉSERVE models & co.
     const cur = Array.isArray(cfg.stacks) ? cfg.stacks : [];
     const added = detected.filter((s) => !cur.includes(s));
-    if (!added.length) { console.log(`Bloc "ai-core" déjà à jour (stacks: ${cur.join(', ') || '—'}). Rien à ajouter.`); process.exit(0); }
+    if (!added.length) { console.log(`Bloc "ai-core" déjà à jour (stacks: ${cur.join(', ') || '—'}). Rien à ajouter.`); const n = forgeNote(detectForge()); if (n) console.log(n); process.exit(0); }
     cfg.stacks = [...cur, ...added];
     msg = `✅ Stacks ajoutées : ${added.join(', ')} (total: ${cfg.stacks.join(', ')}). models inchangés.`;
   }
@@ -192,6 +224,7 @@ if (args.includes('--config')) {
   writeFileSync(pkgPath, JSON.stringify(pkg, null, indent) + (raw.endsWith('\n') ? '\n' : ''));
   console.log(msg);
   if (detected.length) { console.log('Détections (vérifie/nettoie dans package.json) :'); for (const s of detected) console.log(`  - ${s}  ←  ${ev[s]}`); }
+  const note = forgeNote(detectForge()); if (note) console.log(note);
   console.log('Puis : npx ai-core-sync');
   process.exit(0);
 }
@@ -203,6 +236,10 @@ if (args.includes('--list')) {
   console.log('  stacks (cœur)      :', stackLabels.join(', ') || '—');
   const packLabels = subdirs(coreCommandsDir).map((p) => `${p} (${subdirs(join(coreCommandsDir, p)).join(', ') || '∅'})`);
   console.log('  packs (cœur)       :', packLabels.join(' · ') || '—');
+  // forge « disponible » = un fragment create-pr/<forge>.md est embarqué (✓) ; sinon juste reconnu à la détection.
+  const embeddedForges = new Set();
+  for (const p of subdirs(coreCommandsDir)) { const pr = join(coreCommandsDir, p, 'create-pr'); if (existsSync(pr)) for (const f of mdFiles(pr)) { const n = basename(f, '.md'); if (FORGES.includes(n)) embeddedForges.add(n); } }
+  console.log('  forges (create-pr) :', FORGES.map((f) => (embeddedForges.has(f) ? `${f} ✓` : f)).join(', '), ' (✓ = fragment embarqué ; sinon reconnu, fragment à contribuer · détecté via remote)');
   console.log('  commandes (projet) :', subdirs(localCommandsDir).join(', ') || '—');
   console.log('  contexts (projet)  :', mdFiles(contextsDir).map((f) => basename(f, '.md')).join(', ') || '—');
   process.exit(0);

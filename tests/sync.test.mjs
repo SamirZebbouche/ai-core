@@ -379,3 +379,51 @@ test('détection monorepo : react dans src/<front>/package.json est détecté (b
   assert.match(out, /react/, 'react attendu (via src/app-front/package.json)');
   clean(dir);
 });
+
+function withGitRemote(dir, url) {
+  mkdirSync(join(dir, '.git'), { recursive: true });
+  writeFileSync(join(dir, '.git', 'config'), `[remote "origin"]\n\turl = ${url}\n\tfetch = +refs/heads/*:refs/remotes/origin/*\n`);
+}
+
+test('détection forge : host SaaS connu (github.com) → suggéré, avec preuve', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
+  withGitRemote(dir, 'git@github.com:acme/app.git');
+  const { out } = sync(['--detect-config'], dir);
+  assert.match(out, /"stacks": \[[^\]]*"github"/, 'github doit entrer dans la suggestion stacks');
+  assert.match(out, /remote origin → github\.com/, 'doit citer le remote comme preuve');
+  clean(dir);
+});
+
+test('détection forge : Azure DevOps ON-PREM via la signature /_git/ (host opaque) → azdev quand même', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
+  withGitRemote(dir, 'https://btvm231090/tfs/Collection/Project/_git/app');
+  const { out } = sync(['--detect-config'], dir);
+  assert.match(out, /"stacks": \[[^\]]*"azdev"/, 'azdev détecté via /_git/ malgré un host opaque');
+  clean(dir);
+});
+
+test('détection forge : host OPAQUE (GitLab on-prem btvm231090) → INCERTAIN, oriente (convivial), PAS dans stacks', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
+  withGitRemote(dir, 'git@btvm231090:groupe/app.git');
+  const { out } = sync(['--detect-config'], dir);
+  assert.match(out, /ne reconnais pas son forge/i, 'doit signaler l\'incertitude, sans se taire');
+  assert.match(out, /btvm231090/, 'doit citer le remote opaque vu');
+  assert.match(out, /stacks.*--list|--list/i, 'doit orienter vers stacks + la liste des forges');
+  assert.match(out, /"stacks": \[\]/, 'un forge incertain ne doit PAS être injecté dans stacks');
+  clean(dir);
+});
+
+test('catalogue : --list liste les forges, github embarqué (✓) vs reconnus (fragment à contribuer)', () => {
+  const { dir, out } = sync(['--list']);
+  assert.match(out, /forges/i, 'la ligne forges doit exister');
+  assert.match(out, /github ✓/, 'github a un fragment create-pr embarqué → ✓');
+  assert.match(out, /gitlab/, 'les forges reconnus mais sans fragment restent listés');
+  clean(dir);
+});
+
+test('détection forge : pas de .git → aucun forge, aucune note (best-effort silencieux)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
+  const { out } = sync(['--detect-config'], dir);
+  assert.doesNotMatch(out, /forge NON reconnu|github|gitlab|azdev|bitbucket/, 'sans remote, ni forge ni note');
+  clean(dir);
+});
