@@ -4,7 +4,7 @@ kind: language
 detectFiles: ["*.csproj", "*.vbproj", "*.fsproj", "*.sln"]
 ---
 
-# Stack — .NET / C# (scoped : fichiers `.cs`)
+# Stack — .NET / C#
 
 > Règles de la stack .NET. (Exemple représentatif — à durcir/compléter par équipe via un context projet.)
 

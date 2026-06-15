@@ -5,7 +5,7 @@ detectFiles: ["tsconfig.json"]
 detectDependency: typescript
 ---
 
-# Stack — TypeScript (scoped : `.ts` / `.tsx`)
+# Stack — TypeScript
 
 > Règles du **langage** TypeScript, valables partout où il y a du TS. Un framework (React, Angular…)
 > les **étend** (`extends: typescript`) — il ajoute ses propres règles par-dessus, sans les répéter.

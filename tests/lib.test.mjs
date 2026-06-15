@@ -85,6 +85,16 @@ test('assemble: conventions → sommaire navigable + provenance, frontmatter ret
   assert.match(body, /<!-- ───── dotnet\.md ───── -->/);
   assert.doesNotMatch(body, /applyTo/);
 });
+test('assemble: applyTo → MÉTA-ORDRE de portée inliné (Claude/Gemini), pas pour le socle sans applyTo', () => {
+  const body = assembleConventions([
+    { name: 'global.md', content: '# Global\n- a' },                              // pas d'applyTo → pas de portée
+    { name: 'react.md', content: '---\napplyTo: ["**/*.ts", "**/*.tsx"]\n---\n# React\n- b' },
+  ]);
+  assert.match(body, /📌 \*\*Portée\*\*.*`\*\*\/\*\.ts`.*`\*\*\/\*\.tsx`/, 'le méta-ordre doit lister les globs d\'applyTo');
+  // le socle (global, sans applyTo) ne reçoit PAS de portée
+  const globalSection = body.slice(body.indexOf('global.md'), body.indexOf('react.md'));
+  assert.doesNotMatch(globalSection, /Portée/, 'une section sans applyTo ne doit pas être scopée');
+});
 test('assemble: commande injecte les fragments à {{stacks}} (ordre conservé)', () => {
   const body = assembleCommandBody('---\nd: x\n---\nPRE\n{{stacks}}\nPOST', ['# A\n- 1', '# B\n- 2']);
   assert.ok(body.indexOf('PRE') < body.indexOf('# A'));

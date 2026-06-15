@@ -49,6 +49,14 @@ test('stacks : --stacks dotnet produit dotnet.instructions.md avec applyTo en li
   clean(dir);
 });
 
+test('scope inliné : CLAUDE.md porte un MÉTA-ORDRE de portée dérivé d\'applyTo (pas d\'applyTo natif)', () => {
+  const { dir } = sync(['--models', 'anthropic', '--stacks', 'dotnet']);
+  const claude = readFileSync(join(dir, 'CLAUDE.md'), 'utf8');
+  assert.match(claude, /📌 \*\*Portée\*\*.*`\*\*\/\*\.cs`/, 'la section dotnet doit être scopée par un méta-ordre (**/*.cs)');
+  assert.doesNotMatch(claude, /^applyTo:/m, 'pas d\'applyTo natif inliné (Claude n\'a pas ce mécanisme)');
+  clean(dir);
+});
+
 test('Copilot : les clés INTERNES (kind/extends/detect*) ne FUITENT pas du FRONTMATTER (applyTo gardé)', () => {
   const { dir } = sync(['--models', 'copilot', '--stacks', 'react']); // react = kind/extends/detectDependency + tire typescript
   for (const name of ['react', 'typescript']) {
