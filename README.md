@@ -70,6 +70,7 @@ L'IA propose une règle → tu ratifies (PR) → bump de version → `npm update
 ## Partis pris
 
 - **Adapters générés committés** — un clone frais marche tout de suite ; le sync ne réécrit qu'un bloc balisé (`<!-- ai-core:start … end -->`), ta zone libre est préservée
+- **Conventions inlinées, pas de pointeurs vers `.ai/`** — le stable est **copié** dans chaque adapter : duplication **générée** (zéro drift, re-sync = cohérent) et **garantie** d'être en contexte. `.ai/` est réservé à *ton* volatil (contexts, commandes, gel runtime) ; mono-LLM → pas de `.ai/`. Pourquoi (et l'alternative écartée) : [ADR-0001](doc/adr/ADR-0001-adapters-inlines.md)
 - **Copilot/Gemini n'importent pas** de fichiers externes → leurs adapters sont bêtes, donc générés (coût : une étape de sync)
 - **Contexts project-local** — un submodule ne peut pas porter les fichiers du projet parent ; le sync recolle
 - **Interop gracieuse** — même méthode, horsepower différent (Claude = arbre agentique ; Copilot/Gemini = séquentiel)

@@ -60,19 +60,18 @@
 - **H1 (bientôt)** : packs = dossiers + frontmatter dans le cœur, sélection par config. Ajouter une stack/un pack = **des `.md`, zéro JS**.
 - **H2 (plus tard)** : packs = **paquets npm tiers** (`@toi/ai-core-pack-git`) découverts par ai-core = modèle **plugin**. Réalise la vision « entreprise B reprend le cœur craft de A ». YAGNI tant qu'il n'y a qu'un cœur — mais le seam H1 le rend trivial.
 
-**Références : cascade `@import › lien relatif › inline`** *(répond à la question parkée : oui, on matérialise dans `.ai/`)*
-- Le sync **matérialise le cœur utile dans `.ai/`** (chemin stable, committé) ; `node_modules` = **source**, jamais cible. Adapters = **pointeurs minces** quand c'est possible.
-- Par référence, le **meilleur mécanisme dispo** : ① `@import` (Claude/CLAUDE.md, **pas** les commandes) › ② lien relatif / méta-ordre (runtime) › ③ inline (filet garanti). *Diagramme : [`doc/lexique.md §F`](doc/lexique.md).*
-- Sépare dans `.ai/` la **zone matérialisée** (regénérable) de la **zone authored** (`contexts/`, `commands/`).
-- **Mono-LLM → `.ai/` disparaît** : le hub neutre ne vaut qu'en **multi-LLM** (1 source → N adapters). Un seul LLM → matérialiser/écrire **directement dans son dossier** (`.claude/` + `CLAUDE.md`), zéro indirection `.ai/`. *(Exception : commande **additive** = `.ai/commands/` reste l'atelier d'assemblage. Déjà en 🔒 Limites.)*
-- *(Implémentation future : ça **inverse** le sync actuel qui inline tout → chantier à part.)*
+**Références : cascade `@import › lien relatif › inline`** *(⚠️ nuancé par [ADR-0001](doc/adr/ADR-0001-adapters-inlines.md))*
+- **On NE matérialise PAS le cœur stable dans `.ai/`** (branche écartée — ADR-0001). Le stable reste **inliné** : duplication **générée** (zéro drift) + **garantie** d'être en contexte. La cascade est un **repli par référence PONCTUELLE**, pas un objectif de tout pousser dans `.ai/`.
+- Par référence, le **meilleur mécanisme dispo** : ① `@import` (Claude/CLAUDE.md, **pas** les commandes) › ② lien relatif / méta-ordre (runtime) › ③ inline (filet garanti, **défaut pour le stable**). *Diagramme : [`doc/lexique.md §F`](doc/lexique.md).*
+- **`.ai/` = volatil/authored/runtime** : `contexts/` (toi), `commands/` (atelier d'assemblage), `resolved/` (gel runtime). Pas la constitution.
+- **Mono-LLM → `.ai/` disparaît** : le hub neutre ne vaut qu'en **multi-LLM** ; un seul LLM → écrire **directement dans son dossier** (`.claude/` + `CLAUDE.md`).
 
 **Contexts ⟂ ADR (la boucle fermée)**
 - Un **context** = les **règles** d'un bounded context ; ses règles **architecturales** sont **adossées à un ADR** (qu'il pointe). **ADR** = le *pourquoi* (décision gated + branches tuées = sortie `method.md §5`) ; **context** = le *quoi* (la règle que le réfuteur applique, en citant l'ADR).
 - Boucle : **délibération → ADR → règle de context → réfuteur → (friction §6) → nouvel ADR.** *(Pas tout context n'a besoin d'un ADR — seulement les règles architecturales / portes à sens unique.)*
 - → **élève l'ADR** dans `taxonomy.md` : d'« une référence à pointer » à **épine dorsale des contexts**.
 
-**Décidé cette session (ratifié)** : ✅ **pack** · ✅ **pas de fallback JS** (détection = donnée, une source) · ✅ **détection B-épurée** (stack = fichier) · ✅ **complétion guidée** > param statique · ✅ **cascade `@import›lien›inline` + matérialisation `.ai/`** · ✅ **lexique dans `doc/`** (hors cœur).
+**Décidé cette session (ratifié)** : ✅ **pack** · ✅ **pas de fallback JS** (détection = donnée, une source) · ✅ **détection B-épurée** (stack = fichier) · ✅ **complétion guidée** > param statique · ✅ **cascade `@import›lien›inline`** (repli ponctuel — **PAS** de matérialisation du stable dans `.ai/`, cf. [ADR-0001](doc/adr/ADR-0001-adapters-inlines.md)) · ✅ **lexique dans `doc/`** (hors cœur).
 
 **Implémenté (session `feat/roadmap-applys`)** : 🛠️ **détection file-driven** (frontmatter `detectFiles`/`detectDependency`, plus de table JS — java/go/python/rust partent) · 🛠️ **hiérarchie `kind`/`extends`** (`react extends typescript`, tirage transitif + trace dans le log/`--list`/`--conventions`) · 🛠️ **stacks `typescript.md` + `react.md`** · 🛠️ **`templates/` retiré**. *Restent décidés-non-faits : complétion guidée, packs cœur, cascade/matérialisation `.ai/`.*
 
