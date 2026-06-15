@@ -78,15 +78,16 @@
 
 ## 🔜 Court terme
 
-- [ ] **Tag `v0.2.2`** (fix liens morts + `--import-commands`).
+- [ ] **Tag `v0.3.0`** — bundle le patch prévu (fix liens morts + `--import-commands`) **et** les features de cette session (moteur stacks `kind`/`extends`, détection file-driven, react/typescript). `package.json` déjà bumpé en `0.3.0`.
 - [ ] **Resserrer l'auto-suffisance** : *stacks / contexts = **zéro renvoi*** (ils partent SEULS chez Copilot, scopés) ; self-contain `global.md`. La taxonomy est encore molle là-dessus.
 - [ ] **`--conventions` trop étroit** : il rate `SETUP-AI`, `USER-JOURNEYS`, `ROADMAP`… → lister tous les `docs/*.md` ? rendre la regex configurable ?
-- [ ] **Doc-debt** : ~~**#5** README détection~~ (résolu : README simplifié, détection = donnée frontmatter) · ~~**#8** `templates/` mort~~ → **retiré** (l'extensibilité est native — un `.md`, pas un gabarit à maintenir ; grep anti-retour en CI) · **#9** versions : `package.json` = `v0.1.0` alors que les tags vont jusqu'à **v0.2.1** (à bumper ; lot hygiène).
+- [ ] **Doc-debt** : ~~**#5** README détection~~ (résolu : README simplifié, détection = donnée frontmatter) · ~~**#8** `templates/` mort~~ → **retiré** (l'extensibilité est native — un `.md`, pas un gabarit à maintenir ; grep anti-retour en CI) · ~~**#9** versions~~ → **résolu** : `package.json` bumpé `0.1.0` → **`0.3.0`** (les tags étaient à v0.2.1 + features de la session).
 
 ## 🟠 Cœur — contenu (gouverné par PR)
 
 - [x] ~~**Stack react/typescript** — **split** : `stacks/typescript.md` (langage) **+** `stacks/react.md` (framework, `extends: typescript`)~~ — **fait** (branche `feat/roadmap-applys`) : split depuis cvGenerator + moteur `kind`/`extends` (sélectionner `react` tire `typescript`) + détection **file-driven** (frontmatter `detect*`, table JS supprimée → java/go/python/rust partent). Logique pure dans `tools/lib/stacks.mjs`.
-- [ ] **Remonter la stack .NET riche** de cvGenerator (procédure rich-vs-anemic, DI) dans `stacks/dotnet.md`.
+- [x] ~~**Remonter la stack .NET riche** de cvGenerator (procédure rich-vs-anemic, DI)~~ — **fait** : `stacks/dotnet.md` enrichi (procédure rich-vs-anemic, DI, couche domaine, erreurs, nommage). **Généralisé** — l'exemple `Session`/CVSmithing spécifique reste pour le `.ai/contexts/` de cvGenerator (cf. 🎯 Adoption), pas le cœur.
+- [ ] **Frontmatter interne qui fuit chez Copilot** : `kind`/`extends`/`detect*` sont copiés verbatim dans les `.instructions.md` générés (Copilot ne lit que `applyTo`). Inoffensif mais pas propre → filtrer le frontmatter à la génération Copilot (ne garder que `applyTo`/`description`). *(Claude OK : `stripFrontmatter`.)*
 - [ ] **Bibliothèque de commandes *craft* au cœur** : aujourd'hui aucune commande cœur. **Candidats** = les commandes craft de cvGenerator (`/check`, `/watch`, `/create-pr`, `/clean-orphan-branches`) — **pas** project-spécifiques, seuls quelques **chemins** le sont. → les **migrer en commandes cœur** (fragments par stack pour `check`/`watch`). Le projet les **sélectionne** (`commands`). **~~⚠️ Gaté par la paramétrisation~~ → débloqué par la *complétion guidée*** (cf. 🧭 Modèle stabilisé) : le fragment découvre/confirme/fige les chemins au 1ᵉʳ run. *(Les commandes vraiment bespoke restent project-local opaques.)*
 
 **Bonnes pratiques captées sur cvGenerator** — **✅ ratifiées** (session `feat/roadmap-applys`) *(la boucle `method.md` §6 en vrai : friction → codifier → ratifier ; futur `/codify-rule`)* :
