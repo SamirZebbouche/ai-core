@@ -132,9 +132,9 @@ Usage : npx ai-core-sync [options]
 Options
   --models a,b     modèles cibles : anthropic, gemini, copilot   (défaut : tous ; alias claude=anthropic)
   --stacks a,b     stacks à inclure                              (défaut : auto-détectées, sinon aucune)
-  --commands a,b   commandes à générer                           (défaut : toutes)
+  --commands a,b   PACKS de commandes cœur à générer (git…)      (défaut : tous ; project-local toujours généré)
   --out DIR        dossier de sortie                             (défaut : racine du projet)
-  --list           catalogue : modèles / stacks / commandes disponibles
+  --list           catalogue : modèles / stacks / packs disponibles
   --detect-config  AFFICHE le bloc "ai-core" suggéré (lecture seule, stacks auto-détectées)
   --config         ÉCRIT/met à jour "ai-core" dans package.json (ADDITIF : ajoute les stacks détectées, garde tes models)
   --conventions    liste les conventions injectées (transparence) + repère tes docs de convention (lexique, ADR…)
@@ -142,12 +142,13 @@ Options
   --help           cette aide
 
 Config (package.json)
-  "ai-core": { "models": ["anthropic"], "stacks": ["dotnet","react"] }
+  "ai-core": { "models": ["anthropic"], "stacks": ["dotnet","react"], "commands": ["git"] }
 
 Project-local (sous .ai/)
   .ai/contexts/<ctx>.md             bounded contexts (règles locales)
-  .ai/commands/<cmd>/command.md     commande projet (+ <stack>.md = fragments ADDITIFS)
+  .ai/commands/<cmd>/command.md     commande projet À PLAT (+ <stack>.md = fragments ADDITIFS)
 
+Packs cœur namespacés : commands/<pack>/<cmd>/ → /<pack>:<cmd> (Claude/Gemini) · <pack>-<cmd> (Copilot, aplati)
 Génère (selon --models) : CLAUDE.md · GEMINI.md · .github/* · .claude/commands/* · .gemini/commands/*
 Seul le bloc <!-- ai-core:start … end --> est réécrit ; ta zone libre est préservée. Doc : HOWTO.md`);
   process.exit(0);
@@ -200,7 +201,8 @@ if (args.includes('--list')) {
   console.log('Catalogue ai-core');
   console.log('  modèles            :', MODELS.join(', '));
   console.log('  stacks (cœur)      :', stackLabels.join(', ') || '—');
-  console.log('  commandes (cœur)   :', subdirs(coreCommandsDir).join(', ') || '—');
+  const packLabels = subdirs(coreCommandsDir).map((p) => `${p} (${subdirs(join(coreCommandsDir, p)).join(', ') || '∅'})`);
+  console.log('  packs (cœur)       :', packLabels.join(' · ') || '—');
   console.log('  commandes (projet) :', subdirs(localCommandsDir).join(', ') || '—');
   console.log('  contexts (projet)  :', mdFiles(contextsDir).map((f) => basename(f, '.md')).join(', ') || '—');
   process.exit(0);
@@ -297,12 +299,16 @@ if (models.includes('copilot')) {
   for (const f of [...core.stacks, ...contexts]) write(join(outDir, '.github', 'instructions', `${basename(f, '.md')}.instructions.md`), headerAfterFrontmatter(read(f)));
 }
 
-// --- commandes (multi-techno, additives) ---
-const cmdSources = [...subdirs(coreCommandsDir).map((n) => [n, join(coreCommandsDir, n)]), ...subdirs(localCommandsDir).map((n) => [n, join(localCommandsDir, n)])];
-const byName = new Map();
-for (const [n, d] of cmdSources) { if (byName.has(n)) console.warn(`  ⚠️ commande '${n}' définie 2× (la locale écrase le cœur)`); byName.set(n, d); }
-const cmdSel = pick(argVal('--commands'), projectCfg().commands, [...byName.keys()]);
-if (cmdSel.missing.length) console.warn('  ⚠️ commande(s) inconnue(s) :', cmdSel.missing.join(', '));
+// --- commandes : packs cœur NAMESPACÉS (commands/<pack>/<cmd>/ → /<pack>:<cmd>) + project-local À PLAT.
+// Le pack est l'unité opt-in (`commands` = liste de packs). La collision est résolue PAR CONSTRUCTION
+// (/git:commit ≠ /craft:commit) : Claude/Gemini sous-dossier natif, Copilot aplati (<pack>-<cmd>).
+// Project-local (.ai/commands/<cmd>/) = bespoke, à plat, TOUJOURS généré (tes commandes, tu les as mises là).
+const corePacks = subdirs(coreCommandsDir);
+const packSel = pick(argVal('--commands'), projectCfg().commands, corePacks);
+if (packSel.missing.length) console.warn('  ⚠️ pack(s) de commandes inconnu(s) :', packSel.missing.join(', '));
+const commands = [];
+for (const pack of packSel.selected) for (const name of subdirs(join(coreCommandsDir, pack))) commands.push({ pack, name, dir: join(coreCommandsDir, pack, name) });
+for (const name of subdirs(localCommandsDir)) commands.push({ pack: null, name, dir: join(localCommandsDir, name) });
 
 function buildCommand(dir) {
   const cmdFile = join(dir, 'command.md');
@@ -313,21 +319,36 @@ function buildCommand(dir) {
 }
 
 let cmdWritten = 0;
-for (const name of cmdSel.selected) {
-  const cmd = buildCommand(byName.get(name));
+for (const { pack, name, dir } of commands) {
+  const cmd = buildCommand(dir);
   if (!cmd) continue;
   const targets = cmd.models.length ? models.filter((m) => cmd.models.map(normModel).includes(m)) : models;
   const fm = `---\ndescription: ${JSON.stringify(cmd.description)}\n---\n`;
-  if (targets.includes('anthropic')) write(join(outDir, '.claude', 'commands', `${name}.md`), fm + HEADER + cmd.body + '\n');
-  if (targets.includes('copilot')) write(join(outDir, '.github', 'prompts', `${name}.prompt.md`), fm + HEADER + cmd.body + '\n');
-  if (targets.includes('gemini')) write(join(outDir, '.gemini', 'commands', `${name}.toml`), `# GÉNÉRÉ par ai-core — édite commands/${name}/\ndescription = ${JSON.stringify(cmd.description)}\nprompt = '''\n${cmd.body}\n'''\n`);
+  const seg = pack ? [pack] : [];                       // sous-dossier de namespace (Claude/Gemini)
+  const flat = pack ? `${pack}-${name}` : name;          // Copilot : aplati (pas de namespace natif)
+  const src = pack ? `${pack}/${name}` : name;
+  if (targets.includes('anthropic')) write(join(outDir, '.claude', 'commands', ...seg, `${name}.md`), fm + HEADER + cmd.body + '\n');
+  if (targets.includes('copilot')) write(join(outDir, '.github', 'prompts', `${flat}.prompt.md`), fm + HEADER + cmd.body + '\n');
+  if (targets.includes('gemini')) write(join(outDir, '.gemini', 'commands', ...seg, `${name}.toml`), `# GÉNÉRÉ par ai-core — édite commands/${src}/\ndescription = ${JSON.stringify(cmd.description)}\nprompt = '''\n${cmd.body}\n'''\n`);
   if (targets.length) cmdWritten++;
 }
 
 // --- orphelins : signés ai-core, plus écrits ce run → PROPOSER (jamais supprimer) ---
 const orphans = [];
+// Scanne un dossier + ses sous-dossiers immédiats (1 niveau) — les commandes cœur sont namespacées (.claude/commands/<pack>/).
+const scanFiles = (dir, suf) => {
+  if (!existsSync(dir)) return [];
+  const out = [];
+  for (const f of readdirSync(dir)) {
+    const p = join(dir, f);
+    let isDir = false; try { isDir = statSync(p).isDirectory(); } catch { /* */ }
+    if (isDir) { for (const g of readdirSync(p).filter((x) => x.endsWith(suf))) out.push(join(p, g)); }
+    else if (f.endsWith(suf)) out.push(p);
+  }
+  return out;
+};
 const scanDirs = [[join(outDir, '.github', 'instructions'), '.instructions.md'], [join(outDir, '.claude', 'commands'), '.md'], [join(outDir, '.github', 'prompts'), '.prompt.md'], [join(outDir, '.gemini', 'commands'), '.toml']];
-for (const [dir, suf] of scanDirs) if (existsSync(dir)) for (const f of readdirSync(dir).filter((x) => x.endsWith(suf))) { const p = join(dir, f); if (!WRITTEN.has(resolve(p)) && aiSigned(p)) orphans.push(p); }
+for (const [dir, suf] of scanDirs) for (const p of scanFiles(dir, suf)) { if (!WRITTEN.has(resolve(p)) && aiSigned(p)) orphans.push(p); }
 const ADAPTERS = { anthropic: 'CLAUDE.md', gemini: 'GEMINI.md', copilot: join('.github', 'copilot-instructions.md') };
 for (const [m, relp] of Object.entries(ADAPTERS)) { if (models.includes(m)) continue; const p = join(outDir, relp); if (existsSync(p) && aiSigned(p)) orphans.push(p); }
 if (orphans.length) {

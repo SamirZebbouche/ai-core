@@ -290,22 +290,47 @@ test('catalogue : --list montre la hiérarchie framework → langage (react → 
   clean(dir);
 });
 
-test('pack git (cœur) : clean-orphan-branches & commit sont agnostiques (générés sans aucune stack)', () => {
+test('pack git (cœur) NAMESPACÉ : commit & clean-orphan-branches sous .claude/commands/git/ (/git:cmd)', () => {
   const { dir } = sync(['--models', 'anthropic']);
-  assert.ok(existsSync(join(dir, '.claude', 'commands', 'clean-orphan-branches.md')), 'clean-orphan-branches manquante');
-  assert.ok(existsSync(join(dir, '.claude', 'commands', 'commit.md')), 'commit manquante');
+  assert.ok(existsSync(join(dir, '.claude', 'commands', 'git', 'clean-orphan-branches.md')), 'git/clean-orphan-branches manquante');
+  assert.ok(existsSync(join(dir, '.claude', 'commands', 'git', 'commit.md')), 'git/commit manquante');
+  assert.ok(!existsSync(join(dir, '.claude', 'commands', 'commit.md')), 'le cœur ne doit PAS être à plat (namespacé sous git/)');
+  clean(dir);
+});
+
+test('namespacing : Copilot APLATIT (pas de namespace natif) → .github/prompts/git-commit.prompt.md', () => {
+  const { dir } = sync(['--models', 'copilot']);
+  assert.ok(existsSync(join(dir, '.github', 'prompts', 'git-commit.prompt.md')), 'Copilot doit aplatir en git-commit');
+  clean(dir);
+});
+
+test('sélection par PACK : --commands git inclut le pack, un pack inconnu est signalé', () => {
+  const { dir } = sync(['--models', 'anthropic', '--commands', 'git']);
+  assert.ok(existsSync(join(dir, '.claude', 'commands', 'git', 'commit.md')), 'pack git demandé → généré');
+  const { err } = sync(['--models', 'anthropic', '--commands', 'git,inexistant']);
+  assert.match(err, /pack.*inconnu/i, 'un pack inconnu doit être signalé');
   clean(dir);
 });
 
 test('pack git : la stack forge github COLORE create-pr (fragment gh), et ne fuite PAS sans elle', () => {
   const { dir } = sync(['--models', 'anthropic', '--stacks', 'github']);
-  const pr = readFileSync(join(dir, '.claude', 'commands', 'create-pr.md'), 'utf8');
+  const pr = readFileSync(join(dir, '.claude', 'commands', 'git', 'create-pr.md'), 'utf8');
   assert.match(pr, /gh pr create/, 'fragment github (mécanique gh) manquant');
   assert.match(pr, /WHY/, 'substance agnostique (le WHY) doit rester');
   const { dir: d2 } = sync(['--models', 'anthropic', '--stacks', 'dotnet']);
-  const pr2 = readFileSync(join(d2, '.claude', 'commands', 'create-pr.md'), 'utf8');
+  const pr2 = readFileSync(join(d2, '.claude', 'commands', 'git', 'create-pr.md'), 'utf8');
   assert.doesNotMatch(pr2, /gh pr create/, 'le fragment github ne doit pas fuiter sans la stack forge github');
   clean(dir); clean(d2);
+});
+
+test('project-local reste À PLAT (bespoke, pas de pack) et toujours généré', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
+  mkdirSync(join(dir, '.ai', 'commands', 'deploy'), { recursive: true });
+  writeFileSync(join(dir, '.ai', 'commands', 'deploy', 'command.md'), '---\ndescription: deploy\n---\nDéploie.\n');
+  sync(['--models', 'anthropic', '--commands', 'git'], dir); // sélectionne le pack git, mais le local reste
+  assert.ok(existsSync(join(dir, '.claude', 'commands', 'deploy.md')), 'la commande project-local doit rester à plat et toujours générée');
+  assert.ok(!existsSync(join(dir, '.claude', 'commands', 'git', 'deploy.md')), 'le project-local n\'est pas namespacé');
+  clean(dir);
 });
 
 test('détection non-dogmatique : react détecté hors src/ (nom de dossier arbitraire)', () => {
