@@ -350,6 +350,23 @@ test('extensibilité (§11) : ajouter le pack craft est ADDITIF — /craft:codif
   clean(dir);
 });
 
+test('complétion guidée : /tests:check GUIDE (lint+test par stack) + pattern de gel + composition des fragments', () => {
+  const { dir } = sync(['--models', 'anthropic', '--stacks', 'dotnet,react']);
+  const check = readFileSync(join(dir, '.claude', 'commands', 'tests', 'check.md'), 'utf8');
+  // intention + GUIDAGE : pour chaque stack, lint ET test
+  assert.match(check, /CHAQUE stack/i, 'doit guider : agir pour chaque stack/projet');
+  assert.match(check, /linter/i, 'doit ordonner de linter');
+  assert.match(check, /tester/i, 'doit ordonner de tester');
+  // pattern de complétion guidée (gel project-local) + RÉSOLUTION déterministe (verbatim)
+  assert.match(check, /\.ai\/resolved\/check\.md/, 'doit référencer le fichier gelé (project-local)');
+  assert.match(check, /1ᵉʳ run|résolu au/i, 'doit décrire le pattern résolu-au-1er-run');
+  assert.match(check, /verbatim/i, 'doit dire COMMENT résoudre le fichier gelé (exécuter verbatim) → déterminisme');
+  // composition : le COMMENT par stack vient des fragments
+  assert.match(check, /dotnet test/, 'fragment dotnet (comment) manquant');
+  assert.match(check, /vitest|npm run test/, 'fragment react (comment) manquant');
+  clean(dir);
+});
+
 test('project-local reste À PLAT (bespoke, pas de pack) et toujours généré', () => {
   const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
   mkdirSync(join(dir, '.ai', 'commands', 'deploy'), { recursive: true });

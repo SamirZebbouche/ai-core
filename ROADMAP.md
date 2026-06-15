@@ -109,7 +109,7 @@
 ## 💡 Gros morceaux (plus tard)
 
 - [ ] **🚧 Retravailler `audit` — ÉNORME feature, PR DÉDIÉE, pas encore spécifiée.** L'`/audit` à venir n'a **rien à voir** avec le petit `craft:audit-conventions` (hygiène de la constitution) — c'est une vraie feature d'**analyse** adossée à une **« Grille Radar & stratégie de contenu »** (source : `Téléchargements/Grille Radar & strat de contenu.xlsx`, à rapatrier dans le repo/`doc/` quand on l'attaque). **À cadrer en délibération avant tout code** ; sans doute son propre pack (`analyse`). *(Placeholder posé sur demande — périmètre non discuté, ne pas présumer.)*
-- [ ] **Paramétrisation des commandes** → **réorientée en *complétion guidée*** (cf. 🧭 Modèle stabilisé) : plutôt qu'un schéma de params statique dans `package.json`, le fragment fait **découvrir + confirmer + figer** le concret (chemins) au 1ᵉʳ run. *(Reste à spécifier le format figé en project-local.)*
+- [~] **Complétion guidée** (ex-« paramétrisation des commandes ») — **pattern posé + démontré** par `tests/check` : c'est un **méta-ordre** (runtime/LLM, **zéro code sync**), pas un schéma de params. Le fragment fait **découvrir + confirmer + geler** le concret au 1ᵉʳ run. **Format figé décidé** : `.ai/resolved/<cmd>.md` (zone runtime, distincte de `.ai/commands/` authored & de la sortie du sync). **Reste** : `/watch` (même oracle en boucle rapide) ; affiner l'essence de chaque commande (l'intention guide la découverte — ex. `/check` = *l'oracle/verdict complet*, pas « une commande de test »).
 - [ ] **`--config` préserve le formatage** de `package.json` (insert chirurgical au lieu de `JSON.stringify` qui reflow les tableaux).
 - [ ] **npm publish** au deliver (si un registry est voulu ; aujourd'hui : GitHub Release seule).
 

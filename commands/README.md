@@ -5,6 +5,10 @@ Structure : `commands/<pack>/<cmd>/command.md` (+ fragments `<stack>.md`). Un **
 collision est résolue **par construction**. Une commande **project-spécifique** vit dans `.ai/commands/<cmd>/`
 (à plat, bespoke, toujours générée) — pas ici.
 
+> **Pack `tests`** : `check` — **l'oracle** : produit le verdict « est-ce vert ? » (tests + types + lint +
+> build). Démontre la **complétion guidée** : le concret (commandes réelles) est *découvert + confirmé* au
+> 1ᵉʳ run et **gelé** dans `.ai/resolved/check.md` (zone runtime, distincte de `.ai/commands/`), déterministe ensuite.
+>
 > **Pack `craft`** (méta sur le système de conventions) : `codify-rule` (friction récurrente → règle
 > ratifiable, method §6), `audit-conventions` (élague le mort · pondère les conflits · repère les mauvais
 > foyers, architecture §9). Agnostiques.
