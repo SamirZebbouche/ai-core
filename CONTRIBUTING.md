@@ -45,7 +45,7 @@ commands/<pack>/<cmd>/
 
 ## Recette — ajouter un **forge** (GitHub/GitLab/Azure DevOps…)
 
-Un forge **n'est pas une stack-fichier** : c'est un **fragment** `commands/<pack>/create-pr/<forge>.md` (la mécanique `gh`/`glab`/`az`) **+** un nom dans `FORGES` (`tools/sync-ai.mjs`). La détection (best-effort) lit le remote `origin` : host SaaS connu, ou Azure DevOps via la signature `/_git/`. Host opaque (on-prem) → non deviné, la détection invite à le déclarer. Cf. [`doc/fournisseurs.md`](doc/fournisseurs.md).
+Un forge **n'est pas une stack-fichier** : c'est un **fragment** `commands/<pack>/create-pr/<forge>.md` (la mécanique `gh`/`glab`/`az`) **+** un nom dans `FORGES` (`tools/sync-ai.mjs`). La détection (best-effort) lit le remote `origin` : host SaaS connu, ou Azure DevOps via la signature `/_git/`. Host opaque (on-prem) → non deviné, la détection invite à le déclarer. Cf. [`docs/fournisseurs.md`](docs/fournisseurs.md).
 
 ## Pattern — **complétion guidée** (concret projet, sans le coder en dur)
 
@@ -60,4 +60,4 @@ Zone `.ai/resolved/` = **gelée au runtime**, distincte de `.ai/commands/` (auth
 
 Avant de poser une règle, applique la **taxonomy** : universelle → `global`/`meta` · techno → `stacks/<x>` · projet → `.ai/contexts/` (project-local) · référence → context-pointeur. Détails : [`conventions/meta/taxonomy.md`](conventions/meta/taxonomy.md).
 
-**Pour aller plus loin** : [`doc/lexique.md`](doc/lexique.md) (vocabulaire) · [`doc/fournisseurs.md`](doc/fournisseurs.md) (par outil) · [`conventions/method.md`](conventions/method.md) (méthode) · [`HOWTO.md`](HOWTO.md) (côté consommateur).
+**Pour aller plus loin** : [`docs/lexique.md`](docs/lexique.md) (vocabulaire) · [`docs/fournisseurs.md`](docs/fournisseurs.md) (par outil) · [`conventions/method.md`](conventions/method.md) (méthode) · [`HOWTO.md`](HOWTO.md) (côté consommateur).

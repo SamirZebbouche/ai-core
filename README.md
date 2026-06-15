@@ -4,7 +4,7 @@ Partager la méthode de travail avec l'IA (Claude, Copilot, Gemini) entre projet
 
 Un **cœur versionné** (`conventions/`) → un sync qui génère les adapters (`CLAUDE.md`, `.github/copilot-instructions.md`, `GEMINI.md`). L'IA délibère avant de proposer ; les règles grandissent par la friction et sont ratifiées par PR.
 
-→ [Pourquoi on a fait ça — l'histoire](doc/HISTOIRE.md)
+→ [Pourquoi on a fait ça — l'histoire](docs/HISTOIRE.md)
 
 ---
 
@@ -71,7 +71,7 @@ L'IA propose une règle → tu ratifies (PR) → bump de version → `npm update
 ## Partis pris
 
 - **Adapters générés committés** — un clone frais marche tout de suite ; le sync ne réécrit qu'un bloc balisé (`<!-- ai-core:start … end -->`), ta zone libre est préservée
-- **Conventions inlinées, pas de pointeurs vers `.ai/`** — le stable est **copié** dans chaque adapter : duplication **générée** (zéro drift, re-sync = cohérent) et **garantie** d'être en contexte. `.ai/` est réservé à *ton* volatil (contexts, commandes, gel runtime) ; mono-LLM → pas de `.ai/`. Pourquoi (et l'alternative écartée) : [ADR-0001](doc/adr/ADR-0001-adapters-inlines.md)
+- **Conventions inlinées, pas de pointeurs vers `.ai/`** — le stable est **copié** dans chaque adapter : duplication **générée** (zéro drift, re-sync = cohérent) et **garantie** d'être en contexte. `.ai/` est réservé à *ton* volatil (contexts, commandes, gel runtime) ; mono-LLM → pas de `.ai/`. Pourquoi (et l'alternative écartée) : [ADR-0001](docs/adr/ADR-0001-adapters-inlines.md)
 - **Copilot/Gemini n'importent pas** de fichiers externes → leurs adapters sont bêtes, donc générés (coût : une étape de sync)
 - **Contexts project-local** — un submodule ne peut pas porter les fichiers du projet parent ; le sync recolle
 - **Interop gracieuse** — même méthode, horsepower différent (Claude = arbre agentique ; Copilot/Gemini = séquentiel)
@@ -91,4 +91,4 @@ npm run sync    # démo : génère dans .sync-out/ (gitignoré)
 
 Contribuer une règle = **PR sur ce repo** (l'IA propose, l'humain ratifie, bump de version). `npm update` dans les projets consommateurs. **Recettes (ajouter une stack / un pack / un forge) : [CONTRIBUTING.md](CONTRIBUTING.md).**
 
-**Pour aller plus loin :** [`method.md`](conventions/method.md) · [`architecture-principles.md`](conventions/meta/architecture-principles.md) · [`taxonomy.md`](conventions/meta/taxonomy.md) · [Lexique interne](doc/lexique.md) · [Spécificités par fournisseur](doc/fournisseurs.md)
+**Pour aller plus loin :** [`method.md`](conventions/method.md) · [`architecture-principles.md`](conventions/meta/architecture-principles.md) · [`taxonomy.md`](conventions/meta/taxonomy.md) · [Lexique interne](docs/lexique.md) · [Spécificités par fournisseur](docs/fournisseurs.md)

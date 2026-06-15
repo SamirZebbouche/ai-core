@@ -6,7 +6,7 @@
 > *même méthode, horsepower différent — pas « tous pareils », mais « tous la même méthode, chacun à son niveau ».*
 > Ce doc est la **matrice** de ces différences.
 >
-> Il vit dans `doc/` (hors cœur, **non embarqué**) : il décrit comment ai-core **fabrique**, pas une règle
+> Il vit dans `docs/` (hors cœur, **non embarqué**) : il décrit comment ai-core **fabrique**, pas une règle
 > à injecter chez le consommateur. Voir [`lexique.md` §F](lexique.md) pour la **cascade** de résolution des références.
 
 ## La matrice
