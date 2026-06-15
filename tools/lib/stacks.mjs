@@ -6,6 +6,10 @@
 
 import { fmField, fmList } from './text.mjs';
 
+// Clés de frontmatter INTERNES à ai-core (méta de stack) — à NE PAS laisser fuiter chez le consommateur
+// (Copilot recopie le frontmatter verbatim ; il ne lit qu'applyTo). Étendre cette liste = additif (§11).
+export const STACK_META_KEYS = ['kind', 'extends', 'detectFiles', 'detectDependency'];
+
 // Lit la métadonnée d'une stack depuis son frontmatter brut.
 //   kind             : 'language' (défaut) | 'framework'
 //   extends          : le langage qu'un framework étend (react → typescript)

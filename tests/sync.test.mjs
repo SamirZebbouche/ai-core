@@ -49,6 +49,17 @@ test('stacks : --stacks dotnet produit dotnet.instructions.md avec applyTo en li
   clean(dir);
 });
 
+test('Copilot : les clés INTERNES (kind/extends/detect*) ne FUITENT pas du FRONTMATTER (applyTo gardé)', () => {
+  const { dir } = sync(['--models', 'copilot', '--stacks', 'react']); // react = kind/extends/detectDependency + tire typescript
+  for (const name of ['react', 'typescript']) {
+    const c = readFileSync(join(dir, '.github', 'instructions', `${name}.instructions.md`), 'utf8');
+    assert.match(c, /^---\r?\napplyTo:/, `${name} : applyTo doit rester en tête`);
+    const fm = (c.match(/^---\r?\n([\s\S]*?)\r?\n---/) || [, ''])[1]; // SEUL le frontmatter (le corps peut citer "extends:" en prose)
+    assert.doesNotMatch(fm, /kind:|extends:|detectFiles:|detectDependency:/, `${name} : aucune clé interne ne doit fuiter du frontmatter`);
+  }
+  clean(dir);
+});
+
 test('zone managée : un re-sync préserve la zone libre et ne duplique pas le bloc', () => {
   const { dir } = sync(['--models', 'anthropic']);
   const claude = join(dir, 'CLAUDE.md');

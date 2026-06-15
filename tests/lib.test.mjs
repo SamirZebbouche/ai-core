@@ -3,7 +3,7 @@
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { stripFrontmatter, fmField, fmList, firstH1, slugify } from '../tools/lib/text.mjs';
+import { stripFrontmatter, fmField, fmList, firstH1, slugify, dropFrontmatterKeys } from '../tools/lib/text.mjs';
 import { managedBlock, MARK_START, MARK_END } from '../tools/lib/managed.mjs';
 import { assembleConventions, assembleCommandBody } from '../tools/lib/assemble.mjs';
 import { MODELS, normModel, pick } from '../tools/lib/select.mjs';
@@ -19,6 +19,14 @@ test('text: fmField / fmList extraient description et listes', () => {
   assert.equal(fmField(s, 'description'), 'Hello');
   assert.deepEqual(fmList(s, 'models'), ['anthropic', 'copilot']);
   assert.deepEqual(fmList(s, 'absent'), []);
+});
+test('text: dropFrontmatterKeys retire les clés ciblées, garde le reste + le corps', () => {
+  const s = '---\napplyTo: "**/*.tsx"\nkind: framework\nextends: typescript\ndetectDependency: react\n---\n# React\n- a';
+  const out = dropFrontmatterKeys(s, ['kind', 'extends', 'detectDependency']);
+  assert.match(out, /applyTo: "\*\*\/\*\.tsx"/, 'applyTo doit rester');
+  assert.doesNotMatch(out, /kind:|extends:|detectDependency:/, 'les clés internes doivent partir');
+  assert.match(out, /# React\n- a/, 'le corps est préservé');
+  assert.equal(dropFrontmatterKeys('pas de frontmatter', ['kind']), 'pas de frontmatter', 'sans frontmatter → inchangé');
 });
 test('text: firstH1 prend le premier titre de niveau 1', () => {
   assert.equal(firstH1('## sous\n# Le Titre\n# autre'), 'Le Titre');
