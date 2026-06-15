@@ -6,7 +6,7 @@
 
 ## 📖 Glossaire (vocabulaire verrouillé — pour ne plus s'emmêler)
 
-> 📖 **Source canonique : [`doc/lexique.md`](doc/lexique.md)** (hors cœur, non embarqué). Rappel rapide ci-dessous ; **en cas de conflit, le lexique fait foi.**
+> 📖 **Source canonique : [`docs/lexique.md`](docs/lexique.md)** (hors cœur, non embarqué). Rappel rapide ci-dessous ; **en cas de conflit, le lexique fait foi.**
 
 | Terme | C'est… | Où |
 |---|---|---|
@@ -34,7 +34,7 @@
 
 ## 🧭 Modèle stabilisé — commandes · stacks · extensibilité *(session 12/06)*
 
-> Vocabulaire canonique : **[`doc/lexique.md`](doc/lexique.md)** (hors cœur, **non embarqué**). Ci-dessous, les décisions.
+> Vocabulaire canonique : **[`docs/lexique.md`](docs/lexique.md)** (hors cœur, **non embarqué**). Ci-dessous, les décisions.
 
 **Commandes : packs = namespaces (la collision, résolue *par construction*)**
 - Un **pack** = namespace de commandes par domaine, **opt-in** (`commands`), **agnostique par construction**.
@@ -60,9 +60,9 @@
 - **H1 (bientôt)** : packs = dossiers + frontmatter dans le cœur, sélection par config. Ajouter une stack/un pack = **des `.md`, zéro JS**.
 - **H2 (plus tard)** : packs = **paquets npm tiers** (`@toi/ai-core-pack-git`) découverts par ai-core = modèle **plugin**. Réalise la vision « entreprise B reprend le cœur craft de A ». YAGNI tant qu'il n'y a qu'un cœur — mais le seam H1 le rend trivial.
 
-**Références : cascade `@import › lien relatif › inline`** *(⚠️ nuancé par [ADR-0001](doc/adr/ADR-0001-adapters-inlines.md))*
+**Références : cascade `@import › lien relatif › inline`** *(⚠️ nuancé par [ADR-0001](docs/adr/ADR-0001-adapters-inlines.md))*
 - **On NE matérialise PAS le cœur stable dans `.ai/`** (branche écartée — ADR-0001). Le stable reste **inliné** : duplication **générée** (zéro drift) + **garantie** d'être en contexte. La cascade est un **repli par référence PONCTUELLE**, pas un objectif de tout pousser dans `.ai/`.
-- Par référence, le **meilleur mécanisme dispo** : ① `@import` (Claude/CLAUDE.md, **pas** les commandes) › ② lien relatif / méta-ordre (runtime) › ③ inline (filet garanti, **défaut pour le stable**). *Diagramme : [`doc/lexique.md §F`](doc/lexique.md).*
+- Par référence, le **meilleur mécanisme dispo** : ① `@import` (Claude/CLAUDE.md, **pas** les commandes) › ② lien relatif / méta-ordre (runtime) › ③ inline (filet garanti, **défaut pour le stable**). *Diagramme : [`docs/lexique.md §F`](docs/lexique.md).*
 - **`.ai/` = volatil/authored/runtime** : `contexts/` (toi), `commands/` (atelier d'assemblage), `resolved/` (gel runtime). Pas la constitution.
 - **Mono-LLM → `.ai/` disparaît** : le hub neutre ne vaut qu'en **multi-LLM** ; un seul LLM → écrire **directement dans son dossier** (`.claude/` + `CLAUDE.md`).
 
@@ -71,7 +71,7 @@
 - Boucle : **délibération → ADR → règle de context → réfuteur → (friction §6) → nouvel ADR.** *(Pas tout context n'a besoin d'un ADR — seulement les règles architecturales / portes à sens unique.)*
 - → **élève l'ADR** dans `taxonomy.md` : d'« une référence à pointer » à **épine dorsale des contexts**.
 
-**Décidé cette session (ratifié)** : ✅ **pack** · ✅ **pas de fallback JS** (détection = donnée, une source) · ✅ **détection B-épurée** (stack = fichier) · ✅ **complétion guidée** > param statique · ✅ **cascade `@import›lien›inline`** (repli ponctuel — **PAS** de matérialisation du stable dans `.ai/`, cf. [ADR-0001](doc/adr/ADR-0001-adapters-inlines.md)) · ✅ **lexique dans `doc/`** (hors cœur).
+**Décidé cette session (ratifié)** : ✅ **pack** · ✅ **pas de fallback JS** (détection = donnée, une source) · ✅ **détection B-épurée** (stack = fichier) · ✅ **complétion guidée** > param statique · ✅ **cascade `@import›lien›inline`** (repli ponctuel — **PAS** de matérialisation du stable dans `.ai/`, cf. [ADR-0001](docs/adr/ADR-0001-adapters-inlines.md)) · ✅ **lexique dans `docs/`** (hors cœur).
 
 **Implémenté (session `feat/roadmap-applys`)** : 🛠️ **détection file-driven** (frontmatter `detectFiles`/`detectDependency`, plus de table JS — java/go/python/rust partent) · 🛠️ **hiérarchie `kind`/`extends`** (`react extends typescript`, tirage transitif + trace dans le log/`--list`/`--conventions`) · 🛠️ **stacks `typescript.md` + `react.md`** · 🛠️ **`templates/` retiré**. *Restent décidés-non-faits : complétion guidée, packs cœur, cascade/matérialisation `.ai/`.*
 
@@ -108,14 +108,14 @@
 
 ## 💡 Gros morceaux (plus tard)
 
-- [ ] **🚧 Retravailler `audit` — ÉNORME feature, PR DÉDIÉE, pas encore spécifiée.** L'`/audit` à venir n'a **rien à voir** avec le petit `craft:audit-conventions` (hygiène de la constitution) — c'est une vraie feature d'**analyse** adossée à une **« Grille Radar & stratégie de contenu »** (source : `Téléchargements/Grille Radar & strat de contenu.xlsx`, à rapatrier dans le repo/`doc/` quand on l'attaque). **À cadrer en délibération avant tout code** ; sans doute son propre pack (`analyse`). *(Placeholder posé sur demande — périmètre non discuté, ne pas présumer.)*
+- [ ] **🚧 Retravailler `audit` — ÉNORME feature, PR DÉDIÉE, pas encore spécifiée.** L'`/audit` à venir n'a **rien à voir** avec le petit `craft:audit-conventions` (hygiène de la constitution) — c'est une vraie feature d'**analyse** adossée à une **« Grille Radar & stratégie de contenu »** (source : `Téléchargements/Grille Radar & strat de contenu.xlsx`, à rapatrier dans le repo/`docs/` quand on l'attaque). **À cadrer en délibération avant tout code** ; sans doute son propre pack (`analyse`). *(Placeholder posé sur demande — périmètre non discuté, ne pas présumer.)*
 - [x] ~~**Complétion guidée**~~ (ex-« paramétrisation des commandes ») — **fait** : méta-ordre (runtime/LLM, **zéro code sync**), pas un schéma de params. Pattern **résoudre / apprendre** : si `.ai/resolved/<cmd>.md` existe → **exécute verbatim** (déterministe) ; sinon **découvre + confirme + gèle** au format `- <stack> : <cmd>`. Zone `.ai/resolved/` (runtime, ≠ `.ai/commands/` authored & sortie sync). Démontré par **3 commandes à essences distinctes** (ne pas conflé) : `tests:check` (oracle, **verdict complet** à la demande) · `tests:live-test` (**tests en continu**, inner loop) · `run:watch` (lancer l'**app en dev**/hot-reload). Clé : le squelette **guide intention + action** (« pour chaque stack : … »), la **composition** (fragments) fournit le comment. Guide contributeur : `CONTRIBUTING.md`.
 - [ ] **`--config` préserve le formatage** de `package.json` (insert chirurgical au lieu de `JSON.stringify` qui reflow les tableaux).
 - [ ] **npm publish** au deliver (si un registry est voulu ; aujourd'hui : GitHub Release seule).
 
 ## 🔒 Limites connues (pas actionnables côté ai-core)
 
-- **Duplication des commandes par modèle** : aucun outil ne lit-à-travers une référence **statique (`@import`, Claude seul)** → **recopies forcées** d'UNE source (sans drift). Symlinks non viables (Windows/git/assemblage multi-fichiers). **Nuance (12/06)** : un **méta-ordre runtime** (« lis tel fichier et exécute-le ») contourne ça sur **tous** les outils, pour le **volatil / conditionnel / la composition project-local** — au prix du **non-déterminisme** + **chemin valide au runtime** (donc **pas** vers le cœur en `node_modules`). → recopies forcées **seulement** quand la **garantie d'inline** est requise (stable, toujours-requis). Cf. `doc/lexique.md` §F.
+- **Duplication des commandes par modèle** : aucun outil ne lit-à-travers une référence **statique (`@import`, Claude seul)** → **recopies forcées** d'UNE source (sans drift). Symlinks non viables (Windows/git/assemblage multi-fichiers). **Nuance (12/06)** : un **méta-ordre runtime** (« lis tel fichier et exécute-le ») contourne ça sur **tous** les outils, pour le **volatil / conditionnel / la composition project-local** — au prix du **non-déterminisme** + **chemin valide au runtime** (donc **pas** vers le cœur en `node_modules`). → recopies forcées **seulement** quand la **garantie d'inline** est requise (stable, toujours-requis). Cf. `docs/lexique.md` §F.
 - **Valeur de `.ai/commands/` (et de `--consolidate`) conditionnelle** : utile en **multi-LLM** (une source → N copies sans drift) **ou** pour l'**additif** (fragments = dossier obligatoire). En **mono-LLM + commande simple** → indirection pure ; autant garder `.claude/commands/` à la main. ai-core ne force pas. *(Le « réemploi » est à la génération, pas à la lecture.)*
 - **Project-local = OPAQUE** : ai-core **n'interfère JAMAIS avec le contenu** d'une commande projet. `--consolidate` la **déplace + redistribue verbatim** (pas de parsing, pas de décomposition, on se moque du contenu).
 - **Fragments `<stack>.md` (additif) = commandes du CŒUR uniquement** : une commande **généraliste** (`commands/`) s'assemble depuis des fragments stack-spécifiques et **s'adapte aux stacks détectées** (ex. un `/check` *cœur* = `dotnet.md` + `react.md`). → Un `/check` fragmenté serait une **commande cœur** (futur, cf. complétion guidée), **jamais** du project-local.

@@ -1,12 +1,12 @@
 # Lexique — ai-core (vocabulaire pour *développer l'outil*)
 
-> ⚠️ **Ce lexique décrit ai-core *lui-même*, pas l'application cible.** Il vit dans `doc/` **exprès** :
+> ⚠️ **Ce lexique décrit ai-core *lui-même*, pas l'application cible.** Il vit dans `docs/` **exprès** :
 > il ne doit **jamais** migrer dans `conventions/`, sinon le sync l'injecterait dans le `CLAUDE.md` de
 > *chaque* projet consommateur — qui n'a que faire de nos « packs », « fragments » ou « adapters ».
 >
 > *C'est le test de [`conventions/meta/taxonomy.md`](../conventions/meta/taxonomy.md) appliqué à
 > lui-même : « si je change de projet, ce terme part-il avec moi ? » → **non** → ce n'est pas du cœur →
-> `doc/`.* Le domaine d'un projet cible, lui, vit dans son `.ai/contexts/`. On ne mélange pas les deux mondes.
+> `docs/`.* Le domaine d'un projet cible, lui, vit dans son `.ai/contexts/`. On ne mélange pas les deux mondes.
 
 Raison d'être : on se marchait sur les pieds (« cœur » voulait dire trois choses). **Une maison par terme.**
 
@@ -100,5 +100,5 @@ flowchart TD
 
 ---
 
-> **Règle d'or du lexique** : un terme qui décrit *comment ai-core est fabriqué* → ici (`doc/`).
+> **Règle d'or du lexique** : un terme qui décrit *comment ai-core est fabriqué* → ici (`docs/`).
 > Un terme du *domaine d'un projet cible* → le `.ai/contexts/` de ce projet. Deux mondes, deux maisons.

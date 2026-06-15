@@ -81,7 +81,7 @@ applyTo: "src/**/Catalog/**"
 - **`git`** : `commit` (Conventional Commits serré) · `clean-orphan-branches` · `create-pr` (coloré par le forge — voir le fragment `github.md`).
 - **`craft`** : `codify-rule` (une friction récurrente → règle ratifiable) · `audit-conventions` (élague le mort, pondère les conflits).
 
-Le **forge** (github/gitlab/azdev) est une **stack** : `"stacks": ["github"]` colore `/git:create-pr` avec la mécanique `gh pr create`. *(Le namespacing diffère selon l'outil — détails : [`doc/fournisseurs.md`](doc/fournisseurs.md).)*
+Le **forge** (github/gitlab/azdev) est une **stack** : `"stacks": ["github"]` colore `/git:create-pr` avec la mécanique `gh pr create`. *(Le namespacing diffère selon l'outil — détails : [`docs/fournisseurs.md`](docs/fournisseurs.md).)*
 
 **Tes commandes projet** — dans `.ai/commands/<nom>/` (à plat, jamais namespacées, **toujours générées**) : un `command.md` (squelette) + des fragments `<stack>.md` **assemblés selon tes stacks**. Ex. `/check` = back .NET **+** front React :
 
