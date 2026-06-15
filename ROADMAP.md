@@ -134,10 +134,8 @@
 - [ ] **`--help <command>`** : afficher le rôle/description d'une commande (lit son `command.md`). *(DX)*
 - [ ] **`--config` en une étape** : qu'il **consolide** aussi les commandes natives et **active** celles
   compatibles avec les **stacks détectées** (setup complet, pas juste `models` + `stacks`).
-- [ ] **`--consolidate` = bouger + redistribuer** (commandes custom) : *déplace* la native dans
-  `.ai/commands/` (source) **puis régénère sur TOUS les systèmes LLM** (selon `models`). **Content-opaque**
-  (on ne parse/décompose rien — le contenu est un bloc). *Auj. : il **copie** (pas move) et **ne
-  redistribue pas** (sync séparé)* → à faire : **move** (retirer l'original natif) + **enchaîner la régénération**.
+- [~] **`--consolidate` = bouger + redistribuer** (commandes custom) : **le sync CONSOLIDE puis GÉNÈRE** désormais (auto, en in-place) → la native est importée en `.ai/commands/` **avant** génération, puis **redistribuée sur tous les LLM** (le sync régénère par-dessus l'originale, ai-signée). **Content-opaque**. **Reste** : le *move* (retirer l'original natif non-ai-signé pour éviter la coexistence flat/namespacé) — aujourd'hui **copie** (non destructif).
+- [x] ~~**`--dry-run` / `--preview`**~~ — **fait** : génère **TOUT** (consolidate + adapters) dans **`.preview/`** (purgé à chaque run), **zéro mutation** de l'arbre réel ; la découverte des commandes lit aussi `.preview/.ai/commands` (la native consolidée est re-générée dans la preview). *Remplace le hack `--out .preview`.*
 - [ ] **Consolider les *stacks*** : étendre `--consolidate` aux **conventions de stack/context natives**
   (`.github/instructions/*.instructions.md`) → source `.ai/contexts/`. C'est aussi le canal pour
   *remonter la stack .NET riche* de cvGenerator. Aujourd'hui `--consolidate` ne prend que les commandes.

@@ -9,7 +9,7 @@
 //
 // Usage : npx ai-core-sync [--out DIR] [--models a,b] [--stacks a,b] [--commands a,b] [--list|--help|--config]
 
-import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync, existsSync, mkdirSync, statSync, rmSync } from 'node:fs';
 import { join, dirname, resolve, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fmField, fmList, firstH1, stripFrontmatter, dropFrontmatterKeys } from './lib/text.mjs';
@@ -26,14 +26,18 @@ const coreCommandsDir = resolve(scriptDir, '..', 'commands');
 const args = process.argv.slice(2);
 const argVal = (name) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : null; };
 const projectDir = process.cwd();
-const outDir = argVal('--out') ? resolve(projectDir, argVal('--out')) : projectDir;
+// --dry-run / --preview : génère TOUT (adapters + consolidate) dans `.preview/` au lieu de l'arbre réel.
+// Vrais fichiers à inspecter, zéro mutation du projet. Ignore --out (la sortie est forcée dans .preview).
+const DRY = args.includes('--dry-run') || args.includes('--preview');
+const outDir = (!DRY && argVal('--out')) ? resolve(projectDir, argVal('--out')) : projectDir;
+const previewRoot = join(projectDir, '.preview');
 const contextsDir = join(projectDir, '.ai', 'contexts');
 const localCommandsDir = join(projectDir, '.ai', 'commands');
 
 // Garde-fou : une option inconnue (flag mal orthographié) NE DOIT PAS tomber en silence dans le sync
 // (qui écrit des fichiers). On échoue, avec une suggestion.
 const VALUE_FLAGS = new Set(['--out', '--models', '--stacks', '--commands']);
-const KNOWN_FLAGS = new Set([...VALUE_FLAGS, '--help', '-h', '--list', '--conventions', '--consolidate', '--import-commands', '--detect-config', '--detectConfig', '--detect', '--config']);
+const KNOWN_FLAGS = new Set([...VALUE_FLAGS, '--help', '-h', '--list', '--conventions', '--consolidate', '--import-commands', '--detect-config', '--detectConfig', '--detect', '--config', '--dry-run', '--preview']);
 for (let i = 0; i < args.length; i++) {
   const a = args[i];
   if (!a.startsWith('-')) continue; // valeur d'un flag, ou positionnel : ignoré
@@ -57,7 +61,16 @@ const mdFiles = (dir) => existsSync(dir) ? readdirSync(dir).filter((f) => f.ends
 const subdirs = (dir) => existsSync(dir) ? readdirSync(dir).filter((f) => { try { return statSync(join(dir, f)).isDirectory(); } catch { return false; } }).sort() : [];
 const ensureDir = (p) => { if (!existsSync(p)) mkdirSync(p, { recursive: true }); };
 const WRITTEN = new Set();
-const write = (p, content) => { ensureDir(dirname(p)); writeFileSync(p, content); WRITTEN.add(resolve(p)); console.log('  →', rel(p)); };
+// En --dry-run, on rebase chaque write sous `.preview/` (même arborescence relative) → vrais fichiers à
+// inspecter, zéro mutation de l'arbre réel. `.preview/` est purgé une fois au démarrage (pas de stale).
+if (DRY && existsSync(previewRoot)) rmSync(previewRoot, { recursive: true, force: true });
+const write = (p, content) => {
+  WRITTEN.add(resolve(p));
+  const target = DRY ? join(previewRoot, relative(projectDir, resolve(p))) : p;
+  ensureDir(dirname(target));
+  writeFileSync(target, content);
+  console.log(DRY ? '  [preview] → ' + posix(relative(previewRoot, target)) : '  → ' + rel(p));
+};
 const headerAfterFrontmatter = (content) => { const m = content.match(/^(---\r?\n[\s\S]*?\r?\n---\r?\n)/); return m ? m[1] + HEADER + content.slice(m[1].length) : HEADER + content; };
 const aiSigned = (p) => { try { const s = read(p); return s.includes('ai-core:start') || s.includes('par ai-core'); } catch { return false; } };
 const partsOf = (files) => files.map((f) => ({ name: basename(f), content: read(f) }));
@@ -165,6 +178,7 @@ Options
   --stacks a,b     stacks à inclure                              (défaut : auto-détectées, sinon aucune)
   --commands a,b   PACKS de commandes cœur à générer (git…)      (défaut : tous ; project-local toujours généré)
   --out DIR        dossier de sortie                             (défaut : racine du projet)
+  --dry-run        PREVIEW : génère TOUT (+ consolidate) dans .preview/ sans toucher l'arbre réel (alias --preview)
   --list           catalogue : modèles / stacks / packs disponibles
   --detect-config  AFFICHE le bloc "ai-core" suggéré (lecture seule, stacks auto-détectées)
   --config         ÉCRIT/met à jour "ai-core" dans package.json (ADDITIF : ajoute les stacks détectées, garde tes models)
@@ -245,9 +259,10 @@ if (args.includes('--list')) {
   process.exit(0);
 }
 
-if (args.includes('--consolidate') || args.includes('--import-commands')) {
-  // CONSOLIDE les commandes natives éparpillées par outil (NON générées par ai-core) en UNE source neutre
-  // .ai/commands/ — rassemble + dédoublonne (ex. check.md de Claude + check.prompt.md de Copilot → 1 source).
+// CONSOLIDE les commandes natives éparpillées par outil (NON générées par ai-core) en UNE source neutre
+// .ai/commands/ — rassemble + dédoublonne (ex. check.md de Claude + check.prompt.md de Copilot → 1 source).
+// NON destructif : ne ré-importe pas une commande déjà en .ai/commands/ ni une générée (ai-signée).
+function consolidateNativeCommands() {
   const sources = [[join(projectDir, '.claude', 'commands'), '.md'], [join(projectDir, '.github', 'prompts'), '.prompt.md']];
   const imported = [], skipped = [], seen = new Set();
   for (const [dir, suf] of sources) {
@@ -257,11 +272,16 @@ if (args.includes('--consolidate') || args.includes('--import-commands')) {
       const p = join(dir, f);
       if (aiSigned(p) || seen.has(name)) continue; // générée par ai-core, ou déjà importée d'un autre outil
       seen.add(name);
-      if (existsSync(join(localCommandsDir, name))) { skipped.push(name); continue; } // non destructif
+      if (existsSync(join(localCommandsDir, name))) { skipped.push(name); continue; }
       write(join(localCommandsDir, name, 'command.md'), read(p));
       imported.push(`${name}  ←  ${rel(p)}`);
     }
   }
+  return { imported, skipped };
+}
+
+if (args.includes('--consolidate') || args.includes('--import-commands')) {
+  const { imported, skipped } = consolidateNativeCommands();
   console.log(imported.length ? 'Commandes consolidées dans .ai/commands/ :' : 'Aucune commande native à consolider (.claude/commands/, .github/prompts/).');
   for (const i of imported) console.log('  + ' + i);
   if (skipped.length) console.log('Déjà présentes (non écrasées) : ' + skipped.join(', '));
@@ -343,12 +363,21 @@ if (models.includes('copilot')) {
 // Le pack est l'unité opt-in (`commands` = liste de packs). La collision est résolue PAR CONSTRUCTION
 // (/git:commit ≠ /craft:commit) : Claude/Gemini sous-dossier natif, Copilot aplati (<pack>-<cmd>).
 // Project-local (.ai/commands/<cmd>/) = bespoke, à plat, TOUJOURS généré (tes commandes, tu les as mises là).
+// SYNC = CONSOLIDATE puis GÉNÈRE : on importe d'abord les commandes natives (non ai-core) en .ai/commands/
+// pour ne RIEN perdre du bespoke projet, puis on génère tout. (Sauté si --out vers un dossier tiers.)
+if (DRY || !argVal('--out')) {
+  const { imported } = consolidateNativeCommands();
+  if (imported.length) { console.log('  🧰 consolidé en .ai/commands/ (avant génération) :'); for (const i of imported) console.log('     + ' + i); }
+}
 const corePacks = subdirs(coreCommandsDir);
 const packSel = pick(argVal('--commands'), projectCfg().commands, corePacks);
 if (packSel.missing.length) console.warn('  ⚠️ pack(s) de commandes inconnu(s) :', packSel.missing.join(', '));
 const commands = [];
 for (const pack of packSel.selected) for (const name of subdirs(join(coreCommandsDir, pack))) commands.push({ pack, name, dir: join(coreCommandsDir, pack, name) });
-for (const name of subdirs(localCommandsDir)) commands.push({ pack: null, name, dir: join(localCommandsDir, name) });
+// Project-local : le vrai .ai/commands ; en --dry-run on lit AUSSI .preview/.ai/commands (où le consolidate a écrit).
+const localDirs = DRY ? [localCommandsDir, join(previewRoot, '.ai', 'commands')] : [localCommandsDir];
+const localSeen = new Set();
+for (const ld of localDirs) for (const name of subdirs(ld)) { if (localSeen.has(name)) continue; localSeen.add(name); commands.push({ pack: null, name, dir: join(ld, name) }); }
 
 function buildCommand(dir) {
   const cmdFile = join(dir, 'command.md');
@@ -388,9 +417,11 @@ const scanFiles = (dir, suf) => {
   return out;
 };
 const scanDirs = [[join(outDir, '.github', 'instructions'), '.instructions.md'], [join(outDir, '.claude', 'commands'), '.md'], [join(outDir, '.github', 'prompts'), '.prompt.md'], [join(outDir, '.gemini', 'commands'), '.toml']];
-for (const [dir, suf] of scanDirs) for (const p of scanFiles(dir, suf)) { if (!WRITTEN.has(resolve(p)) && aiSigned(p)) orphans.push(p); }
-const ADAPTERS = { anthropic: 'CLAUDE.md', gemini: 'GEMINI.md', copilot: join('.github', 'copilot-instructions.md') };
-for (const [m, relp] of Object.entries(ADAPTERS)) { if (models.includes(m)) continue; const p = join(outDir, relp); if (existsSync(p) && aiSigned(p)) orphans.push(p); }
+if (!DRY) { // en preview, on n'a rien écrit dans l'arbre réel → la détection d'orphelins n'a pas de sens
+  for (const [dir, suf] of scanDirs) for (const p of scanFiles(dir, suf)) { if (!WRITTEN.has(resolve(p)) && aiSigned(p)) orphans.push(p); }
+  const ADAPTERS = { anthropic: 'CLAUDE.md', gemini: 'GEMINI.md', copilot: join('.github', 'copilot-instructions.md') };
+  for (const [m, relp] of Object.entries(ADAPTERS)) { if (models.includes(m)) continue; const p = join(outDir, relp); if (existsSync(p) && aiSigned(p)) orphans.push(p); }
+}
 if (orphans.length) {
   console.warn('  🧹 Orphelins (ancien sync, plus de source/modèle) — à SUPPRIMER toi-même si voulu :');
   for (const p of orphans) console.warn('     - ' + rel(p));
@@ -398,4 +429,5 @@ if (orphans.length) {
 }
 
 console.log('OK.');
-if (cmdWritten) console.log(`💡 ${cmdWritten} commande(s) (re)générée(s) — redémarre ton IDE / assistant pour qu'il recharge ses slash-commands.`);
+if (DRY) console.log(`🔎 PREVIEW — rien touché dans l'arbre réel. Tout est écrit dans .preview/ : inspecte, puis supprime (rm -rf .preview).`);
+else if (cmdWritten) console.log(`💡 ${cmdWritten} commande(s) (re)générée(s) — redémarre ton IDE / assistant pour qu'il recharge ses slash-commands.`);

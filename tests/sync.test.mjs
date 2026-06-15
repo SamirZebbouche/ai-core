@@ -220,6 +220,36 @@ test('--consolidate : rassemble les commandes natives en source .ai/commands/ (s
   clean(dir);
 });
 
+test('sync = consolidate PUIS génère : une commande native est importée en .ai/commands/ et re-générée', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
+  mkdirSync(join(dir, '.claude', 'commands'), { recursive: true });
+  writeFileSync(join(dir, '.claude', 'commands', 'deploy.md'), '---\ndescription: ma commande\n---\nDéploie le projet.\n');
+  sync(['--models', 'anthropic'], dir);
+  assert.ok(existsSync(join(dir, '.ai', 'commands', 'deploy', 'command.md')), 'la native doit être consolidée en .ai/commands/ (avant génération)');
+  assert.match(readFileSync(join(dir, '.claude', 'commands', 'deploy.md'), 'utf8'), /Déploie le projet/, 're-générée (project-local) avec son contenu');
+  clean(dir);
+});
+
+test('--dry-run : génère dans .preview/ sans toucher l\'arbre réel', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
+  const { out } = sync(['--models', 'anthropic', '--dry-run'], dir);
+  assert.ok(existsSync(join(dir, '.preview', 'CLAUDE.md')), 'la preview doit contenir CLAUDE.md');
+  assert.ok(!existsSync(join(dir, 'CLAUDE.md')), 'l\'arbre réel ne doit PAS être touché');
+  assert.match(out, /preview/i, 'doit signaler le mode preview');
+  clean(dir);
+});
+
+test('--dry-run : consolidate + génération vont TOUS dans .preview/ (native consolidée re-générée, vrai .ai/ intact)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
+  mkdirSync(join(dir, '.claude', 'commands'), { recursive: true });
+  writeFileSync(join(dir, '.claude', 'commands', 'deploy.md'), '---\ndescription: x\n---\nDéploie.\n');
+  sync(['--models', 'anthropic', '--dry-run'], dir);
+  assert.ok(existsSync(join(dir, '.preview', '.ai', 'commands', 'deploy', 'command.md')), 'consolidate → .preview/.ai/commands');
+  assert.ok(existsSync(join(dir, '.preview', '.claude', 'commands', 'deploy.md')), 'la native consolidée est re-générée DANS la preview');
+  assert.ok(!existsSync(join(dir, '.ai')), 'le vrai .ai/ ne doit PAS être créé en dry-run');
+  clean(dir);
+});
+
 test('aide : --help imprime l\'usage ; --detect-config affiche le bloc package.json', () => {
   const a = sync(['--help']);
   assert.match(a.out, /Usage/, '--help doit imprimer l\'usage');
