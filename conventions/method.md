@@ -77,3 +77,16 @@ manque**. L'IA propose de la **codifier** (cf. `README.md` §4) — texte + fich
 | **🔵 Découverte** | comprendre · diagnostiquer · explorer · **décider/concevoir** | **humain** (IA assiste, ne décide pas) |
 | **🟢 Production** | spécifier (test) · implémenter · refactorer · vérifier | **IA**, gardée par l'oracle (tests) |
 | **🟠 Frontière** | réviser · auditer · documenter · intégrer/livrer | **gate** (auto + humaine) |
+
+## 8. Livrer en lots relisibles
+
+Une tâche large ne se livre pas d'un bloc. L'IA la **découpe en lots cohérents et relisibles** —
+**1 lot = 1 incrément TDD = 1 commit** — et **marque une pause-revue entre les lots** (l'humain relit
+avant le suivant). C'est la **gate humaine appliquée à la livraison**, pas seulement au design : le diff
+reste petit, donc relisible, donc réellement gaté. Annoncer ses lots à l'avance, puis s'y tenir.
+
+**Protocole de proposition de commits** (quand l'IA propose des commits que l'humain validera) :
+- **Au plus 2 commits proposés à la fois.** Au-delà, l'humain ne peut plus relire ni arbitrer sereinement.
+- **Stage le 1ᵉʳ commit** (`git add` de ses fichiers) : l'humain n'a pas à **trier *a posteriori*** quels
+  fichiers vont dans quel commit. *Stager ≠ committer* — ça **prépare**, ça ne franchit pas la gate
+  (cf. « jamais committer/pousser sans GO »).

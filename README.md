@@ -11,7 +11,8 @@ Un **cœur versionné** (`conventions/`) → un sync qui génère les adapters (
 ## Installer dans un projet
 
 ```bash
-npm i -D github:SamirZebbouche/ai-core#v0.1.0
+npm i -D github:SamirZebbouche/ai-core            # dernière version (HEAD de main)
+# reproductibilité : épingle un tag publié → github:SamirZebbouche/ai-core#v0.3.0
 ```
 
 Déclare tes modèles et stacks dans `package.json` :
@@ -63,13 +64,14 @@ L'IA propose une règle → tu ratifies (PR) → bump de version → `npm update
 
 - **`models`** : ne génère que les adapters des assistants utilisés (Claude-only → pas de `GEMINI.md`)
 - **`stacks`** : liste un framework (`react`) → son langage (`typescript`) vient via `extends` ; si vide, auto-détectées
-- **commandes** (`.ai/commands/`) : assemblées additivement par stack, opt-in par pack (`git`, `tests`, `craft`…)
+- **commandes** : packs cœur opt-in (`git`, `craft`…, namespacés `/git:commit`) **+** tes commandes project-local (`.ai/commands/`, à plat, assemblées par stack)
 
 ---
 
 ## Partis pris
 
 - **Adapters générés committés** — un clone frais marche tout de suite ; le sync ne réécrit qu'un bloc balisé (`<!-- ai-core:start … end -->`), ta zone libre est préservée
+- **Conventions inlinées, pas de pointeurs vers `.ai/`** — le stable est **copié** dans chaque adapter : duplication **générée** (zéro drift, re-sync = cohérent) et **garantie** d'être en contexte. `.ai/` est réservé à *ton* volatil (contexts, commandes, gel runtime) ; mono-LLM → pas de `.ai/`. Pourquoi (et l'alternative écartée) : [ADR-0001](doc/adr/ADR-0001-adapters-inlines.md)
 - **Copilot/Gemini n'importent pas** de fichiers externes → leurs adapters sont bêtes, donc générés (coût : une étape de sync)
 - **Contexts project-local** — un submodule ne peut pas porter les fichiers du projet parent ; le sync recolle
 - **Interop gracieuse** — même méthode, horsepower différent (Claude = arbre agentique ; Copilot/Gemini = séquentiel)
@@ -87,6 +89,6 @@ npm test        # runner intégré Node — tests/lib.test.mjs + tests/sync.test
 npm run sync    # démo : génère dans .sync-out/ (gitignoré)
 ```
 
-Contribuer une règle = **PR sur ce repo** (l'IA propose, l'humain ratifie, bump de version). `npm update` dans les projets consommateurs.
+Contribuer une règle = **PR sur ce repo** (l'IA propose, l'humain ratifie, bump de version). `npm update` dans les projets consommateurs. **Recettes (ajouter une stack / un pack / un forge) : [CONTRIBUTING.md](CONTRIBUTING.md).**
 
-**Pour aller plus loin :** [`method.md`](conventions/method.md) · [`architecture-principles.md`](conventions/meta/architecture-principles.md) · [`taxonomy.md`](conventions/meta/taxonomy.md) · [Lexique interne](doc/lexique.md)
+**Pour aller plus loin :** [`method.md`](conventions/method.md) · [`architecture-principles.md`](conventions/meta/architecture-principles.md) · [`taxonomy.md`](conventions/meta/taxonomy.md) · [Lexique interne](doc/lexique.md) · [Spécificités par fournisseur](doc/fournisseurs.md)

@@ -1,11 +1,12 @@
 {
   "name": "@samirzebbouche/ai-core",
-  "version": "0.1.0",
+  "version": "0.3.0",
   "description": "Méthode & conventions IA partagées — config hexagonale, protocole de délibération, principes d'archi. Adapters générés pour Claude / Copilot / Gemini.",
   "type": "module",
   "ai-core": {
     "models": ["anthropic"],
-    "stacks": []
+    "stacks": ["github"],
+    "commands": ["git"]
   },
   "scripts": {
     "sync": "node tools/sync-ai.mjs --out .sync-out",
@@ -18,7 +19,6 @@
   "files": [
     "conventions",
     "commands",
-    "templates",
     "tools",
     "HOWTO.md"
   ],

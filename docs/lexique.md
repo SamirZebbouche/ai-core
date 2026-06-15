@@ -71,10 +71,12 @@ Raison d'être : on se marchait sur les pieds (« cœur » voulait dire trois ch
 
 ### Cascade de résolution d'une référence — « on utilise ce qu'on a où on peut »
 
-> ⚠️ **Modèle CIBLE — pas encore implémenté.** Aujourd'hui le sync **inline** tout (cf. HOWTO). Ci-dessous la direction visée.
+> ⚠️ **Tranché par [ADR-0001](adr/ADR-0001-adapters-inlines.md) :** le **stable reste inliné** (généré = duplication
+> gratuite + garantie d'être en contexte). La cascade ci-dessous est un **principe de repli par référence
+> PONCTUELLE** (quand un outil offre mieux que l'inline pour *un* renvoi), **PAS** un objectif de *matérialiser
+> tout le cœur dans `.ai/`* (cette branche a été écartée — pointeurs = Claude-only, non-problème de duplication générée).
 
-Le sync **matérialisera** le cœur utile dans **`.ai/`** (chemin project-local **stable**, committé) ; `node_modules`
-reste la **source**, jamais la cible. Puis, pour chaque référence, il prend le **meilleur mécanisme disponible** :
+Pour **une** référence donnée, on prend le **meilleur mécanisme disponible** :
 
 ```mermaid
 flowchart TD
