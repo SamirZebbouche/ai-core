@@ -63,7 +63,7 @@ L'IA propose une règle → tu ratifies (PR) → bump de version → `npm update
 
 - **`models`** : ne génère que les adapters des assistants utilisés (Claude-only → pas de `GEMINI.md`)
 - **`stacks`** : liste un framework (`react`) → son langage (`typescript`) vient via `extends` ; si vide, auto-détectées
-- **commandes** (`.ai/commands/`) : assemblées additivement par stack, opt-in par pack (`git`, `tests`, `craft`…)
+- **commandes** : packs cœur opt-in (`git`, `craft`…, namespacés `/git:commit`) **+** tes commandes project-local (`.ai/commands/`, à plat, assemblées par stack)
 
 ---
 

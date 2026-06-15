@@ -16,7 +16,8 @@ Dans **`package.json`** — choisis tes **modèles** + **stacks** (ou `npx ai-co
 {
   "ai-core": {
     "models": ["anthropic", "copilot"],   // assistants : anthropic, gemini, copilot (sinon : tous)
-    "stacks": ["dotnet", "react"]          // additive (sinon : auto-détectées, sinon aucune)
+    "stacks": ["dotnet", "react"],         // additive (sinon : auto-détectées, sinon aucune)
+    "commands": ["git", "craft"]           // packs cœur opt-in (sinon : tous ; project-local toujours généré)
   }
 }
 ```
@@ -67,10 +68,15 @@ applyTo: "src/**/Catalog/**"
 - CRUD assumé. ❌ Pas de Value Object dans les ViewModels.
 ```
 
-## 2bis. Commandes projet — multi-techno, additives (optionnel)
+## 2bis. Commandes — packs cœur (opt-in) + tes commandes projet (optionnel)
 
-Une commande vit dans `.ai/commands/<nom>/` : un `command.md` (squelette) + des fragments `<stack>.md`
-**assemblés selon tes stacks**. Ex. `/check` = back .NET **+** front React :
+**Packs cœur** — opt-in via `"commands"`. Namespacés → `/<pack>:<cmd>` (Claude/Gemini ; Copilot aplatit en `<pack>-<cmd>`) :
+- **`git`** : `commit` (Conventional Commits serré) · `clean-orphan-branches` · `create-pr` (coloré par le forge — voir le fragment `github.md`).
+- **`craft`** : `codify-rule` (une friction récurrente → règle ratifiable) · `audit-conventions` (élague le mort, pondère les conflits).
+
+Le **forge** (github/gitlab/azdev) est une **stack** : `"stacks": ["github"]` colore `/git:create-pr` avec la mécanique `gh pr create`. *(Le namespacing diffère selon l'outil — détails : [`doc/fournisseurs.md`](doc/fournisseurs.md).)*
+
+**Tes commandes projet** — dans `.ai/commands/<nom>/` (à plat, jamais namespacées, **toujours générées**) : un `command.md` (squelette) + des fragments `<stack>.md` **assemblés selon tes stacks**. Ex. `/check` = back .NET **+** front React :
 
 ```
 .ai/commands/check/
@@ -97,7 +103,8 @@ C'est tout. Claude / Copilot / Gemini lisent désormais **la même méthode** + 
 | changer un contexte | édite `.ai/contexts/*.md` → `npx ai-core-sync` |
 | changer de stacks | édite `package.json` `"ai-core".stacks` → `npx ai-core-sync` |
 | changer de modèles | édite `package.json` `"ai-core".models` → `npx ai-core-sync` |
-| ajouter une commande | crée `.ai/commands/<nom>/command.md` (+ `<stack>.md`) → `npx ai-core-sync` |
+| activer un pack cœur | ajoute-le à `package.json` `"ai-core".commands` (`git`, `craft`…) → `npx ai-core-sync` |
+| ajouter TA commande | crée `.ai/commands/<nom>/command.md` (+ `<stack>.md`) → `npx ai-core-sync` |
 | voir / configurer | `npx ai-core-sync --list` · `--config` · `--help` |
 | mettre à jour le cœur | `npm update @samirzebbouche/ai-core` → `npx ai-core-sync` |
 | proposer une règle au cœur | PR sur le repo `ai-core` → ratification → bump |
