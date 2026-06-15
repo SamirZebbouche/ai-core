@@ -7,7 +7,8 @@
 ## 1. Installer (une fois)
 
 ```bash
-npm i -D github:SamirZebbouche/ai-core#v0.1.0
+npm i -D github:SamirZebbouche/ai-core            # dernière version (HEAD de main)
+# reproductibilité : épingle un tag publié → github:SamirZebbouche/ai-core#v0.3.0
 ```
 
 Dans **`package.json`** — choisis tes **modèles** + **stacks** (ou `npx ai-core-sync --config` te suggère le bloc) :
