@@ -367,15 +367,24 @@ test('complétion guidée : /tests:check GUIDE (lint+test par stack) + pattern d
   clean(dir);
 });
 
-test('complétion guidée : /tests:watch = boucle rapide (essence ≠ check), gel .ai/resolved/watch.md verbatim', () => {
+test('complétion guidée : /tests:live-test = TESTS en continu (≠ check, ≠ watch), gel .ai/resolved/live-test.md', () => {
   const { dir } = sync(['--models', 'anthropic', '--stacks', 'dotnet,react']);
-  const watch = readFileSync(join(dir, '.claude', 'commands', 'tests', 'watch.md'), 'utf8');
-  assert.match(watch, /inner loop|feedback|boucle/i, 'doit porter l\'essence boucle-rapide (≠ verdict complet)');
-  assert.match(watch, /CHAQUE stack/i, 'doit guider : un watcher par stack');
-  assert.match(watch, /\.ai\/resolved\/watch\.md/, 'fichier gelé propre à watch');
-  assert.match(watch, /verbatim/i, 'résolution déterministe (lance verbatim)');
-  assert.match(watch, /dotnet watch/, 'fragment dotnet (watch)');
-  assert.match(watch, /vitest|--watch/, 'fragment react (watch)');
+  const lt = readFileSync(join(dir, '.claude', 'commands', 'tests', 'live-test.md'), 'utf8');
+  assert.match(lt, /tests en continu|inner loop/i, 'essence : tests en continu');
+  assert.match(lt, /\.ai\/resolved\/live-test\.md/, 'fichier gelé propre à live-test');
+  assert.match(lt, /verbatim/i, 'résolution déterministe');
+  assert.match(lt, /dotnet watch test/, 'fragment dotnet (test-watch)');
+  assert.doesNotMatch(lt, /dotnet watch run|npm run dev/, 'live-test ne lance PAS l\'app (c\'est le rôle de /run:watch)');
+  clean(dir);
+});
+
+test('le VRAI /run:watch = lance l\'APP en dev (hot-reload), pas les tests ; gel .ai/resolved/watch.md', () => {
+  const { dir } = sync(['--models', 'anthropic', '--stacks', 'dotnet,react']);
+  const w = readFileSync(join(dir, '.claude', 'commands', 'run', 'watch.md'), 'utf8');
+  assert.match(w, /application en dev|hot-reload|serveur de dev/i, 'essence : lancer l\'app en dev');
+  assert.match(w, /\.ai\/resolved\/watch\.md/, 'fichier gelé propre à watch');
+  assert.match(w, /npm run dev|dotnet watch run/, 'fragments = serveurs de dev (app), pas tests');
+  assert.doesNotMatch(w, /dotnet watch test|vitest/, 'watch ne lance PAS les tests (c\'est /tests:live-test)');
   clean(dir);
 });
 
