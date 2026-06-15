@@ -18,6 +18,23 @@ export function assembleConventions(parts) {
   return `## Sommaire (généré — ne pas éditer)\n${toc}\n\n${sections}`;
 }
 
+// Bloc « Références projet » : pointeurs (liens relatifs) vers les docs de convention DÉCLARÉS en config
+//   "ai-core": { "conventions": { "ADR": "docs/adr/", "Lexique": "docs/LEXIQUE.md", "others": ["docs/", …] } }
+// Le label (clé) est explicite ; `others` = liste sans label dédié. Le LLM les suit À LA DEMANDE (volatil →
+// on POINTE, on n'inline pas, cf. ADR-0001). Généré par le sync → changer la config = pointage à jour, zéro
+// fichier pointeur à la main. Renvoie '' si rien de déclaré.
+export function referencesBlock(conventions) {
+  if (!conventions || typeof conventions !== 'object' || Array.isArray(conventions)) return '';
+  const link = (p) => `[${p}](${p})`;
+  const lines = [];
+  for (const [label, val] of Object.entries(conventions)) {
+    const paths = (Array.isArray(val) ? val : [val]).filter((p) => typeof p === 'string' && p.trim());
+    if (!paths.length) continue;
+    lines.push(`- **${label === 'others' ? 'Autres' : label}** : ${paths.map(link).join(' · ')}`);
+  }
+  return lines.length ? `\n\n## Références projet (sources de vérité — lis à la demande)\n${lines.join('\n')}` : '';
+}
+
 // Commande multi-techno : squelette command.md + fragments des stacks sélectionnées (additif),
 // injectés à {{stacks}} (sinon ajoutés à la fin). commandRaw + fragments = contenus bruts.
 export function assembleCommandBody(commandRaw, fragments) {

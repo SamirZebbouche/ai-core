@@ -253,6 +253,18 @@ test('--config crée le bloc, puis AJOUTE additivement les stacks détectées en
   clean(dir);
 });
 
+test('pointeurs de conventions : "ai-core".conventions → bloc Références généré dans CLAUDE.md (zéro fichier manuel)', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
+  writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'demo', 'ai-core': { models: ['anthropic'], conventions: { ADR: 'docs/adr/', Lexique: 'docs/LEXIQUE.md', others: ['README.md'] } } }, null, 2));
+  sync([], dir);
+  const claude = readFileSync(join(dir, 'CLAUDE.md'), 'utf8');
+  assert.match(claude, /## Références projet/, 'le bloc Références doit être généré');
+  assert.match(claude, /\*\*ADR\*\* : \[docs\/adr\/\]\(docs\/adr\/\)/, 'lien relatif vers l\'ADR');
+  assert.match(claude, /\*\*Lexique\*\* : \[docs\/LEXIQUE\.md\]/, 'lien vers le Lexique');
+  assert.match(claude, /\*\*Autres\*\* :.*README\.md/, 'others → Autres');
+  clean(dir);
+});
+
 test('défaut sain : sans config ni techno détectée → AUCUNE stack (pas "toutes")', () => {
   const { dir } = sync(['--models', 'copilot']); // dossier temp vide → rien à détecter
   assert.ok(!existsSync(join(dir, '.github', 'instructions', 'dotnet.instructions.md')), 'aucune stack ne doit être injectée sans config ni détection');

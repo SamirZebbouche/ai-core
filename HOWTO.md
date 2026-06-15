@@ -17,12 +17,18 @@ Dans **`package.json`** — choisis tes **modèles** + **stacks** (ou `npx ai-co
   "ai-core": {
     "models": ["anthropic", "copilot"],   // assistants : anthropic, gemini, copilot (sinon : tous)
     "stacks": ["dotnet", "react"],         // additive (sinon : auto-détectées, sinon aucune)
-    "commands": ["git", "craft"]           // packs cœur opt-in (sinon : tous ; project-local toujours généré)
+    "commands": ["git", "craft"],          // packs cœur opt-in (sinon : tous ; project-local toujours généré)
+    "conventions": {                       // pointeurs vers TES docs → bloc "Références" généré (suivi à la demande)
+      "ADR": "docs/adr/",
+      "Lexique": "docs/LEXIQUE.md",
+      "others": ["docs/ARCHITECTURE.md", "README.md"]
+    }
   }
 }
 ```
 
 > Un shop **Claude-only** met `"models": ["anthropic"]` → pas de `GEMINI.md` ni `.github/` qui polluent.
+> `conventions` → un bloc **« Références projet »** (liens relatifs, labels explicites) injecté dans les adapters : pas de fichier pointeur à écrire à la main, et changer la config → re-sync → pointage à jour.
 > Optionnel — auto-rafraîchir le bloc à chaque install : `"scripts": { "postinstall": "ai-core-sync" }`.
 
 ### Souplesse — zone managée vs zone libre

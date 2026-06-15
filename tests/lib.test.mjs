@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { stripFrontmatter, fmField, fmList, firstH1, slugify, dropFrontmatterKeys } from '../tools/lib/text.mjs';
 import { managedBlock, MARK_START, MARK_END } from '../tools/lib/managed.mjs';
-import { assembleConventions, assembleCommandBody } from '../tools/lib/assemble.mjs';
+import { assembleConventions, assembleCommandBody, referencesBlock } from '../tools/lib/assemble.mjs';
 import { MODELS, normModel, pick } from '../tools/lib/select.mjs';
 import { stackMeta, fileMatches, resolveExtends } from '../tools/lib/stacks.mjs';
 
@@ -105,6 +105,16 @@ test('assemble: commande injecte les fragments à {{stacks}} (ordre conservé)',
 test('assemble: commande sans {{stacks}} → fragments ajoutés à la fin (ou rien si aucun)', () => {
   assert.match(assembleCommandBody('SKEL', ['FRAG']), /SKEL[\s\S]*FRAG/);
   assert.equal(assembleCommandBody('SKEL', []), 'SKEL');
+});
+test('assemble: referencesBlock — map à labels (others→Autres), liens relatifs ; vide si rien', () => {
+  const b = referencesBlock({ ADR: 'docs/adr/', Lexique: 'docs/LEXIQUE.md', others: ['docs/', 'README.md'] });
+  assert.match(b, /## Références projet/);
+  assert.match(b, /- \*\*ADR\*\* : \[docs\/adr\/\]\(docs\/adr\/\)/);
+  assert.match(b, /- \*\*Lexique\*\* : \[docs\/LEXIQUE\.md\]/);
+  assert.match(b, /- \*\*Autres\*\* : \[docs\/\].*·.*\[README\.md\]/, 'others → label Autres + liste');
+  assert.equal(referencesBlock(undefined), '', 'rien déclaré → vide');
+  assert.equal(referencesBlock({}), '', 'objet vide → vide');
+  assert.equal(referencesBlock({ X: '' }), '', 'valeur vide ignorée → vide');
 });
 
 // --- select ---

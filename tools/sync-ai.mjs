@@ -14,7 +14,7 @@ import { join, dirname, resolve, relative, basename } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { fmField, fmList, firstH1, stripFrontmatter, dropFrontmatterKeys } from './lib/text.mjs';
 import { managedBlock } from './lib/managed.mjs';
-import { assembleConventions, assembleCommandBody } from './lib/assemble.mjs';
+import { assembleConventions, assembleCommandBody, referencesBlock } from './lib/assemble.mjs';
 import { MODELS, normModel, pick } from './lib/select.mjs';
 import { stackMeta, fileMatches, resolveExtends, STACK_META_KEYS } from './lib/stacks.mjs';
 
@@ -328,11 +328,13 @@ console.log(`  modèles : ${models.join(', ') || '—'}  ·  stacks : ${requeste
 for (const a of extendsAdded) console.log(`  ${a.framework} → +${a.language} (extends)`);
 
 // --- conventions (bloc managé : zone libre préservée) ---
-const convBody = assembleConventions(partsOf([core.method, core.global, ...core.meta, ...core.stacks, ...contexts]));
+// Pointeurs de conventions (docs projet déclarés en config) — générés DANS le bloc managé, suivis à la demande.
+const refs = referencesBlock(projectCfg().conventions);
+const convBody = assembleConventions(partsOf([core.method, core.global, ...core.meta, ...core.stacks, ...contexts])) + refs;
 if (models.includes('anthropic')) writeManaged(join(outDir, 'CLAUDE.md'), convBody, 'CLAUDE.md');
 if (models.includes('gemini')) writeManaged(join(outDir, 'GEMINI.md'), convBody, 'GEMINI.md');
 if (models.includes('copilot')) {
-  writeManaged(join(outDir, '.github', 'copilot-instructions.md'), assembleConventions(partsOf([core.global, core.method, ...core.meta])), 'Copilot Instructions');
+  writeManaged(join(outDir, '.github', 'copilot-instructions.md'), assembleConventions(partsOf([core.global, core.method, ...core.meta])) + refs, 'Copilot Instructions');
   // Copilot ne lit que `applyTo` — on retire les clés internes (kind/extends/detect*) pour ne pas les fuiter.
   for (const f of [...core.stacks, ...contexts]) write(join(outDir, '.github', 'instructions', `${basename(f, '.md')}.instructions.md`), headerAfterFrontmatter(dropFrontmatterKeys(read(f), STACK_META_KEYS)));
 }
