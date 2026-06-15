@@ -5,7 +5,8 @@
   "type": "module",
   "ai-core": {
     "models": ["anthropic"],
-    "stacks": []
+    "stacks": [],
+    "commands": []
   },
   "scripts": {
     "sync": "node tools/sync-ai.mjs --out .sync-out",

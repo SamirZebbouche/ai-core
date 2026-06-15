@@ -290,6 +290,24 @@ test('catalogue : --list montre la hiérarchie framework → langage (react → 
   clean(dir);
 });
 
+test('pack git (cœur) : clean-orphan-branches & commit sont agnostiques (générés sans aucune stack)', () => {
+  const { dir } = sync(['--models', 'anthropic']);
+  assert.ok(existsSync(join(dir, '.claude', 'commands', 'clean-orphan-branches.md')), 'clean-orphan-branches manquante');
+  assert.ok(existsSync(join(dir, '.claude', 'commands', 'commit.md')), 'commit manquante');
+  clean(dir);
+});
+
+test('pack git : la stack forge github COLORE create-pr (fragment gh), et ne fuite PAS sans elle', () => {
+  const { dir } = sync(['--models', 'anthropic', '--stacks', 'github']);
+  const pr = readFileSync(join(dir, '.claude', 'commands', 'create-pr.md'), 'utf8');
+  assert.match(pr, /gh pr create/, 'fragment github (mécanique gh) manquant');
+  assert.match(pr, /WHY/, 'substance agnostique (le WHY) doit rester');
+  const { dir: d2 } = sync(['--models', 'anthropic', '--stacks', 'dotnet']);
+  const pr2 = readFileSync(join(d2, '.claude', 'commands', 'create-pr.md'), 'utf8');
+  assert.doesNotMatch(pr2, /gh pr create/, 'le fragment github ne doit pas fuiter sans la stack forge github');
+  clean(dir); clean(d2);
+});
+
 test('détection non-dogmatique : react détecté hors src/ (nom de dossier arbitraire)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
   mkdirSync(join(dir, 'mon-webapp'), { recursive: true });
