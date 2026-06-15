@@ -2,8 +2,9 @@
 conventions/contexts/*
 !conventions/contexts/README.md
 
-# Sorties de self-test / CI du sync
+# Sorties de self-test / CI / preview du sync
 .sync-out/
 .ci-out/
+.preview/
 pack.log
 cov.txt

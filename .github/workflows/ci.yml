@@ -55,16 +55,16 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '20'
-      - name: Re-génère le CLAUDE.md du repo depuis ses propres conventions/
-        run: node tools/sync-ai.mjs --models anthropic
-      - name: Aucune dérive — le CLAUDE.md committé est-il à jour ?
+      - name: Re-génère les adapters du repo depuis ses propres conventions/ + commands/
+        run: node tools/sync-ai.mjs
+      - name: Aucune dérive — CLAUDE.md ET les commandes générées (.claude/) sont-ils à jour ?
         run: |
-          if ! git diff --quiet -- CLAUDE.md; then
-            echo "::error::CLAUDE.md a dérivé de conventions/ — relance 'node tools/sync-ai.mjs' et commite le résultat."
-            git --no-pager diff -- CLAUDE.md
+          if ! git diff --quiet -- CLAUDE.md .claude; then
+            echo "::error::CLAUDE.md ou .claude/ a dérivé de conventions/+commands/ — relance 'node tools/sync-ai.mjs' et commite le résultat."
+            git --no-pager diff -- CLAUDE.md .claude
             exit 1
           fi
-          echo "Dogfood OK — CLAUDE.md est en phase avec conventions/."
+          echo "Dogfood OK — CLAUDE.md + .claude/ en phase avec le cœur."
 
   package:
     name: Package — ship que l'utile
