@@ -367,6 +367,18 @@ test('complétion guidée : /tests:check GUIDE (lint+test par stack) + pattern d
   clean(dir);
 });
 
+test('complétion guidée : /tests:watch = boucle rapide (essence ≠ check), gel .ai/resolved/watch.md verbatim', () => {
+  const { dir } = sync(['--models', 'anthropic', '--stacks', 'dotnet,react']);
+  const watch = readFileSync(join(dir, '.claude', 'commands', 'tests', 'watch.md'), 'utf8');
+  assert.match(watch, /inner loop|feedback|boucle/i, 'doit porter l\'essence boucle-rapide (≠ verdict complet)');
+  assert.match(watch, /CHAQUE stack/i, 'doit guider : un watcher par stack');
+  assert.match(watch, /\.ai\/resolved\/watch\.md/, 'fichier gelé propre à watch');
+  assert.match(watch, /verbatim/i, 'résolution déterministe (lance verbatim)');
+  assert.match(watch, /dotnet watch/, 'fragment dotnet (watch)');
+  assert.match(watch, /vitest|--watch/, 'fragment react (watch)');
+  clean(dir);
+});
+
 test('project-local reste À PLAT (bespoke, pas de pack) et toujours généré', () => {
   const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
   mkdirSync(join(dir, '.ai', 'commands', 'deploy'), { recursive: true });
