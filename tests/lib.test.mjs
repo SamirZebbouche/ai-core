@@ -7,6 +7,7 @@ import { stripFrontmatter, fmField, fmList, firstH1, slugify } from '../tools/li
 import { managedBlock, MARK_START, MARK_END } from '../tools/lib/managed.mjs';
 import { assembleConventions, assembleCommandBody } from '../tools/lib/assemble.mjs';
 import { MODELS, normModel, pick } from '../tools/lib/select.mjs';
+import { stackMeta, fileMatches, resolveExtends } from '../tools/lib/stacks.mjs';
 
 // --- text ---
 test('text: stripFrontmatter retire le bloc ---…---', () => {
@@ -100,4 +101,36 @@ test('select: pick — flag > cfg > tout, et remonte les inconnus', () => {
   assert.deepEqual(pick(null, ['gemini'], MODELS, normModel).selected, ['gemini']);
   assert.deepEqual(pick(null, null, MODELS, normModel).selected, MODELS);
   assert.deepEqual(pick('zzz', null, MODELS, normModel).missing, ['zzz']);
+});
+
+// --- stacks (kind / extends / détection file-driven) ---
+test('stacks: stackMeta lit kind/extends/detect depuis le frontmatter (défauts sains)', () => {
+  const react = stackMeta('react', '---\nkind: framework\nextends: typescript\ndetectDependency: react\n---\n# React');
+  assert.equal(react.kind, 'framework');
+  assert.equal(react.extends, 'typescript');
+  assert.equal(react.detectDependency, 'react');
+  const ts = stackMeta('typescript', '---\nkind: language\ndetectFiles: ["tsconfig.json"]\n---\n# TS');
+  assert.equal(ts.kind, 'language');
+  assert.equal(ts.extends, null);
+  assert.deepEqual(ts.detectFiles, ['tsconfig.json']);
+  assert.equal(stackMeta('x', '# pas de frontmatter').kind, 'language'); // défaut sain
+});
+test('stacks: fileMatches — "*.ext" en suffixe, sinon nom exact (insensible à la casse)', () => {
+  assert.ok(fileMatches('*.csproj', 'App.CsProj'));
+  assert.ok(!fileMatches('*.csproj', 'app.sln'));
+  assert.ok(fileMatches('tsconfig.json', 'tsconfig.json'));
+  assert.ok(!fileMatches('tsconfig.json', 'tsconfig.base.json'));
+});
+test('stacks: resolveExtends — un framework tire son langage (transitif), avec trace ; idempotent', () => {
+  const metas = new Map([
+    ['react', stackMeta('react', '---\nkind: framework\nextends: typescript\n---\n# React')],
+    ['typescript', stackMeta('typescript', '---\nkind: language\n---\n# TS')],
+    ['dotnet', stackMeta('dotnet', '---\nkind: language\n---\n# .NET')],
+  ]);
+  const { selected, added } = resolveExtends(['react', 'dotnet'], metas);
+  assert.ok(selected.has('typescript'), 'typescript doit être tiré par react');
+  assert.ok(selected.has('react') && selected.has('dotnet'));
+  assert.deepEqual(added, [{ framework: 'react', language: 'typescript' }]);
+  assert.deepEqual(resolveExtends(['react', 'typescript'], metas).added, [], 'déjà listé → rien à tirer');
+  assert.ok(resolveExtends(['python'], metas).selected.has('python'), 'nom inconnu conservé (fragment de commande)');
 });

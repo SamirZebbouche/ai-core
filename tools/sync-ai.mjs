@@ -16,9 +16,11 @@ import { fmField, fmList, firstH1, stripFrontmatter } from './lib/text.mjs';
 import { managedBlock } from './lib/managed.mjs';
 import { assembleConventions, assembleCommandBody } from './lib/assemble.mjs';
 import { MODELS, normModel, pick } from './lib/select.mjs';
+import { stackMeta, fileMatches, resolveExtends } from './lib/stacks.mjs';
 
 const scriptDir = dirname(fileURLToPath(import.meta.url));
 const coreDir = resolve(scriptDir, '..', 'conventions');
+const stacksDir = resolve(coreDir, 'stacks');
 const coreCommandsDir = resolve(scriptDir, '..', 'commands');
 
 const args = process.argv.slice(2);
@@ -70,25 +72,35 @@ function writeManaged(path, body, title) {
 let _cfg;
 const projectCfg = () => { if (_cfg !== undefined) return _cfg; _cfg = {}; const pkg = join(projectDir, 'package.json'); if (existsSync(pkg)) { try { _cfg = JSON.parse(read(pkg))['ai-core'] || {}; } catch { /* */ } } return _cfg; };
 
+// Charge la métadonnée (kind/extends/detect) de CHAQUE stack du cœur depuis son frontmatter. B-épurée :
+// la détection est une DONNÉE (frontmatter), plus du code. Ajouter une stack = un .md, zéro JS.
+function loadStackMetas() {
+  const metas = new Map();
+  for (const f of mdFiles(stacksDir)) { const n = basename(f, '.md'); metas.set(n, stackMeta(n, read(join(stacksDir, f)))); }
+  return metas;
+}
+
 // Détection best-effort, HONNÊTE et JUSTIFIÉE : un passage RÉCURSIF PROFOND (coût négligeable, 1×),
-// patterns par techno. On exclut SEULEMENT les artefacts (node_modules, build, dotdirs) — PAS le code
-// de l'utilisateur (poc, examples…). On détecte tout, on cite la PREUVE, l'humain nettoie.
+// piloté par les `detect:` des stacks (file-driven). On exclut SEULEMENT les artefacts (node_modules,
+// build, dotdirs) — PAS le code de l'utilisateur (poc, examples…). On cite la PREUVE, l'humain nettoie.
+// « Pas de fichier-stack correspondant → pas d'avis → rien à détecter. »
 const NOISE = new Set(['node_modules', 'dist', 'build', 'bin', 'obj', 'out', 'coverage', 'target', 'vendor', '__pycache__', 'venv', '.venv']);
 // → { stack: 'chemin/relatif/de/la/preuve' } : la 1re preuve rencontrée par stack (pour justifier).
 function detectStacks() {
+  const metas = [...loadStackMetas().values()];
+  const byFile = metas.filter((m) => m.detectFiles.length);
+  const byDep = metas.filter((m) => m.detectDependency);
   const ev = {};
   const walk = (dir) => {
     let entries;
     try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
     for (const e of entries) {
       if (e.isDirectory()) { if (!e.name.startsWith('.') && !NOISE.has(e.name)) walk(join(dir, e.name)); continue; }
-      const f = e.name, hit = (s) => { if (!ev[s]) ev[s] = posix(relative(projectDir, join(dir, f))) || f; };
-      if (/\.(csproj|vbproj|fsproj|sln)$/i.test(f)) hit('dotnet');
-      else if (f === 'go.mod') hit('go');
-      else if (f === 'Cargo.toml') hit('rust');
-      else if (f === 'pom.xml' || f === 'build.gradle' || f === 'build.gradle.kts') hit('java');
-      else if (f === 'pyproject.toml' || f === 'setup.py' || f === 'requirements.txt' || f === 'Pipfile') hit('python');
-      else if (f === 'package.json') { try { const pj = JSON.parse(read(join(dir, f))); if ({ ...pj.dependencies, ...pj.devDependencies }.react) hit('react'); } catch { /* */ } }
+      const f = e.name, cite = () => posix(relative(projectDir, join(dir, f))) || f;
+      for (const m of byFile) if (!ev[m.name] && m.detectFiles.some((p) => fileMatches(p, f))) ev[m.name] = cite();
+      if (f === 'package.json' && byDep.length) {
+        try { const deps = (() => { const pj = JSON.parse(read(join(dir, f))); return { ...pj.dependencies, ...pj.devDependencies }; })(); for (const m of byDep) if (!ev[m.name] && deps[m.detectDependency]) ev[m.name] = cite(); } catch { /* */ }
+      }
     }
   };
   walk(projectDir);
@@ -184,9 +196,10 @@ if (args.includes('--config')) {
 }
 
 if (args.includes('--list')) {
+  const stackLabels = [...loadStackMetas().values()].map((m) => (m.extends ? `${m.name} (framework → ${m.extends})` : m.name));
   console.log('Catalogue ai-core');
   console.log('  modèles            :', MODELS.join(', '));
-  console.log('  stacks (cœur)      :', mdFiles(join(coreDir, 'stacks')).map((f) => basename(f, '.md')).join(', ') || '—');
+  console.log('  stacks (cœur)      :', stackLabels.join(', ') || '—');
   console.log('  commandes (cœur)   :', subdirs(coreCommandsDir).join(', ') || '—');
   console.log('  commandes (projet) :', subdirs(localCommandsDir).join(', ') || '—');
   console.log('  contexts (projet)  :', mdFiles(contextsDir).map((f) => basename(f, '.md')).join(', ') || '—');
@@ -219,11 +232,14 @@ if (args.includes('--consolidate') || args.includes('--import-commands')) {
 
 if (args.includes('--conventions')) {
   const titleOf = (p) => { try { return firstH1(stripFrontmatter(read(p))) || basename(p); } catch { return basename(p); } };
-  const stacks = (() => { const f = argVal('--stacks'); if (f) return f.split(',').map((s) => s.trim()).filter(Boolean); if (Array.isArray(projectCfg().stacks)) return projectCfg().stacks; return Object.keys(detectStacks()); })();
+  const requested = (() => { const f = argVal('--stacks'); if (f) return f.split(',').map((s) => s.trim()).filter(Boolean); if (Array.isArray(projectCfg().stacks)) return projectCfg().stacks; return Object.keys(detectStacks()); })();
+  const { selected: resolved, added } = resolveExtends(requested, loadStackMetas());
+  const stacks = [...resolved];
   console.log('Conventions injectées dans tes adapters — ce que l\'IA suit RÉELLEMENT :\n');
   console.log('  Cœur (partagé, gouverné par ai-core) :');
   for (const p of [join(coreDir, 'method.md'), join(coreDir, 'global.md'), ...mdFiles(join(coreDir, 'meta')).map((f) => join(coreDir, 'meta', f))]) console.log(`    · ${titleOf(p)}`);
   console.log(`  Stacks (${stacks.join(', ') || 'aucune'}) :`);
+  for (const a of added) console.log(`    ↳ ${a.language} tiré par ${a.framework} (extends)`);
   const stackFiles = mdFiles(join(coreDir, 'stacks')).filter((f) => stacks.includes(basename(f, '.md')));
   if (stackFiles.length) for (const f of stackFiles) console.log(`    · ${titleOf(join(coreDir, 'stacks', f))}`);
   else console.log('    · (aucune convention de stack du cœur pour ces stacks)');
@@ -251,11 +267,13 @@ const requestedStacks = (() => {
   if (Array.isArray(projectCfg().stacks)) return projectCfg().stacks;
   return Object.keys(detectStacks()); // défaut SAIN : détectées, sinon AUCUNE (jamais "toutes")
 })();
+// Hiérarchie langage/framework : un framework demandé TIRE son langage (react → typescript), transitivement.
+const { selected: resolvedStackSet, added: extendsAdded } = resolveExtends(requestedStacks, loadStackMetas());
 const core = {
   method: join(coreDir, 'method.md'),
   global: join(coreDir, 'global.md'),
   meta: mdFiles(join(coreDir, 'meta')).map((f) => join(coreDir, 'meta', f)),
-  stacks: allStacks.filter((f) => requestedStacks.includes(basename(f, '.md'))),
+  stacks: allStacks.filter((f) => resolvedStackSet.has(basename(f, '.md'))),
 };
 const contexts = mdFiles(contextsDir).map((f) => join(contextsDir, f));
 
@@ -268,6 +286,7 @@ if (collide.length) console.warn('  ⚠️ collision stack/context (même nom �
 
 console.log(`ai-core sync → ${posix(relative(projectDir, outDir)) || '.'}`);
 console.log(`  modèles : ${models.join(', ') || '—'}  ·  stacks : ${requestedStacks.join(', ') || '—'}  ·  contexts : ${contexts.length}`);
+for (const a of extendsAdded) console.log(`  ${a.framework} → +${a.language} (extends)`);
 
 // --- conventions (bloc managé : zone libre préservée) ---
 const convBody = assembleConventions(partsOf([core.method, core.global, ...core.meta, ...core.stacks, ...contexts]));
@@ -289,7 +308,7 @@ function buildCommand(dir) {
   const cmdFile = join(dir, 'command.md');
   if (!existsSync(cmdFile)) { console.warn(`  ⚠️ commande sans command.md : ${rel(dir)} — ignorée`); return null; }
   const raw = read(cmdFile);
-  const frags = readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'command.md' && requestedStacks.includes(basename(f, '.md'))).sort().map((f) => read(join(dir, f)));
+  const frags = readdirSync(dir).filter((f) => f.endsWith('.md') && f !== 'command.md' && resolvedStackSet.has(basename(f, '.md'))).sort().map((f) => read(join(dir, f)));
   return { description: fmField(raw, 'description'), models: fmList(raw, 'models'), body: assembleCommandBody(raw, frags) };
 }
 

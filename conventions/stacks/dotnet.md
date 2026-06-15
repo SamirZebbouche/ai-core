@@ -1,5 +1,7 @@
 ---
 applyTo: "**/*.cs"
+kind: language
+detectFiles: ["*.csproj", "*.vbproj", "*.fsproj", "*.sln"]
 ---
 
 # Stack — .NET / C# (scoped : fichiers `.cs`)

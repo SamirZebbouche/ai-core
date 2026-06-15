@@ -257,13 +257,36 @@ test('détection : variantes .NET en profondeur (.fsproj enfoui) → dotnet', ()
   clean(dir);
 });
 
-test('détection HONNÊTE + JUSTIFIÉE : poc/requirements.txt → python, avec sa preuve (l\'humain nettoie)', () => {
+test('détection file-driven (B-épurée) : sans stack-fichier correspondant → RIEN (requirements.txt ne fait plus python)', () => {
   const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
   mkdirSync(join(dir, 'poc'), { recursive: true });
   writeFileSync(join(dir, 'poc', 'requirements.txt'), 'flask\n');
   const { out } = sync(['--detect-config'], dir);
-  assert.match(out, /python/, 'python doit être détecté (honnêteté — on ne masque pas)');
-  assert.match(out, /poc\/requirements\.txt/, 'la détection doit CITER son fichier-preuve');
+  assert.doesNotMatch(out, /python/, 'python ne doit PLUS être détecté (aucune conventions/stacks/python.md)');
+  assert.match(out, /Aucune stack/i, 'sans fichier-preuve d\'une stack connue → rien détecté');
+  clean(dir);
+});
+
+test('détection file-driven : tsconfig.json → typescript (detectFiles en frontmatter), avec sa preuve', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'aicore-'));
+  writeFileSync(join(dir, 'tsconfig.json'), '{}');
+  const { out } = sync(['--detect-config'], dir);
+  assert.match(out, /typescript/, 'tsconfig.json doit détecter typescript (via son frontmatter detectFiles)');
+  assert.match(out, /tsconfig\.json/, 'la détection doit CITER son fichier-preuve');
+  clean(dir);
+});
+
+test('extends : --stacks react TIRE typescript (framework → langage), le génère et le logge', () => {
+  const { dir, out } = sync(['--models', 'copilot', '--stacks', 'react']);
+  assert.ok(existsSync(join(dir, '.github', 'instructions', 'react.instructions.md')), 'react.instructions.md attendu');
+  assert.ok(existsSync(join(dir, '.github', 'instructions', 'typescript.instructions.md')), 'typescript doit être tiré par extends');
+  assert.match(out, /react → \+typescript/, 'le tirage extends doit être tracé');
+  clean(dir);
+});
+
+test('catalogue : --list montre la hiérarchie framework → langage (react → typescript)', () => {
+  const { dir, out } = sync(['--list']);
+  assert.match(out, /react.*→.*typescript/, '--list doit afficher react → typescript');
   clean(dir);
 });
 

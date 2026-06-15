@@ -74,16 +74,18 @@
 
 **Décidé cette session (ratifié)** : ✅ **pack** · ✅ **pas de fallback JS** (détection = donnée, une source) · ✅ **détection B-épurée** (stack = fichier) · ✅ **complétion guidée** > param statique · ✅ **cascade `@import›lien›inline` + matérialisation `.ai/`** · ✅ **lexique dans `doc/`** (hors cœur).
 
+**Implémenté (session `feat/roadmap-applys`)** : 🛠️ **détection file-driven** (frontmatter `detectFiles`/`detectDependency`, plus de table JS — java/go/python/rust partent) · 🛠️ **hiérarchie `kind`/`extends`** (`react extends typescript`, tirage transitif + trace dans le log/`--list`/`--conventions`) · 🛠️ **stacks `typescript.md` + `react.md`** · 🛠️ **`templates/` retiré**. *Restent décidés-non-faits : complétion guidée, packs cœur, cascade/matérialisation `.ai/`.*
+
 ## 🔜 Court terme
 
 - [ ] **Tag `v0.2.2`** (fix liens morts + `--import-commands`).
 - [ ] **Resserrer l'auto-suffisance** : *stacks / contexts = **zéro renvoi*** (ils partent SEULS chez Copilot, scopés) ; self-contain `global.md`. La taxonomy est encore molle là-dessus.
 - [ ] **`--conventions` trop étroit** : il rate `SETUP-AI`, `USER-JOURNEYS`, `ROADMAP`… → lister tous les `docs/*.md` ? rendre la regex configurable ?
-- [ ] **Doc-debt à trancher** (flags d'audit) : **#5** README détection (`dep react→react`) → maj quand B-épurée atterrit · **#8** `templates/` = plomberie **morte** aujourd'hui (le sync inline via `assemble.mjs`) — gardé pour la **cascade future** ou à retirer ? · **#9** versions : roadmap dit `v0.2.2`, `package.json` = `v0.1.0`.
+- [ ] **Doc-debt** : ~~**#5** README détection~~ (résolu : README simplifié, détection = donnée frontmatter) · ~~**#8** `templates/` mort~~ → **retiré** (l'extensibilité est native — un `.md`, pas un gabarit à maintenir ; grep anti-retour en CI) · **#9** versions : `package.json` = `v0.1.0` alors que les tags vont jusqu'à **v0.2.1** (à bumper ; lot hygiène).
 
 ## 🟠 Cœur — contenu (gouverné par PR)
 
-- [ ] **Stack react/typescript** — **split** : `stacks/typescript.md` (langage) **+** `stacks/react.md` (framework, `extends: typescript`). Source = cvGenerator `react-typescript.instructions.md`. Auj. `react` est sélectionnable mais ne « fait » rien. → branche `feat/stack-react-typescript`.
+- [x] ~~**Stack react/typescript** — **split** : `stacks/typescript.md` (langage) **+** `stacks/react.md` (framework, `extends: typescript`)~~ — **fait** (branche `feat/roadmap-applys`) : split depuis cvGenerator + moteur `kind`/`extends` (sélectionner `react` tire `typescript`) + détection **file-driven** (frontmatter `detect*`, table JS supprimée → java/go/python/rust partent). Logique pure dans `tools/lib/stacks.mjs`.
 - [ ] **Remonter la stack .NET riche** de cvGenerator (procédure rich-vs-anemic, DI) dans `stacks/dotnet.md`.
 - [ ] **Bibliothèque de commandes *craft* au cœur** : aujourd'hui aucune commande cœur. **Candidats** = les commandes craft de cvGenerator (`/check`, `/watch`, `/create-pr`, `/clean-orphan-branches`) — **pas** project-spécifiques, seuls quelques **chemins** le sont. → les **migrer en commandes cœur** (fragments par stack pour `check`/`watch`). Le projet les **sélectionne** (`commands`). **~~⚠️ Gaté par la paramétrisation~~ → débloqué par la *complétion guidée*** (cf. 🧭 Modèle stabilisé) : le fragment découvre/confirme/fige les chemins au 1ᵉʳ run. *(Les commandes vraiment bespoke restent project-local opaques.)*
 

@@ -77,10 +77,10 @@ jobs:
       - name: npm pack — tests/ et sorties ne doivent PAS être publiés
         run: |
           npm pack --dry-run 2>&1 | tee pack.log
-          if grep -Eq 'tests/|\.sync-out|\.ci-out|\.github/workflows' pack.log; then
+          if grep -Eq 'tests/|\.sync-out|\.ci-out|\.github/workflows|templates/' pack.log; then
             echo "::error::Fichiers indésirables dans le package (voir pack.log)"; exit 1
           fi
-          echo "Package OK — seuls conventions/ commands/ templates/ tools/ (+ README/HOWTO) sont publiés."
+          echo "Package OK — seuls conventions/ commands/ tools/ (+ README/HOWTO) sont publiés."
 
   coverage:
     name: Couverture (Node 22)
