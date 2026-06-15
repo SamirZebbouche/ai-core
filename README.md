@@ -87,6 +87,6 @@ npm test        # runner intégré Node — tests/lib.test.mjs + tests/sync.test
 npm run sync    # démo : génère dans .sync-out/ (gitignoré)
 ```
 
-Contribuer une règle = **PR sur ce repo** (l'IA propose, l'humain ratifie, bump de version). `npm update` dans les projets consommateurs.
+Contribuer une règle = **PR sur ce repo** (l'IA propose, l'humain ratifie, bump de version). `npm update` dans les projets consommateurs. **Recettes (ajouter une stack / un pack / un forge) : [CONTRIBUTING.md](CONTRIBUTING.md).**
 
 **Pour aller plus loin :** [`method.md`](conventions/method.md) · [`architecture-principles.md`](conventions/meta/architecture-principles.md) · [`taxonomy.md`](conventions/meta/taxonomy.md) · [Lexique interne](doc/lexique.md) · [Spécificités par fournisseur](doc/fournisseurs.md)
