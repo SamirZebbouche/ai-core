@@ -54,8 +54,32 @@ description: <one sentence: when the practice applies; used as the skill descrip
 ## References     ← catalogue only, never installed (title + author, no URL)
 ```
 
-- **Partie canonique** = `name`/`description` + sections `Rule`, `Why`, `When to apply`.
+- **Partie canonique** = `name`/`description` + sections `Rule`, `Steps` (commandes), `Why`, `When to apply`.
 - **Sections catalogue** (`Examples`, `References`) : documentation dans la base, jamais installée.
+
+#### Commandes (amendement du 2026-10-08)
+Champs **additifs** : une pratique sans eux reste une règle valide.
+
+```markdown
+kind: command              # rule (défaut) | command | sentinel
+invocation: manual         # auto (défaut) | manual — commandes seulement
+```
+
+- Une commande ajoute la section canonique **`## Steps`** (la procédure) entre `Rule` (l'intention) et `Why`.
+  Elle est toujours livrée `on-demand` (skill, invocable par son nom).
+- **Exhaustive** : le canonique couvre tous les contextes (stacks, forges, OS, capacités de chaque agent).
+  Le tri se fait **à l'application** : l'agent retient ce qui s'applique, et « In this project » fige le
+  concret. Le canonique n'est jamais filtré à l'installation (la fusion à trois voies en dépend). Un filtrage
+  déterministe ne reviendra que sur une friction réelle (skills trop longues).
+- **Concret figé** (commande de test, serveur de dev, forge…) : découvert, confirmé et figé dans
+  « In this project » par `kb-apply` (complétion guidée). À l'exécution, la commande lance ces lignes telles
+  quelles ; si la section est vide, elle découvre, fait confirmer, et **propose** la mise à jour de la section
+  (sur GO), sans jamais la réécrire d'elle-même.
+- `invocation: manual` se rend, pour chaque agent cible, par son mécanisme natif (doc vérifiée le 2026-10-08) :
+  `disable-model-invocation: true` dans le frontmatter (Claude Code, Copilot VS Code et CLI, Cursor) ;
+  `agents/openai.yaml` → `policy: allow_implicit_invocation: false` dans le dossier de la skill (Codex) ;
+  **aucun** mécanisme pour Gemini CLI. Les `Steps` d'une commande manuelle commencent donc par une garde :
+  *si l'humain ne l'a pas demandée explicitement, s'arrêter*.
 - **Catalogue** : un `CATALOG.md` généré par l'outillage depuis les pratiques ; la CI vérifie qu'il est à jour.
 
 ### 4. Identifiants

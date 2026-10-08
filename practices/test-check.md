@@ -1,0 +1,55 @@
+---
+id: test-check
+title: Check — is it green?
+version: 1
+kind: command
+invocation: auto
+delivery: on-demand
+origin: personal practice, distilled from day-to-day work with coding agents
+description: Use before committing or when asked whether a change is safe — run every objective gate CI would require (lint, tests, types, build) for each active stack and give one verdict.
+---
+
+## Rule
+Produce **one verdict**, "is it green?", over every objective gate CI would require — lint, tests, types,
+build — for **every active stack**. Green only if everything passes; if red, say what breaks.
+
+## Steps
+1. **Resolved commands first.** If "In this project" lists resolved check commands
+   (`- <stack>: <command>`), run them **verbatim, in order**. Do not rediscover, do not ask again. Go to step 5.
+2. **Otherwise, discover** the real commands, preferring what the project already runs:
+   - CI definitions (`.github/workflows/`, `.gitlab-ci.yml`, `azure-pipelines.yml`, `Jenkinsfile`…),
+     then task runners (`Makefile`, `justfile`, `Taskfile.yml`), then package scripts;
+   - otherwise the stack hints below.
+3. **Propose** the commands per stack and get confirmation before running them.
+4. After a confirmed run, **propose** adding the lines to "In this project" (show the diff, wait for a GO).
+   Never rewrite that section on your own.
+5. **Run non-interactively**: never a watch mode here; set `CI=true` where a tool would otherwise prompt
+   or watch. In a monorepo, run each affected project.
+6. **Aggregate one verdict**: green only if every command passed; otherwise name the failing gate and quote
+   the first relevant error.
+
+Stack hints:
+- **.NET**: `dotnet test` (solution or `*Tests.csproj`); `dotnet format --verify-no-changes`;
+  `dotnet build -warnaserror` (stands in for a type check).
+  On **Windows**, a running `dotnet watch` locks `bin/` and `obj/`, so `dotnet test` fails with `MSB3027`.
+  Isolate the test build:
+  `dotnet test --property:BaseOutputPath=<tmp>/bin/ --property:BaseIntermediateOutputPath=<tmp>/obj/`.
+  Useless on Linux and macOS (no lock); applying it everywhere only costs a cold build.
+- **JavaScript / TypeScript**: package manager from the lockfile (`package-lock.json` → npm,
+  `pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lock`/`bun.lockb` → bun). Prefer the `test`, `lint`,
+  `typecheck` scripts; otherwise `vitest run` or `jest`, `tsc --noEmit`, `eslint .`. Plain `vitest` and some
+  `npm test` setups start a watcher: use `vitest run` or `CI=true`.
+- **Python**: `pytest`; `ruff check` and `ruff format --check`; `mypy` or `pyright` if configured; prefix
+  with `uv run` or `poetry run` when the project uses them.
+- **Java / Kotlin**: `./mvnw verify` or `./gradlew check` (prefer the wrapper).
+- **Go**: `go test ./...`, `go vet ./...`, `golangci-lint run` if configured.
+- **Rust**: `cargo test`, `cargo clippy -- -D warnings`, `cargo fmt --check`.
+
+## Why
+A single, CI-equivalent verdict before committing catches what a partial run misses (lint or types after
+green tests). Freezing the confirmed commands makes the check deterministic: the same gates every time,
+without the agent reinterpreting the project.
+
+## When to apply
+Before every commit and whenever a change must be declared safe. For the fast inner loop while coding, a
+continuous test watcher is the better tool.
