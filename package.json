@@ -1,0 +1,13 @@
+{
+  "name": "ai-core",
+  "private": true,
+  "type": "module",
+  "description": "Personal knowledge base of practices — internal tooling only, nothing is published.",
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test",
+    "kb": "node tools/kb.mjs"
+  }
+}
