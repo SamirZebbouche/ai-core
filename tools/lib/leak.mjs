@@ -29,10 +29,16 @@ export function parseTerms(text) {
 
 const escapeRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// A name leaks under many spellings: "demo-shop" also matches "Demo shop", "DemoShop", "demo_shop".
+function termRegex(term) {
+  const parts = term.split(/[-_. ]+/).filter(Boolean).map(escapeRegex);
+  return new RegExp(parts.join('[-_. ]?'), 'gi');
+}
+
 export function scanText(text, { terms = [] } = {}) {
   const patterns = [
     ...PATTERNS,
-    ...terms.map(term => ({ rule: 'term', regex: new RegExp(escapeRegex(term), 'gi') })),
+    ...terms.map(term => ({ rule: 'term', regex: termRegex(term) })),
   ];
   const findings = [];
   text.split(/\r?\n/).forEach((lineText, index) => {

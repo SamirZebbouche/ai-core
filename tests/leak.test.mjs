@@ -60,6 +60,13 @@ test('Should_MatchTermLiterally_When_TermContainsRegexCharacters', () => {
   assert.equal(scanText('the project axb+c is here', { terms: ['a.b+c'] }).length, 0);
 });
 
+test('Should_MatchSeparatorVariants_When_TermHasSeparators', () => {
+  for (const variant of ['Demo shop', 'DemoShop', 'demo_shop', 'DEMO.SHOP', 'demo-shop']) {
+    assert.equal(scanText(`built for ${variant} last year`, { terms: ['demo-shop'] }).length, 1, variant);
+  }
+  assert.equal(scanText('a demo of the shop', { terms: ['demo-shop'] }).length, 0);
+});
+
 test('Should_IgnoreBlankLinesAndComments_When_ParsingTermsFile', () => {
   assert.deepEqual(parseTerms('# clients\nAcme\n\n  Globex  \r\n# end\n'), ['Acme', 'Globex']);
 });
