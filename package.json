@@ -1,33 +1,13 @@
 {
-  "name": "@samirzebbouche/ai-core",
-  "version": "0.3.0",
-  "description": "Méthode & conventions IA partagées — config hexagonale, protocole de délibération, principes d'archi. Adapters générés pour Claude / Copilot / Gemini.",
+  "name": "ai-core",
+  "private": true,
   "type": "module",
-  "ai-core": {
-    "models": ["anthropic"],
-    "stacks": ["github"],
-    "commands": ["git"]
-  },
-  "scripts": {
-    "sync": "node tools/sync-ai.mjs --out .sync-out",
-    "test": "node --test",
-    "coverage": "node --test --experimental-test-coverage"
-  },
-  "bin": {
-    "ai-core-sync": "tools/sync-ai.mjs"
-  },
-  "files": [
-    "conventions",
-    "commands",
-    "tools",
-    "HOWTO.md"
-  ],
+  "description": "Personal knowledge base of practices — internal tooling only, nothing is published.",
   "engines": {
     "node": ">=18"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/SamirZebbouche/ai-core.git"
-  },
-  "license": "MIT"
+  "scripts": {
+    "test": "node --test",
+    "kb": "node tools/kb.mjs"
+  }
 }

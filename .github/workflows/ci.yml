@@ -1,135 +1,54 @@
 name: CI
 
-# Garde-fou du cœur partagé : toute PR de ratification (AI propose → humain ratifie) doit passer au vert.
-# ai-core est un package Node zéro-dépendance : pas de build, pas de Docker, pas de déploiement.
+# Every ratification PR must be green: tooling tests, practice format, no generic leak, catalogue in sync.
+# Forbidden terms (clients, employers, projects) are never stored here: only generic patterns run in CI.
 
 on:
-  push:
-    branches: [main]
-    tags: ['v*']
   pull_request:
+    branches: [main]
+  push:
     branches: [main]
 
 jobs:
-  test:
-    name: Tests & smoke (Node ${{ matrix.node }})
+  tests:
+    name: Tooling tests (Node ${{ matrix.node }})
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        node: ['18', '20', '22']
+        node: ['18', '22', '24']
     steps:
       - uses: actions/checkout@v5
-
-      - name: Setup Node.js ${{ matrix.node }}
-        uses: actions/setup-node@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
+      - run: npm test
 
-      - name: Tests (runner intégré de Node, zéro dépendance)
-        run: npm test
-
-      - name: Smoke — catalogue, aide, detect-config (lecture seule)
-        run: |
-          node tools/sync-ai.mjs --list
-          node tools/sync-ai.mjs --help
-          node tools/sync-ai.mjs --detect-config
-          node tools/sync-ai.mjs --conventions
-
-      - name: Smoke — génération sans crash (3 modèles)
-        run: |
-          node tools/sync-ai.mjs --out .ci-out --models anthropic,gemini,copilot
-          test -f .ci-out/CLAUDE.md
-          test -f .ci-out/GEMINI.md
-          test -f .ci-out/.github/copilot-instructions.md
-          # NB : pas de commande cœur à asserter — la délibération est un *skill de base*
-          # (conventions/method.md), pas un /command. Les commandes sont project-local (.ai/commands/).
-
-  dogfood:
-    name: Dogfood — ai-core mange sa propre nourriture
-    # Le CLAUDE.md committé à la racine DOIT être == sync(conventions/). Sinon le cœur a changé
-    # sans re-sync : la config IA d'ai-core dériverait de sa propre constitution. On l'interdit.
+  practices:
+    name: Practices — format, leaks, catalogue
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
         with:
-          node-version: '20'
-      - name: Re-génère les adapters du repo depuis ses propres conventions/ + commands/
-        run: node tools/sync-ai.mjs
-      - name: Aucune dérive — CLAUDE.md ET les commandes générées (.claude/) sont-ils à jour ?
-        run: |
-          if ! git diff --quiet -- CLAUDE.md .claude; then
-            echo "::error::CLAUDE.md ou .claude/ a dérivé de conventions/+commands/ — relance 'node tools/sync-ai.mjs' et commite le résultat."
-            git --no-pager diff -- CLAUDE.md .claude
-            exit 1
-          fi
-          echo "Dogfood OK — CLAUDE.md + .claude/ en phase avec le cœur."
+          node-version: '24'
+      - name: Format (ADR-0006)
+        run: node tools/kb.mjs validate
+      - name: Generic leak patterns — a finding means rewrite, never bypass
+        run: node tools/kb.mjs leak-check practices
+      - name: Catalogue in sync with the practices
+        run: node tools/kb.mjs catalog --check
 
-  package:
-    name: Package — ship que l'utile
+  versions:
+    name: Practices — version bumped on every canonical change
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v5
         with:
-          node-version: '20'
-      - name: npm pack — tests/ et sorties ne doivent PAS être publiés
-        run: |
-          npm pack --dry-run 2>&1 | tee pack.log
-          # Ancré sur la RACINE (espace avant, format `npm notice <taille> <chemin>`) : interdit les dossiers
-          # racine tests/ et templates/ SANS faux-positiver le pack légitime commands/tests/.
-          if grep -Eq ' (tests|templates)/|\.sync-out|\.ci-out|\.github/workflows' pack.log; then
-            echo "::error::Fichiers indésirables dans le package (voir pack.log)"; exit 1
-          fi
-          echo "Package OK — seuls conventions/ commands/ tools/ (+ README/HOWTO) sont publiés."
-
-  coverage:
-    name: Couverture (Node 22)
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '22'
-      - name: Couverture + seuils (lines 95 / funcs 90 / branches 80)
-        run: |
-          node --test --experimental-test-coverage \
-            --test-coverage-exclude='tests/**' \
-            --test-coverage-lines=95 \
-            --test-coverage-functions=90 \
-            --test-coverage-branches=80 2>&1 | tee cov.txt
-      - name: Rapport de couverture (markdown → résumé du run)
-        if: always()
-        run: node scripts/coverage-report.mjs cov.txt
-
-  # Deliver = publier la version. Pas de "deploy" : ai-core est une librairie consommée, pas une app déployée.
-  deliver:
-    name: Deliver — release sur tag v*
-    needs: [test, package]
-    if: startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write   # créer la GitHub Release
-    env:
-      NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-    steps:
-      - uses: actions/checkout@v5
-
-      - name: GitHub Release (notes auto-générées)
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes --title "$GITHUB_REF_NAME" --verify-tag || echo "Release déjà existante — ok"
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-      - name: Setup Node (registre npm) — si NPM_TOKEN configuré
-        if: ${{ env.NPM_TOKEN != '' }}
-        uses: actions/setup-node@v5
-        with:
-          node-version: '20'
-          registry-url: 'https://registry.npmjs.org'
-
-      - name: npm publish — si NPM_TOKEN configuré (sinon, install via github suffit)
-        if: ${{ env.NPM_TOKEN != '' }}
-        run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ env.NPM_TOKEN }}
+          node-version: '24'
+      - name: A changed canonical part without a bump would make installed origins ambiguous
+        run: node tools/kb.mjs check-versions origin/${{ github.base_ref }}
