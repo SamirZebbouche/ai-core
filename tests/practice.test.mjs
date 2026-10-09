@@ -72,8 +72,19 @@ test('Should_ReportInvalidValue_When_DeliveryKindOrInvocationIsUnknown', () => {
   assert.ok(errorsOf(rule({ kind: 'recipe' })).some(e => e.includes('kind')));
 });
 
-test('Should_RejectSentinel_When_FormatIsNotRatifiedYet', () => {
-  assert.ok(errorsOf(rule({ kind: 'sentinel' })).some(e => e.includes('sentinel')));
+const STEPS_BODY = '## Rule\nR.\n\n## Steps\n0. Guard.\n\n## Why\nW.\n\n## When to apply\nA.\n';
+
+test('Should_AcceptSentinel_When_ItHasStepsAndManualInvocation', () => {
+  assert.deepEqual(errorsOf(rule({ kind: 'sentinel', invocation: 'manual' }, STEPS_BODY)), []);
+});
+
+test('Should_RequireManualInvocation_When_KindIsSentinel', () => {
+  assert.ok(errorsOf(rule({ kind: 'sentinel' }, STEPS_BODY)).some(e => e.includes('invocation')));
+  assert.ok(errorsOf(rule({ kind: 'sentinel', invocation: 'auto' }, STEPS_BODY)).some(e => e.includes('invocation')));
+});
+
+test('Should_RequireSteps_When_KindIsSentinel', () => {
+  assert.ok(errorsOf(rule({ kind: 'sentinel', invocation: 'manual' })).some(e => e.includes('Steps')));
 });
 
 test('Should_ReportMissingSection_When_RequiredSectionIsAbsent', () => {

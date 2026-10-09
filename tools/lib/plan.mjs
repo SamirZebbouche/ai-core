@@ -15,6 +15,14 @@ const INSTRUCTION_FILE = {
 };
 export const AGENTS = Object.keys(INSTRUCTION_FILE);
 
+// A sentinel is a set-up procedure: installing it protects nothing until someone runs it in the project.
+export function activationReminders(plan, practices) {
+  return (plan.practices ?? [])
+    .map(entry => practices.get(entry.id))
+    .filter(practice => practice?.meta.kind === 'sentinel')
+    .map(({ meta }) => `sentinel ${meta.id} is installed but NOT active: run /${meta.id} in the project to set up the guard`);
+}
+
 // ADR-0006 §6: the minimal set of locations covering every target, without duplicates.
 export function targetsFor(agents) {
   for (const agent of agents) if (!AGENTS.includes(agent)) throw new Error(`unknown agent "${agent}" (expected ${AGENTS.join(', ')})`);

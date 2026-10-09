@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync, statSync, mkdirSy
 import { join, resolve, relative, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { statusOf, versionBumpErrors, renderAs, typeOf } from './lib/versions.mjs';
-import { planChanges } from './lib/plan.mjs';
+import { planChanges, activationReminders } from './lib/plan.mjs';
 import { unifiedDiff } from './lib/diff.mjs';
 import { inventory, ruleFileKind, findStampedBlocks, RULE_LOCATIONS } from './lib/installed.mjs';
 import { parsePractice, validatePractice, normalizeEol } from './lib/practice.mjs';
@@ -205,21 +205,27 @@ function apply(...args) {
     return 2;
   }
   let changes;
+  let reminders;
   try {
     const plan = JSON.parse(readFileSync(planFile, 'utf8'));
+    const practices = loadPractices();
     const readFile = rel => (existsSync(join(project, rel)) ? readFileSync(join(project, rel), 'utf8') : null);
-    changes = planChanges({ plan, practices: loadPractices(), readFile, originOf: makeOriginOf() });
+    changes = planChanges({ plan, practices, readFile, originOf: makeOriginOf() });
+    reminders = activationReminders(plan, practices);
   } catch (e) {
     console.error(e.message);
     return 1;
   }
+  const remind = () => reminders.forEach(r => console.log(`⚠ ${r}`));
   if (!changes.length) {
     console.log('no change: the project already matches the plan');
+    remind();
     return 0;
   }
   for (const c of changes) process.stdout.write(unifiedDiff(c.path, c.before, c.after));
   if (!args.includes('--write')) {
     console.log(`\n${changes.length} file${changes.length === 1 ? '' : 's'} would change (dry run: add --write after the human's GO)`);
+    remind();
     return 0;
   }
   for (const c of changes) {
@@ -227,6 +233,7 @@ function apply(...args) {
     writeFileSync(join(project, c.path), c.after);
   }
   console.log(`\n${changes.length} file${changes.length === 1 ? '' : 's'} written`);
+  remind();
   return 0;
 }
 

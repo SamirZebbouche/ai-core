@@ -6,7 +6,7 @@ const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function kindLabel(meta) {
   const kind = meta.kind ?? 'rule';
-  return kind === 'command' ? `command (${meta.invocation ?? 'auto'})` : kind;
+  return kind === 'command' || kind === 'sentinel' ? `${kind} (${meta.invocation ?? 'auto'})` : kind;
 }
 
 function row({ meta, sections }) {

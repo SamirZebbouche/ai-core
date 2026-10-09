@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parsePractice } from '../tools/lib/practice.mjs';
 import { renderSkill, renderInstructionBlock } from '../tools/lib/render.mjs';
-import { targetsFor, planChanges } from '../tools/lib/plan.mjs';
+import { targetsFor, planChanges, activationReminders } from '../tools/lib/plan.mjs';
 import { unifiedDiff } from '../tools/lib/diff.mjs';
 
 const make = (id, { version = 1, delivery = 'on-demand', command = false } = {}) => parsePractice(`---
@@ -102,6 +102,16 @@ test('Should_Refuse_When_InstalledVersionDiffersFromBase', () => {
 
 test('Should_Refuse_When_PracticeIsUnknown', () => {
   assert.throws(() => run({ agents: ['claude'], practices: [{ id: 'nope' }] }), /unknown practice "nope"/);
+});
+
+test('Should_RemindToRunEachSentinel_When_PlanInstallsSentinels', () => {
+  const sentinel = make('git-guard', { command: true });
+  sentinel.meta.kind = 'sentinel';
+  const practices = new Map([...PRACTICES, ['git-guard', sentinel]]);
+  const plan = { agents: ['claude'], practices: [{ id: 'git-guard' }, { id: 'git-tool' }, { id: 'nope' }] };
+  assert.deepEqual(activationReminders(plan, practices), [
+    'sentinel git-guard is installed but NOT active: run /git-guard in the project to set up the guard',
+  ]);
 });
 
 test('Should_ShowAddedAndRemovedLinesWithContext_When_DiffingTwoTexts', () => {
