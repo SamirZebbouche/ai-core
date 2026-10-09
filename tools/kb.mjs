@@ -6,7 +6,7 @@ import { execFileSync } from 'node:child_process';
 import { statusOf, versionBumpErrors, renderAs, typeOf } from './lib/versions.mjs';
 import { planChanges, activationReminders } from './lib/plan.mjs';
 import { unifiedDiff } from './lib/diff.mjs';
-import { inventory, ruleFileKind, findStampedBlocks, RULE_LOCATIONS } from './lib/installed.mjs';
+import { inventory, ruleFileKind, findStampedBlocks, importsOf, RULE_LOCATIONS } from './lib/installed.mjs';
 import { parsePractice, validatePractice, normalizeEol } from './lib/practice.mjs';
 import { scanText, parseTerms } from './lib/leak.mjs';
 import { renderCatalog } from './lib/catalog.mjs';
@@ -156,6 +156,24 @@ function readRuleFiles(project) {
       const rel = `${dir}/${name}/SKILL.md`;
       if (isFile(rel)) add(rel);
     }
+  }
+
+  // Follow Claude Code `@path` imports (relative to the importing file, inside the project, 5 hops max).
+  const seen = new Set(files.map(f => f.path));
+  let frontier = files.filter(f => ruleFileKind(f.path)?.agents.includes('claude') && ruleFileKind(f.path).type === 'instructions');
+  for (let hop = 0; hop < 5 && frontier.length; hop++) {
+    const next = [];
+    for (const file of frontier) {
+      for (const target of importsOf(file.text)) {
+        const rel = relative(project, resolve(project, dirname(file.path), target)).replace(/\\/g, '/');
+        if (rel.startsWith('..') || seen.has(rel) || !isFile(rel)) continue;
+        seen.add(rel);
+        const imported = { path: rel, text: readFileSync(join(project, rel), 'utf8'), kind: { type: 'instructions', agents: ['claude'] } };
+        files.push(imported);
+        next.push(imported);
+      }
+    }
+    frontier = next;
   }
   return files;
 }

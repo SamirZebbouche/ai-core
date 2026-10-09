@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parsePractice } from '../tools/lib/practice.mjs';
 import { renderSkill, renderInstructionBlock } from '../tools/lib/render.mjs';
-import { findStampedBlocks, canonicalOf, inventory, ruleFileKind } from '../tools/lib/installed.mjs';
+import { findStampedBlocks, canonicalOf, inventory, ruleFileKind, importsOf } from '../tools/lib/installed.mjs';
 
 const practice = (id, version = 1, extra = '') => parsePractice(`---
 id: ${id}
@@ -64,6 +64,16 @@ test('Should_ClassifyRuleFiles_When_PathIsKnownToAnAgent', () => {
   assert.deepEqual(ruleFileKind('.claude/rules/dotnet.md'), { type: 'instructions', agents: ['claude'] });
   assert.deepEqual(ruleFileKind('.claude/rules/back/api.md'), { type: 'instructions', agents: ['claude'] });
   assert.equal(ruleFileKind('src/README.md'), null);
+});
+
+test('Should_ListMarkdownImports_When_InstructionFileImportsOtherFiles', () => {
+  const text = '# P\n\n@docs/conventions/global.md\n@docs/conventions/unity.md\nSee also @README.md for setup.\nMail me@example.org, not an import.\n';
+  assert.deepEqual(importsOf(text), ['docs/conventions/global.md', 'docs/conventions/unity.md', 'README.md']);
+});
+
+test('Should_InventoryImportedFilesAsLocalRules_When_TheyCarryAKind', () => {
+  const files = [{ path: 'docs/conventions/global.md', text: '# Global\n## Branches\n', kind: { type: 'instructions', agents: ['claude'] } }];
+  assert.deepEqual(inventory(files).local, [{ path: 'docs/conventions/global.md', type: 'instructions', headings: ['Global', 'Branches'] }]);
 });
 
 test('Should_ReportAgentsStampedAndLocalRules_When_InventoryingAProject', () => {

@@ -197,6 +197,21 @@ test('Should_ChangeNothing_When_AiCoreAppliesItsOwnAlwaysPractices', () => {
   }
 });
 
+test('Should_FollowClaudeMdImports_When_InventoryingAProject', () => {
+  const project = mkdtempSync(join(tmpdir(), 'kb-imports-'));
+  try {
+    mkdirSync(join(project, 'docs', 'conventions'), { recursive: true });
+    writeFileSync(join(project, 'CLAUDE.md'), '# P\n\n@docs/conventions/global.md\n@docs/missing.md\n');
+    writeFileSync(join(project, 'docs', 'conventions', 'global.md'), '# Global\n\n@unity.md\n');
+    writeFileSync(join(project, 'docs', 'conventions', 'unity.md'), '# Unity\n\n@global.md\n');
+    const r = run('inventory', project, '--json');
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout).local.map(l => l.path), ['CLAUDE.md', 'docs/conventions/global.md', 'docs/conventions/unity.md']);
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
+});
+
 test('Should_ExitTwoWithUsage_When_CommandIsUnknown', () => {
   const r = run('nope');
   assert.equal(r.status, 2);

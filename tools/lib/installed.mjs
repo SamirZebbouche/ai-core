@@ -85,12 +85,19 @@ export function ruleFileKind(path) {
   return null;
 }
 
+// Claude Code's `@path` imports in instruction files (markdown targets only, to avoid e-mail-like text).
+export function importsOf(text) {
+  const found = [...normalizeEol(text).matchAll(/(?:^|\s)@([\w./-]+\.md)(?=$|[\s,;:)]|\.(?:\s|$))/gm)].map(m => m[1]);
+  return [...new Set(found)];
+}
+
+// Files may carry an explicit kind (e.g. reached through an import) instead of a known location.
 export function inventory(files) {
   const evidence = new Map();
   const stamped = [];
   const local = [];
-  for (const { path, text } of files) {
-    const kind = ruleFileKind(path);
+  for (const { path, text, kind: given } of files) {
+    const kind = given ?? ruleFileKind(path);
     if (!kind) continue;
     for (const agent of kind.agents) evidence.set(agent, [...(evidence.get(agent) ?? []), path]);
 
