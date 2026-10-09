@@ -156,7 +156,7 @@ test('Should_PrintDiffAndWriteNothing_When_ApplyRunsWithoutWrite', () => {
     try {
       const r = spawnSync(process.execPath, [KB, 'apply', '--plan', plan, '--project', dir], { encoding: 'utf8', cwd: ROOT });
       assert.equal(r.status, 0, r.stderr);
-      assert.match(r.stdout, /\+<!-- ai-core:git-action-gate@v1 -->/);
+      assert.match(r.stdout, /\+<!-- ai-core:git-action-gate@v\d+ -->/);
       assert.match(r.stdout, /--- \/dev\/null\n\+\+\+ b\/\.claude\/skills\/git-commit\/SKILL\.md/);
       assert.match(r.stdout, /2 files would change/);
       assert.equal(readFileSync(join(dir, 'CLAUDE.md'), 'utf8'), '# Project\n');
@@ -174,7 +174,7 @@ test('Should_WriteExactlyThePlannedFiles_When_ApplyRunsWithWrite', () => {
       const r = spawnSync(process.execPath, [KB, 'apply', '--plan', plan, '--project', dir, '--write'], { encoding: 'utf8', cwd: ROOT });
       assert.equal(r.status, 0, r.stderr);
       const skill = readFileSync(join(dir, '.claude', 'skills', 'git-commit', 'SKILL.md'), 'utf8');
-      assert.match(skill, /<!-- ai-core:git-commit@v1 -->/);
+      assert.match(skill, /<!-- ai-core:git-commit@v\d+ -->/);
       assert.match(skill, /## In this project\nScope: api, web\.\n$/);
       const again = spawnSync(process.execPath, [KB, 'apply', '--plan', plan, '--project', dir], { encoding: 'utf8', cwd: ROOT });
       assert.match(again.stdout, /no change/);

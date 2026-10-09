@@ -1,24 +1,40 @@
 ---
 id: git-branch-discipline
 title: Branch discipline
-version: 1
+version: 2
 delivery: on-demand
-origin: personal practice, distilled from day-to-day work with coding agents
-description: Use when starting work on a topic or preparing a pull request — one topic per branch off main, conventional prefix, one pull request per deliverable, no stacked branches.
+origin: personal practice, distilled from day-to-day work with coding agents, solo and team repositories, and a push that reached main by accident
+description: Use when starting work on a topic or preparing a pull request — follow the project's declared branch regime, check the branch first, create branches that do not track main.
 ---
 
 ## Rule
-- Never work directly on `main`. `main` only moves through a reviewed pull request with green CI.
-- One topic = one branch, with a conventional prefix: `feat/`, `fix/`, `chore/`, `ci/`, `docs/`,
-  `refactor/`, `test/`.
-- One pull request = one deliverable package: all its commits (TDD increments) live in that branch.
-- No stacked branches.
+Follow the **branch regime** the project declares in its "In this project" section, and in every regime:
+- **check the current branch before editing**;
+- one topic = one branch with a conventional prefix (`feat/`, `fix/`, `chore/`, `ci/`, `docs/`,
+  `refactor/`, `test/`) whenever the regime asks for a branch; when the conversation moves to an unrelated
+  subject, propose a fresh branch rather than piling changes onto the current one;
+- **create a branch without tracking the base**: `git switch --no-track -c <topic> origin/main`, then
+  `git push -u origin <topic>` straight away; before handing a branch over, check its upstream
+  (`git rev-parse --abbrev-ref @{u}` must name the topic branch, not `main`);
+- no stacked branches.
+
+## Options
+- **`pr-only`** (default): `main` only moves through a reviewed pull request with green CI. On `main`, stop
+  and propose a branch first. One pull request = one deliverable package, holding all its commits.
+- **`solo-direct`**: a single-developer repository may commit directly to `main` — a pull request reviewed
+  by its own author is a ceremony, not a review. A branch is still required as soon as a topic outlasts a
+  day or leaves the build broken. The declaration names its **return trigger**: the day a second developer
+  (or any reinforcement) clones the repository, the project switches back to `pr-only`.
+
+Choose with the human by team size and by how much traceability the phase needs (a prototype iterates
+faster solo). Never infer the regime from the repository.
 
 ## Why
-The pull request is the unit of ratification: it must be reviewable and shippable on its own. Stacked
-branches couple reviews, multiply rebases and blur what is being ratified. Prefixes make intent visible
-in every listing.
+In a team, the pull request is the unit of ratification: reviewable and shippable on its own; stacked
+branches couple reviews and blur what is ratified. Alone, the same ceremony costs speed and buys nothing,
+which is why the choice belongs to the project, with a written trigger so it is revisited at the right
+moment rather than at the first merge conflict. In both regimes, a branch created from `origin/main` tracks
+`main` by default, so a plain push or an editor's "sync" sends its commits straight to `main`.
 
 ## When to apply
-Every repository with a protected main line. A throwaway local experiment does not need a prefix, but
-it never lands on `main` directly.
+Every git repository. Throwaway local experiments need no prefix.

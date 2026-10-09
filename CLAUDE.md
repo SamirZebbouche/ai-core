@@ -32,7 +32,7 @@ une instruction.
 
 ## Pratiques installées
 
-<!-- ai-core:method-deliberation@v1 -->
+<!-- ai-core:method-deliberation@v2 -->
 ## Deliberate before proposing
 
 ### Rule
@@ -48,6 +48,9 @@ Never go straight from "go" to code. Classify the decision, then deliberate in p
   domain language? Drop a branch on a proven violation; keep digging into the promising ones.
 - **Present**, instead of "here is the code": the recommended approach, and each killed branch with the
   rule it broke.
+- **Name structural decisions before building them**: interface placement, a new project or module, a new
+  namespace, a new architectural concept or context name, a new layer, a dependency direction. Propose each
+  one explicitly; it is ratified before implementation and never buried inside a larger batch.
 - **The human decides** design questions. Implementation then runs under a real oracle (tests, build,
   types, lint).
 
@@ -55,8 +58,9 @@ Never go straight from "go" to code. Classify the decision, then deliberate in p
 An agent that jumps to code commits to its first idea and hides its reasoning. Design has no objective
 oracle: the refuter judges judgement, not truth. It never certifies an architecture; it shows that the
 proposal survived a rigorous critique. The tree of killed branches is the collaboration artifact: it lets
-the human steer at design level with full visibility. Sizing the effort to the door avoids the opposite
-failure: deliberating a typo is waste.
+the human steer at design level with full visibility. A structural choice slipped into a large change is
+the silent drift between the owner's intent and the code that this loop exists to prevent. Sizing the
+effort to the door avoids the opposite failure: deliberating a typo is waste.
 
 ### When to apply
 Every feature, fix or refactor request. Depth scales with risk × irreversibility. Implementation tasks
@@ -91,13 +95,25 @@ Any task large enough to need several commits. A single small change is one batc
 ### In this project
 Les lots suivent le plan annoncé dans la PR en cours.
 
-<!-- ai-core:git-action-gate@v1 -->
+<!-- ai-core:git-action-gate@v2 -->
 ## Git and remote action gate
 
 ### Rule
-The agent acts on git and remote services only within the **autonomy level** declared in the project's
-"In this project" section (e.g. `Level: pr`):
+The agent acts on git and remote services only within the **autonomy level** the project declares in its
+"In this project" section (e.g. `Level: pr`).
 
+At every level:
+- never work directly on `main`, unless the project declares a single-developer regime that allows it;
+- never force-push or rewrite history that has been pushed;
+- **never perform the human's own acknowledgements**, even after an agreement in conversation: no merge,
+  no approval, no tag or release (a tag can trigger a deployment), no acknowledgement label on a guarded
+  change. Say it is ready and let the human act;
+- never trigger any other remote action (deploy, issue or comment, CI re-run) without an explicit GO.
+
+An explicit GO is present and specific. Describing a plan is not a GO; an earlier approval does not cover
+the next action.
+
+### Options
 | Level | The agent may |
 |---|---|
 | `none` | edit and stage; never commit |
@@ -105,21 +121,14 @@ The agent acts on git and remote services only within the **autonomy level** dec
 | `pr` | after an explicit GO: commit, push its own branch, open the pull request |
 | `autonomous-pr` | commit, push its own branch and open the pull request without asking; the gate is the pull request review |
 
-At every level:
-- never work directly on `main`;
-- never merge: the merge is the human ratification;
-- never force-push or rewrite history that has been pushed;
-- never trigger any other remote action (deploy, release, issue or comment, CI re-run) without an explicit GO.
-
-If no level is declared, apply `none` and ask the human to choose one.
-
-An explicit GO is present and specific. Describing a plan is not a GO; an earlier approval does not cover
-the next action.
+Choose by how much of the review the human wants to keep, and by how reversible the project's remote
+actions are. **Default when nothing is declared: `none`**, and ask the human to choose.
 
 ### Why
 Commits, pushes and remote actions are outward-facing and hard to undo. The right amount of autonomy
-depends on the project and on the person, not on the agent. Declaring the level removes guessing in both
-directions: the agent neither oversteps nor keeps asking for what was already granted.
+depends on the project and on the person, not on the agent. Git and forge tools run with the human's
+credentials: an acknowledgement performed by the agent looks exactly like the human's own and silently
+defeats the gate it was meant to be. Declaring the level removes guessing in both directions.
 
 ### When to apply
 Every project where an agent can run git or a forge CLI. The level is a per-project choice; the
@@ -129,20 +138,25 @@ invariants hold at every level.
 ### In this project
 Level: `pr` — `kb-harvest` pousse sa branche et ouvre la PR après GO.
 
-<!-- ai-core:test-tdd-cycle@v1 -->
+<!-- ai-core:test-tdd-cycle@v2 -->
 ## Test-driven development cycle
 
 ### Rule
-No production code without a failing test first: **RED → GREEN → REFACTOR**, refactoring only on green.
+No production code without a test that has been **seen failing**: **RED → GREEN → REFACTOR**.
 
-- Small increments, one behaviour at a time.
-- A bug is first reproduced by a failing test, then fixed.
-- Test names describe behaviour, not implementation (e.g. `Should_X_When_Y`).
+- **RED**: write the test first, run it, and confirm it fails for the expected reason. A test written after
+  the code is only accepted once it has been seen failing by temporarily breaking that code.
+- **GREEN**: write the minimum code that makes it pass, then run the whole suite.
+- **REFACTOR**: only on green, in small safe steps.
+- A bug is always reproduced by a failing test first, then fixed.
+- One behaviour at a time; Arrange-Act-Assert; test names describe behaviour, not implementation
+  (e.g. `Should_X_When_Y`).
+- No step is skipped because a change looks trivial.
 
 ### Why
-The test suite is the oracle that makes bold changes safe: it lets you refactor without trembling and
-gives an agent an objective "done". A test written first proves it can fail, so it actually guards the
-behaviour. Behaviour-named tests survive refactors; implementation-named ones break with them.
+The test suite is the oracle that makes bold changes safe and gives an agent an objective "done". A test
+never seen failing may pass for the wrong reason and guard nothing. Running the whole suite catches what the
+new test does not cover. Behaviour-named tests survive refactors; implementation-named ones break with them.
 
 ### When to apply
 All production code, in every stack. Changes with no production behaviour (documentation, prose,
@@ -153,22 +167,34 @@ formatting) have nothing to test.
 S'applique à `tools/` (runner `node:test`, zéro dépendance). Les pratiques et les skills sont de la
 prose : leur oracle est une démonstration sur un projet de test.
 
-<!-- ai-core:lang-conversation-and-code@v1 -->
-## Conversation language and code language
+<!-- ai-core:lang-conversation-and-code@v2 -->
+## Languages of conversation, code and messages
 
 ### Rule
-- Talk to the human in **their language**, as declared in "In this project" (default: the language they
-  write in).
-- Write **code, identifiers and comments in English**.
-- Name things with the domain's **ubiquitous language**: no home-made synonyms for a domain term.
+Each project **declares its languages** in its "In this project" section, and the agent follows them:
+the conversation, the code (identifiers and comments), technical messages (logs, exceptions,
+configuration errors), and text read by end users. In every project:
+- name things with the domain's **ubiquitous language**: no home-made synonyms; a missing term is added to
+  the project's glossary in the same commit as the code that introduces it;
+- **user-facing text stays translatable**: gathered in few places, never scattered through the logic, even
+  before any localisation system exists.
+
+### Options
+- **Conversation**: the human's language (default: the language they write in).
+- **Code and comments**: English (default), or the team's language when the team decides so (for example,
+  comments or test names in the team's language).
+- **Technical messages**: English (default) — they address developers, even when they end up on screen.
+- **User-facing text**: hard-coded in one language while no localisation is needed (YAGNI), or a
+  localisation system from the start when translation is certain. Record the trigger for setting it up.
 
 ### Why
-The conversation is for thinking, so it belongs in the human's language. Code is read by tools,
-libraries and future teammates, so English keeps it uniform. One name per domain concept keeps the code,
-the tests and the conversation aligned; synonyms create silent misunderstandings.
+The conversation is for thinking, so it belongs in the human's language. A mixed codebase is harder to
+search and to hand over; technical messages are read by developers, not users. User-facing strings
+scattered through the logic make later localisation a rewrite, while gathering them costs nothing. One name
+per domain concept keeps code, tests and conversation aligned.
 
 ### When to apply
-Always. Only the conversation language varies per project or person.
+Always. The defaults hold until the project declares otherwise.
 <!-- /ai-core:lang-conversation-and-code -->
 
 ### In this project

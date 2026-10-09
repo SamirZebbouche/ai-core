@@ -1,23 +1,28 @@
 ---
 id: test-tdd-cycle
 title: Test-driven development cycle
-version: 1
+version: 2
 delivery: always
 origin: personal practice, distilled from day-to-day work with coding agents
-description: Use whenever writing or changing production code — red, green, refactor, with bugs reproduced by a failing test first.
+description: Use whenever writing or changing production code — every test seen failing, minimum code to green, the whole suite run, bugs reproduced by a failing test first.
 ---
 
 ## Rule
-No production code without a failing test first: **RED → GREEN → REFACTOR**, refactoring only on green.
+No production code without a test that has been **seen failing**: **RED → GREEN → REFACTOR**.
 
-- Small increments, one behaviour at a time.
-- A bug is first reproduced by a failing test, then fixed.
-- Test names describe behaviour, not implementation (e.g. `Should_X_When_Y`).
+- **RED**: write the test first, run it, and confirm it fails for the expected reason. A test written after
+  the code is only accepted once it has been seen failing by temporarily breaking that code.
+- **GREEN**: write the minimum code that makes it pass, then run the whole suite.
+- **REFACTOR**: only on green, in small safe steps.
+- A bug is always reproduced by a failing test first, then fixed.
+- One behaviour at a time; Arrange-Act-Assert; test names describe behaviour, not implementation
+  (e.g. `Should_X_When_Y`).
+- No step is skipped because a change looks trivial.
 
 ## Why
-The test suite is the oracle that makes bold changes safe: it lets you refactor without trembling and
-gives an agent an objective "done". A test written first proves it can fail, so it actually guards the
-behaviour. Behaviour-named tests survive refactors; implementation-named ones break with them.
+The test suite is the oracle that makes bold changes safe and gives an agent an objective "done". A test
+never seen failing may pass for the wrong reason and guard nothing. Running the whole suite catches what the
+new test does not cover. Behaviour-named tests survive refactors; implementation-named ones break with them.
 
 ## When to apply
 All production code, in every stack. Changes with no production behaviour (documentation, prose,
