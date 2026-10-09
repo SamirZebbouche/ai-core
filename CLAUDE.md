@@ -95,7 +95,7 @@ Any task large enough to need several commits. A single small change is one batc
 ### In this project
 Les lots suivent le plan annoncé dans la PR en cours.
 
-<!-- ai-core:git-action-gate@v2 -->
+<!-- ai-core:git-action-gate@v3 -->
 ## Git and remote action gate
 
 ### Rule
@@ -118,7 +118,7 @@ the next action.
 |---|---|
 | `none` | edit and stage; never commit |
 | `commit` | commit locally after an explicit GO; never push |
-| `pr` | after an explicit GO: commit, push its own branch, open the pull request |
+| `pr` | after an explicit GO: commit, push its own branch (or `main` under a single-developer regime), open the pull request |
 | `autonomous-pr` | commit, push its own branch and open the pull request without asking; the gate is the pull request review |
 
 Choose by how much of the review the human wants to keep, and by how reversible the project's remote

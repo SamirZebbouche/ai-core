@@ -40,7 +40,7 @@
 
 | Practice | Title | Kind | Delivery | Version | Docs | Description |
 |---|---|---|---|---|---|---|
-| [docs-decision-record-hygiene](practices/docs-decision-record-hygiene.md) | Decision record hygiene | rule | on-demand | 1 | — | Use when writing, amending or relying on architecture decision records — immutable numbers, amendments on top, forbidden shortcuts and reopening triggers written down, a clear precedence between sources. |
+| [docs-decision-record-hygiene](practices/docs-decision-record-hygiene.md) | Decision record hygiene | rule | on-demand | 2 | — | Use when writing, amending or relying on architecture decision records — immutable numbers, amendments on top, forbidden shortcuts and reopening triggers written down, a clear precedence between sources. |
 | [docs-living-documentation](practices/docs-living-documentation.md) | Living documentation | rule | on-demand | 1 | — | Use when deciding whether and where to document something — the code and tests are the documentation, nothing that needs manual syncing, decision records for structural choices, a guided tour that points to the code. |
 | [docs-open-questions-with-triggers](practices/docs-open-questions-with-triggers.md) | Open questions and deferrals are written, with triggers | rule | on-demand | 1 | — | Use when a design question is still open, when something is deferred, or when a value is chosen — write it down where it belongs instead of deciding it silently in code. |
 
@@ -67,10 +67,10 @@
 
 | Practice | Title | Kind | Delivery | Version | Docs | Description |
 |---|---|---|---|---|---|---|
-| [git-action-gate](practices/git-action-gate.md) | Git and remote action gate | rule · choice | always | 2 | — | Use before any commit, push, pull request, tag, label or other remote action — act only within the autonomy level the project declares, and never perform the human's own acknowledgements. |
+| [git-action-gate](practices/git-action-gate.md) | Git and remote action gate | rule · choice | always | 3 | — | Use before any commit, push, pull request, tag, label or other remote action — act only within the autonomy level the project declares, and never perform the human's own acknowledgements. |
 | [git-branch-discipline](practices/git-branch-discipline.md) | Branch discipline | rule · choice | on-demand | 2 | — | Use when starting work on a topic or preparing a pull request — follow the project's declared branch regime, check the branch first, create branches that do not track main. |
 | [git-clean-orphan-branches](practices/git-clean-orphan-branches.md) | Clean orphan local branches | command (manual) | on-demand | 2 | — | Use only when the human asks to clean up local branches whose remote branch is gone (merged then deleted pull/merge requests). |
-| [git-commit](practices/git-commit.md) | Compose a commit | command (auto) | on-demand | 1 | — | Use when committing — review the staged diff, keep one coherent increment per commit, write a tight Conventional Commits message whose body explains why. |
+| [git-commit](practices/git-commit.md) | Compose a commit | command (auto) | on-demand | 2 | — | Use when committing — review the staged diff, keep one coherent increment per commit, write a tight Conventional Commits message whose body explains why. |
 | [git-create-pr](practices/git-create-pr.md) | Open a pull request | command (manual) | on-demand | 1 | — | Use only when the human asks to open a pull or merge request — check the branch, write a description that explains the why and the rejected alternatives, then push and open it on the project's forge. |
 
 ## lang
