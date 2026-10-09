@@ -92,6 +92,18 @@ test('Should_ReportConflict_When_BothSidesChanged', () => {
   });
 });
 
+test('Should_ShowOriginToProjectAndOriginToBaseDiffs_When_ArbitratingAConflict', () => {
+  withBase(({ project, commit, kb }) => {
+    installV1(project, s => s.replace('Rule.', 'Rule, our way.'));
+    commit(2, 'Rule, improved.');
+    const r = kb('diff', project, 'git-a');
+    assert.equal(r.status, 0, r.stderr);
+    const [projectSide, baseSide] = r.stdout.split('+++ b/base');
+    assert.match(projectSide, /\+\+\+ b\/project.*\n[\s\S]*\+Rule, our way\./);
+    assert.match(baseSide, /\+Rule, improved\./);
+  });
+});
+
 test('Should_FailVersionCheck_When_CanonicalChangesWithoutBump', () => {
   withBase(({ base, kb }) => {
     writeFileSync(join(base, 'practices', 'git-a.md'), practiceText(1, 'Rule, silently changed.'));

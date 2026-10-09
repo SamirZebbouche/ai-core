@@ -3,10 +3,10 @@
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { join, resolve, relative, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { statusOf, versionBumpErrors } from './lib/versions.mjs';
+import { statusOf, versionBumpErrors, renderAs, typeOf } from './lib/versions.mjs';
 import { planChanges } from './lib/plan.mjs';
 import { unifiedDiff } from './lib/diff.mjs';
-import { inventory, ruleFileKind, RULE_LOCATIONS } from './lib/installed.mjs';
+import { inventory, ruleFileKind, findStampedBlocks, RULE_LOCATIONS } from './lib/installed.mjs';
 import { parsePractice, validatePractice, normalizeEol } from './lib/practice.mjs';
 import { scanText, parseTerms } from './lib/leak.mjs';
 import { renderCatalog } from './lib/catalog.mjs';
@@ -27,6 +27,7 @@ commands:
                                           resolve "take-base" overwrites a project edit)
   status <project> [--json]               state of each installed practice: up-to-date, update, amended,
                                           conflict, orphan, unknown-origin (origin read from git history)
+  diff <project> <id>                     for arbitration: diff origin → project and origin → base
   check-versions <ref>                    fail when a practice's canonical part changed since <ref> without
                                           a version bump (CI)`;
 
@@ -265,7 +266,37 @@ function checkVersions(ref) {
   return 0;
 }
 
-const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand, apply, status, 'check-versions': checkVersions };
+function diff(project, id) {
+  if (!project || !id || !isDirectory(project)) {
+    console.error(USAGE);
+    return 2;
+  }
+  const base = loadPractices().get(id);
+  const originOf = makeOriginOf();
+  let shown = 0;
+  for (const { path, text: raw } of readRuleFiles(project)) {
+    const text = normalizeEol(raw);
+    const block = findStampedBlocks(text).find(b => b.id === id);
+    if (!block) continue;
+    const type = typeOf(path);
+    const origin = base && Number(base.meta.version) === block.version ? base : originOf(id, block.version);
+    if (!origin) {
+      console.error(`${path}: ${id}@v${block.version} not found in the base history`);
+      continue;
+    }
+    const originText = renderAs(type, origin, block.local);
+    const installed = type === 'skill' ? text : text.slice(block.start, block.end);
+    console.log(`# ${path} — ${id}: origin v${block.version} → project (the project's edits)`);
+    process.stdout.write(unifiedDiff('project', originText, installed).replace('--- a/project', `--- a/origin-v${block.version}`) || '(no project edit)\n');
+    console.log(`# ${path} — ${id}: origin v${block.version} → base${base ? ` v${base.meta.version}` : ' (removed)'}`);
+    process.stdout.write(base ? unifiedDiff('base', originText, renderAs(type, base, block.local)).replace('--- a/base', `--- a/origin-v${block.version}`) || '(no base change)\n' : '');
+    shown++;
+  }
+  if (!shown) console.log(`${id} is not installed in this project`);
+  return 0;
+}
+
+const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand, apply, status, diff, 'check-versions': checkVersions };
 const [name, ...args] = process.argv.slice(2);
 if (!commands[name]) {
   console.error(USAGE);
