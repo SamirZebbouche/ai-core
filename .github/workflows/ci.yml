@@ -1,0 +1,40 @@
+name: CI
+
+# Every ratification PR must be green: tooling tests, practice format, no generic leak, catalogue in sync.
+# Forbidden terms (clients, employers, projects) are never stored here: only generic patterns run in CI.
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  tests:
+    name: Tooling tests (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ['18', '22', '24']
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ matrix.node }}
+      - run: npm test
+
+  practices:
+    name: Practices — format, leaks, catalogue
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Format (ADR-0006)
+        run: node tools/kb.mjs validate
+      - name: Generic leak patterns — a finding means rewrite, never bypass
+        run: node tools/kb.mjs leak-check practices
+      - name: Catalogue in sync with the practices
+        run: node tools/kb.mjs catalog --check
