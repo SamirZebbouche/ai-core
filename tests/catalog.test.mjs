@@ -39,6 +39,11 @@ test('Should_FlagCatalogueDocumentation_When_PracticeHasExamplesOrReferences', (
   assert.match(out, /git-commit.*\| — \|/);
 });
 
+test('Should_FlagChoice_When_PracticeHasOptions', () => {
+  const choice = practice({ id: 'git-regime', title: 'Regime', description: 'd' }, ['Rule', 'Options', 'Why', 'When to apply']);
+  assert.match(renderCatalog([choice]), /\| \[git-regime\]\(practices\/git-regime\.md\) \| Regime \| rule · choice \|/);
+});
+
 test('Should_EscapePipes_When_DescriptionContainsOne', () => {
   assert.match(renderCatalog(SAMPLE), /a decision \\\| is hard to undo/);
 });

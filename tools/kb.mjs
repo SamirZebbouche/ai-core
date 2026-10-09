@@ -4,9 +4,9 @@ import { readdirSync, readFileSync, writeFileSync, existsSync, statSync, mkdirSy
 import { join, resolve, relative, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { statusOf, versionBumpErrors, renderAs, typeOf } from './lib/versions.mjs';
-import { planChanges } from './lib/plan.mjs';
+import { planChanges, activationReminders, choiceReminders } from './lib/plan.mjs';
 import { unifiedDiff } from './lib/diff.mjs';
-import { inventory, ruleFileKind, findStampedBlocks, RULE_LOCATIONS } from './lib/installed.mjs';
+import { inventory, ruleFileKind, findStampedBlocks, importsOf, RULE_LOCATIONS } from './lib/installed.mjs';
 import { parsePractice, validatePractice, normalizeEol } from './lib/practice.mjs';
 import { scanText, parseTerms } from './lib/leak.mjs';
 import { renderCatalog } from './lib/catalog.mjs';
@@ -157,6 +157,24 @@ function readRuleFiles(project) {
       if (isFile(rel)) add(rel);
     }
   }
+
+  // Follow Claude Code `@path` imports (relative to the importing file, inside the project, 5 hops max).
+  const seen = new Set(files.map(f => f.path));
+  let frontier = files.filter(f => ruleFileKind(f.path)?.agents.includes('claude') && ruleFileKind(f.path).type === 'instructions');
+  for (let hop = 0; hop < 5 && frontier.length; hop++) {
+    const next = [];
+    for (const file of frontier) {
+      for (const target of importsOf(file.text)) {
+        const rel = relative(project, resolve(project, dirname(file.path), target)).replace(/\\/g, '/');
+        if (rel.startsWith('..') || seen.has(rel) || !isFile(rel)) continue;
+        seen.add(rel);
+        const imported = { path: rel, text: readFileSync(join(project, rel), 'utf8'), kind: { type: 'instructions', agents: ['claude'] } };
+        files.push(imported);
+        next.push(imported);
+      }
+    }
+    frontier = next;
+  }
   return files;
 }
 
@@ -205,21 +223,31 @@ function apply(...args) {
     return 2;
   }
   let changes;
+  let reminders;
   try {
     const plan = JSON.parse(readFileSync(planFile, 'utf8'));
+    const practices = loadPractices();
     const readFile = rel => (existsSync(join(project, rel)) ? readFileSync(join(project, rel), 'utf8') : null);
-    changes = planChanges({ plan, practices: loadPractices(), readFile, originOf: makeOriginOf() });
+    changes = planChanges({ plan, practices, readFile, originOf: makeOriginOf() });
+    const installedLocals = new Map();
+    for (const { text } of readRuleFiles(project)) {
+      for (const block of findStampedBlocks(text)) if (block.local) installedLocals.set(block.id, block.local);
+    }
+    reminders = [...choiceReminders(plan, practices, installedLocals), ...activationReminders(plan, practices)];
   } catch (e) {
     console.error(e.message);
     return 1;
   }
+  const remind = () => reminders.forEach(r => console.log(`⚠ ${r}`));
   if (!changes.length) {
     console.log('no change: the project already matches the plan');
+    remind();
     return 0;
   }
   for (const c of changes) process.stdout.write(unifiedDiff(c.path, c.before, c.after));
   if (!args.includes('--write')) {
     console.log(`\n${changes.length} file${changes.length === 1 ? '' : 's'} would change (dry run: add --write after the human's GO)`);
+    remind();
     return 0;
   }
   for (const c of changes) {
@@ -227,6 +255,7 @@ function apply(...args) {
     writeFileSync(join(project, c.path), c.after);
   }
   console.log(`\n${changes.length} file${changes.length === 1 ? '' : 's'} written`);
+  remind();
   return 0;
 }
 

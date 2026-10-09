@@ -56,6 +56,9 @@ Pour les pratiques déjà installées :
 - `orphan` (retirée de la base) : propose de la retirer, ou de la détamponner pour qu'elle devienne locale ;
 - `unknown-origin` : explique, et propose `take-base` ou de la laisser en l'état.
 
+Une **sentinelle** (`kind: sentinel`) est une procédure de mise en place : dis-le **avant** la sélection.
+L'installer ne protège rien ; il faudra la **lancer** dans le projet (`/<id>`) pour générer ses garde-fous.
+
 ## 5. Confrontation aux règles présentes
 Pour chaque pratique choisie, lis les règles du projet qui la concernent : les fichiers d'instructions
 (en dehors des blocs tamponnés) et les skills locales listés par l'inventaire. Classe chaque rapprochement :
@@ -90,6 +93,9 @@ Pour chaque pratique, propose sa section « In this project » à partir de ce q
 confirmer, puis fige-la dans le plan. Écris-la dans la langue des fichiers d'instructions du projet
 (anglais par défaut). Repères :
 
+- **une pratique à choix** (section `## Options`, marquée `· choice` au catalogue) : présente ses options et
+  ses critères, **demande** le choix à l'humain, ne le devine jamais, et écris-le dans « In this project ».
+  `kb apply` signale (`⚠`) chaque pratique à choix encore non tranchée ;
 - `git-action-gate` : le niveau (`none`, `commit`, `pr`, `autonomous-pr`). **Toujours le demander**, ne
   jamais le deviner ;
 - `lang-conversation-and-code` : la langue de conversation ;
@@ -134,7 +140,9 @@ Après le GO :
      config.
 
 Rapporte les fichiers écrits, rappelle que l'humain committe lui-même, et liste ce qui reste à faire
-(candidates à la récolte, conflits écartés).
+(candidates à la récolte, conflits écartés). **Pour chaque sentinelle installée** (l'outil l'affiche avec
+`⚠`), dis en clair qu'elle n'est **pas active** tant que l'humain ne l'a pas lancée dans le projet, avec la
+commande exacte à lancer.
 
 ## Interdits
 - écrire quoi que ce soit hors du diff validé, ou entre des marqueurs ai-core à la main ;

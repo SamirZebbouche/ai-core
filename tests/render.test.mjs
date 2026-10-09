@@ -95,6 +95,12 @@ test('Should_OmitDisableModelInvocation_When_RuleOrAutoCommand', () => {
   assert.doesNotMatch(renderSkill(auto, 'x'), /disable-model-invocation/);
 });
 
+test('Should_RenderSentinelAsManualSkill_When_KindIsSentinel', () => {
+  const sentinel = { ...COMMAND, meta: { ...COMMAND.meta, kind: 'sentinel' } };
+  assert.match(renderSkill(sentinel, 'x'), /disable-model-invocation: true/);
+  assert.ok(renderCodexPolicy(sentinel));
+});
+
 test('Should_RenderCodexPolicy_When_CommandIsManual', () => {
   assert.equal(renderCodexPolicy(COMMAND), 'policy:\n  allow_implicit_invocation: false\n');
   assert.equal(renderCodexPolicy(RULE), null);

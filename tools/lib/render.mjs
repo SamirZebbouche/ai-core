@@ -8,7 +8,7 @@ export const NO_LOCAL_NOTES = 'No project-specific notes.';
 export const openMarker = ({ id, version }) => `<!-- ai-core:${id}@v${version} -->`;
 export const closeMarker = ({ id }) => `<!-- /ai-core:${id} -->`;
 
-const isManualCommand = ({ meta }) => meta.kind === 'command' && meta.invocation === 'manual';
+const isManualProcedure = ({ meta }) => (meta.kind === 'command' || meta.kind === 'sentinel') && meta.invocation === 'manual';
 const localText = local => (local ?? '').trim() || NO_LOCAL_NOTES;
 
 function canonicalBody(practice, level) {
@@ -23,7 +23,7 @@ export function renderSkill(practice, local) {
     '---',
     `name: ${meta.id}`,
     `description: ${JSON.stringify(meta.description)}`,
-    ...(isManualCommand(practice) ? ['disable-model-invocation: true'] : []),
+    ...(isManualProcedure(practice) ? ['disable-model-invocation: true'] : []),
     '---',
   ];
   return [
@@ -41,7 +41,7 @@ export function renderSkill(practice, local) {
 
 // Codex has no frontmatter switch: manual-only skills carry agents/openai.yaml next to SKILL.md.
 export function renderCodexPolicy(practice) {
-  return isManualCommand(practice) ? 'policy:\n  allow_implicit_invocation: false\n' : null;
+  return isManualProcedure(practice) ? 'policy:\n  allow_implicit_invocation: false\n' : null;
 }
 
 export function renderInstructionBlock(practice, local) {

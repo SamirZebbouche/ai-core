@@ -82,6 +82,40 @@ invocation: manual         # auto (défaut) | manual — commandes seulement
   *si l'humain ne l'a pas demandée explicitement, s'arrêter*.
 - **Catalogue** : un `CATALOG.md` généré par l'outillage depuis les pratiques ; la CI vérifie qu'il est à jour.
 
+#### Sentinelles (amendement du 2026-10-09)
+Une **sentinelle** protège les garde-fous eux-mêmes (tests d'architecture, constitution, CI, hooks) par des
+mécanismes **exécutables** : hook de session, job de CI, hook git. Format retenu : **une procédure de mise en
+place**.
+
+- `kind: sentinel` suit le format d'une commande (`Rule` + `Steps` + `Why` + `When to apply`), avec
+  `invocation: manual` **obligatoire** : poser un garde-fou est un acte délibéré.
+- `kb-apply` installe la sentinelle comme une skill. **Installée, elle ne protège rien** : il faut la
+  **lancer** dans le projet pour générer les garde-fous. `kb apply` l'affiche de façon déterministe pour
+  chaque sentinelle du plan, et `kb-apply` le rappelle à l'humain.
+- Les fichiers générés (hook, workflow, hook git, réglages) **appartiennent au projet** : ils ne sont pas
+  tamponnés. Leurs paramètres (chemins gardés, OS, forge) sont propres au projet ; leur `Steps` exhaustives
+  couvrent les variantes. Une nouvelle version de la sentinelle se propage en relançant la skill, qui compare
+  et propose la mise à jour des fichiers générés.
+
+Branche écartée : **artefacts tamponnés écrits par `kb-apply`**. `settings.json` n'admet pas de commentaire
+(pas de marqueur), chaque langage a sa syntaxe de commentaire, et les chemins gardés varient par projet, donc
+aucun canonique commun ne permettrait la fusion à trois voies.
+
+#### Pratiques à choix (amendement du 2026-10-09)
+Certaines pratiques ne fixent pas une règle mais une **décision à prendre par projet**, selon les préférences
+de l'utilisateur (régime de branches, langues, niveau d'autonomie…). Deux projets peuvent légitimement faire
+le choix inverse.
+
+- Section canonique facultative **`## Options`**, juste après `## Rule` : les options, les critères pour
+  choisir, et l'option par défaut si l'humain ne tranche pas.
+- Le choix du projet s'écrit dans **« In this project »**. `kb-apply` **confronte toujours** l'humain au choix,
+  ne le devine jamais ; `kb apply` signale de façon déterministe chaque pratique à choix du plan dont la
+  section locale ne déclare rien (vide ou texte par défaut).
+- Le catalogue marque ces pratiques `· choice`.
+
+Branche écartée : une convention de rédaction sans section dédiée. Rien ne garantirait que la question soit
+posée : c'est le trou constaté pendant les premières récoltes.
+
 ### 4. Identifiants
 kebab-case anglais, `[a-z0-9-]`, ≤ 64 caractères (contrainte Agent Skills), préfixé par domaine
 (`method-`, `git-`, `arch-`, `dotnet-`, `ts-`, `react-`…). **Immuables** : renommer un `id` casse le

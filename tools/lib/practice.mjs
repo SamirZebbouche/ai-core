@@ -1,6 +1,6 @@
 // Pure parsing and validation of practices/<id>.md (format: ADR-0006 §3). No IO here.
 
-export const CANONICAL_SECTIONS = ['Rule', 'Steps', 'Why', 'When to apply'];
+export const CANONICAL_SECTIONS = ['Rule', 'Options', 'Steps', 'Why', 'When to apply'];
 export const CATALOGUE_SECTIONS = ['Examples', 'References'];
 const SECTION_ORDER = [...CANONICAL_SECTIONS, ...CATALOGUE_SECTIONS];
 
@@ -74,27 +74,31 @@ export function validatePractice(practice, fileName) {
 
   if (!KINDS.includes(kind)) {
     errors.push(`invalid kind "${kind}": expected ${KINDS.join(' | ')}`);
-  } else if (kind === 'sentinel') {
-    errors.push('kind "sentinel": format not ratified yet (ADR-0006 §2)');
   }
+  // Commands and sentinels are procedures: they carry Steps and are installed as on-demand skills.
+  const isProcedure = kind === 'command' || kind === 'sentinel';
 
   if (meta.invocation !== undefined) {
-    if (kind !== 'command') errors.push('invocation is only allowed when kind is command');
+    if (!isProcedure) errors.push('invocation is only allowed when kind is command or sentinel');
     else if (!INVOCATIONS.includes(meta.invocation)) {
       errors.push(`invalid invocation "${meta.invocation}": expected ${INVOCATIONS.join(' | ')}`);
     }
   }
-  if (kind === 'command' && meta.delivery === 'always') {
-    errors.push('a command must use delivery on-demand');
+  // A sentinel sets up a guard in the project: always a deliberate, human-launched act.
+  if (kind === 'sentinel' && meta.invocation !== 'manual') {
+    errors.push('a sentinel requires invocation: manual');
+  }
+  if (isProcedure && meta.delivery === 'always') {
+    errors.push(`a ${kind} must use delivery on-demand`);
   }
 
   const headings = sections.map(s => s.heading);
-  const required = kind === 'command' ? ['Rule', 'Steps', 'Why', 'When to apply'] : ['Rule', 'Why', 'When to apply'];
+  const required = isProcedure ? ['Rule', 'Steps', 'Why', 'When to apply'] : ['Rule', 'Why', 'When to apply'];
   for (const heading of required) {
     if (!headings.includes(heading)) errors.push(`missing section: ## ${heading}`);
   }
-  if (kind !== 'command' && headings.includes('Steps')) {
-    errors.push('section ## Steps is only allowed when kind is command');
+  if (!isProcedure && headings.includes('Steps')) {
+    errors.push('section ## Steps is only allowed when kind is command or sentinel');
   }
   for (const heading of headings) {
     if (!SECTION_ORDER.includes(heading)) errors.push(`unknown section: ## ${heading}`);
