@@ -11,6 +11,8 @@ Ce repo est ma **base de connaissance personnelle** (privée). Décisions et for
 - **Une pratique** = un bloc cohérent qu'on adopte ou refuse d'un coup. Son `id` est **immuable**.
   **Toute** modification de sa partie canonique incrémente `version`.
 - **Aucune URL ni chemin absolu** dans une pratique : on cite titre et auteur.
+- Après toute modification de `practices/` : `node tools/kb.mjs validate`, `leak-check practices` et
+  `catalog` (la CI vérifie aussi `catalog --check` et `check-versions`). Outillage : `README.md`.
 
 ## Confidentialité — toujours actif ici
 
