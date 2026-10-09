@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -89,6 +89,32 @@ test('Should_ReportForbiddenTerm_When_TermsFileIsGiven', () => {
 test('Should_ExitTwo_When_NoPathIsGiven', () => {
   const r = run('leak-check');
   assert.equal(r.status, 2);
+});
+
+test('Should_WriteCatalog_When_CatalogCommandRuns', () => {
+  withPractices({ 'git-sample.md': VALID }, dir => {
+    const out = join(dir, 'CATALOG.md');
+    const r = run('catalog', dir, out);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(readFileSync(out, 'utf8'), /\[git-sample\]\(practices\/git-sample\.md\)/);
+  });
+});
+
+test('Should_ExitOne_When_CatalogIsOutdatedInCheckMode', () => {
+  withPractices({ 'git-sample.md': VALID, 'CATALOG.md': '# stale\n' }, dir => {
+    const r = run('catalog', '--check', dir, join(dir, 'CATALOG.md'));
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /out of date/);
+  });
+});
+
+test('Should_ExitZero_When_CatalogIsUpToDateInCheckMode', () => {
+  withPractices({ 'git-sample.md': VALID }, dir => {
+    const out = join(dir, 'CATALOG.md');
+    run('catalog', dir, out);
+    const r = run('catalog', '--check', dir, out);
+    assert.equal(r.status, 0, r.stderr);
+  });
 });
 
 test('Should_ExitTwoWithUsage_When_CommandIsUnknown', () => {
