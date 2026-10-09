@@ -1,7 +1,7 @@
 ---
 id: test-check
 title: Check — is it green?
-version: 1
+version: 2
 kind: command
 invocation: auto
 delivery: on-demand
@@ -23,18 +23,21 @@ build — for **every active stack**. Green only if everything passes; if red, s
 3. **Propose** the commands per stack and get confirmation before running them.
 4. After a confirmed run, **propose** adding the lines to "In this project" (show the diff, wait for a GO).
    Never rewrite that section on your own.
-5. **Run non-interactively**: never a watch mode here; set `CI=true` where a tool would otherwise prompt
-   or watch. In a monorepo, run each affected project.
-6. **Aggregate one verdict**: green only if every command passed; otherwise name the failing gate and quote
-   the first relevant error.
+5. **Mirror CI exactly**: the same commands **on the same scope** (lint the whole folder CI lints, not only
+   `src`). Run non-interactively: never a watch mode here; set `CI=true` where a tool would otherwise
+   prompt or watch. In a monorepo, run each affected project.
+6. **Run every step, even after a failure**, then aggregate one verdict: green only if every command
+   passed. For each failure, name the gate and quote the first relevant error; report skipped tests and
+   why they were skipped.
+7. **Fix nothing on your own authority**: report, then propose the fixes.
 
 Stack hints:
 - **.NET**: `dotnet test` (solution or `*Tests.csproj`); `dotnet format --verify-no-changes`;
   `dotnet build -warnaserror` (stands in for a type check).
-  On **Windows**, a running `dotnet watch` locks `bin/` and `obj/`, so `dotnet test` fails with `MSB3027`.
-  Isolate the test build:
-  `dotnet test --property:BaseOutputPath=<tmp>/bin/ --property:BaseIntermediateOutputPath=<tmp>/obj/`.
-  Useless on Linux and macOS (no lock); applying it everywhere only costs a cold build.
+  A running application or `dotnet watch` locks its build output (on Windows: `MSB3027`, file in use).
+  Build the tests outside the repository: `dotnet test --artifacts-path <stable folder outside the repo>`
+  (.NET 8 SDK or later); a stable folder keeps the build incremental. Older SDKs:
+  `--property:BaseOutputPath=<dir>/bin/ --property:BaseIntermediateOutputPath=<dir>/obj/`.
 - **JavaScript / TypeScript**: package manager from the lockfile (`package-lock.json` → npm,
   `pnpm-lock.yaml` → pnpm, `yarn.lock` → yarn, `bun.lock`/`bun.lockb` → bun). Prefer the `test`, `lint`,
   `typecheck` scripts; otherwise `vitest run` or `jest`, `tsc --noEmit`, `eslint .`. Plain `vitest` and some
@@ -48,7 +51,8 @@ Stack hints:
 ## Why
 A single, CI-equivalent verdict before committing catches what a partial run misses (lint or types after
 green tests). Freezing the confirmed commands makes the check deterministic: the same gates every time,
-without the agent reinterpreting the project.
+without the agent reinterpreting the project. A narrower scope than CI's turns "green here" into "red
+there".
 
 ## When to apply
 Before every commit and whenever a change must be declared safe. For the fast inner loop while coding, a

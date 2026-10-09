@@ -1,7 +1,7 @@
 ---
 id: arch-earn-your-architecture
 title: Earn your architecture
-version: 1
+version: 2
 delivery: on-demand
 origin: personal practice, distilled from architecture work across several projects
 description: Use when choosing an architecture or a pattern (DDD, CQRS, event sourcing, hexagonal) — start with the simplest thing, invest only where the domain pushes, choose per bounded context.
@@ -15,6 +15,10 @@ description: Use when choosing an architecture or a pattern (DDD, CQRS, event so
 - Treat paradigms as vocabulary and safety nets, not recipes: TDD to be bold safely, DDD for a shared
   language, hexagonal to isolate the volatile (infrastructure) from the stable (domain). Apply each one
   when you feel the pain it cures.
+- **Tolerate duplication until a real second consumer exists**, and refuse an extraction that adds a place
+  without removing the copies.
+- A polymorphic seam (Strategy and the like) is earned only when the choice is **unknown at compile time**;
+  one implementation per strategy is a lying abstraction.
 
 ## Why
 You discover the right design by building the wrong one first: "naive version, mess, refactor" is the

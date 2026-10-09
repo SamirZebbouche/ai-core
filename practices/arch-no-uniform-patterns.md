@@ -1,7 +1,7 @@
 ---
 id: arch-no-uniform-patterns
 title: Never apply a pattern uniformly
-version: 1
+version: 2
 delivery: on-demand
 origin: personal practice, distilled from architecture work across several projects
 description: Use when reviewing or proposing a design that spreads a pattern across a whole codebase — event sourcing, CQRS or value objects everywhere are over-engineering signals.
@@ -14,7 +14,8 @@ boundaries that should have contained it. Flag these signals:
 - **Event sourcing or CQRS across the whole project**: the CRUD majority pays the tax for the few contexts
   that need it.
 - **Value objects everywhere**, down to SQL queries and view models: primitive obsession cured so hard it
-  becomes value-object obsession, and it mixes domain, persistence and presentation.
+  becomes value-object obsession, and it mixes domain, persistence and presentation. Introduce a value
+  object only when primitives could be **swapped by mistake** in a call, or when it **carries behaviour**.
 
 Event sourcing / CQRS is **earned** when history is the value (audit, finance, regulation), when
 invariants are complex over time, or when reads and writes are strongly asymmetric. Otherwise: assumed CRUD.

@@ -1,22 +1,34 @@
 ---
 id: lang-conversation-and-code
-title: Conversation language and code language
-version: 1
+title: Languages of conversation, code and messages
+version: 2
 delivery: always
-origin: personal practice, distilled from day-to-day work with coding agents
-description: Use in every exchange and every file — talk in the human's language, write code in English, name things with the domain's ubiquitous language.
+origin: personal practice, distilled from day-to-day work with coding agents on business and game projects
+description: Use in every exchange and every file — follow the project's declared languages for conversation, code, technical messages and user-facing text, and name things with the domain's ubiquitous language.
 ---
 
 ## Rule
-- Talk to the human in **their language**, as declared in "In this project" (default: the language they
-  write in).
-- Write **code, identifiers and comments in English**.
-- Name things with the domain's **ubiquitous language**: no home-made synonyms for a domain term.
+Each project **declares its languages** in its "In this project" section, and the agent follows them:
+the conversation, the code (identifiers and comments), technical messages (logs, exceptions,
+configuration errors), and text read by end users. In every project:
+- name things with the domain's **ubiquitous language**: no home-made synonyms; a missing term is added to
+  the project's glossary in the same commit as the code that introduces it;
+- **user-facing text stays translatable**: gathered in few places, never scattered through the logic, even
+  before any localisation system exists.
+
+## Options
+- **Conversation**: the human's language (default: the language they write in).
+- **Code and comments**: English (default), or the team's language when the team decides so (for example,
+  comments or test names in the team's language).
+- **Technical messages**: English (default) — they address developers, even when they end up on screen.
+- **User-facing text**: hard-coded in one language while no localisation is needed (YAGNI), or a
+  localisation system from the start when translation is certain. Record the trigger for setting it up.
 
 ## Why
-The conversation is for thinking, so it belongs in the human's language. Code is read by tools,
-libraries and future teammates, so English keeps it uniform. One name per domain concept keeps the code,
-the tests and the conversation aligned; synonyms create silent misunderstandings.
+The conversation is for thinking, so it belongs in the human's language. A mixed codebase is harder to
+search and to hand over; technical messages are read by developers, not users. User-facing strings
+scattered through the logic make later localisation a rewrite, while gathering them costs nothing. One name
+per domain concept keeps code, tests and conversation aligned.
 
 ## When to apply
-Always. Only the conversation language varies per project or person.
+Always. The defaults hold until the project declares otherwise.

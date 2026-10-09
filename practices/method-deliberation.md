@@ -1,7 +1,7 @@
 ---
 id: method-deliberation
 title: Deliberate before proposing
-version: 1
+version: 2
 delivery: always
 origin: personal practice, distilled from day-to-day work with coding agents
 description: Use before proposing any feature, fix or refactor — classify the decision's reversibility, run a proposer/refuter loop sized to it, then present the surviving approach and the killed branches.
@@ -20,6 +20,9 @@ Never go straight from "go" to code. Classify the decision, then deliberate in p
   domain language? Drop a branch on a proven violation; keep digging into the promising ones.
 - **Present**, instead of "here is the code": the recommended approach, and each killed branch with the
   rule it broke.
+- **Name structural decisions before building them**: interface placement, a new project or module, a new
+  namespace, a new architectural concept or context name, a new layer, a dependency direction. Propose each
+  one explicitly; it is ratified before implementation and never buried inside a larger batch.
 - **The human decides** design questions. Implementation then runs under a real oracle (tests, build,
   types, lint).
 
@@ -27,8 +30,9 @@ Never go straight from "go" to code. Classify the decision, then deliberate in p
 An agent that jumps to code commits to its first idea and hides its reasoning. Design has no objective
 oracle: the refuter judges judgement, not truth. It never certifies an architecture; it shows that the
 proposal survived a rigorous critique. The tree of killed branches is the collaboration artifact: it lets
-the human steer at design level with full visibility. Sizing the effort to the door avoids the opposite
-failure: deliberating a typo is waste.
+the human steer at design level with full visibility. A structural choice slipped into a large change is
+the silent drift between the owner's intent and the code that this loop exists to prevent. Sizing the
+effort to the door avoids the opposite failure: deliberating a typo is waste.
 
 ## When to apply
 Every feature, fix or refactor request. Depth scales with risk × irreversibility. Implementation tasks

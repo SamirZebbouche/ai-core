@@ -1,16 +1,28 @@
 ---
 id: git-action-gate
 title: Git and remote action gate
-version: 1
+version: 2
 delivery: always
 origin: personal practice, distilled from day-to-day work with coding agents
-description: Use before any commit, push, pull request or other remote action — act only within the autonomy level the project declares.
+description: Use before any commit, push, pull request, tag, label or other remote action — act only within the autonomy level the project declares, and never perform the human's own acknowledgements.
 ---
 
 ## Rule
-The agent acts on git and remote services only within the **autonomy level** declared in the project's
-"In this project" section (e.g. `Level: pr`):
+The agent acts on git and remote services only within the **autonomy level** the project declares in its
+"In this project" section (e.g. `Level: pr`).
 
+At every level:
+- never work directly on `main`, unless the project declares a single-developer regime that allows it;
+- never force-push or rewrite history that has been pushed;
+- **never perform the human's own acknowledgements**, even after an agreement in conversation: no merge,
+  no approval, no tag or release (a tag can trigger a deployment), no acknowledgement label on a guarded
+  change. Say it is ready and let the human act;
+- never trigger any other remote action (deploy, issue or comment, CI re-run) without an explicit GO.
+
+An explicit GO is present and specific. Describing a plan is not a GO; an earlier approval does not cover
+the next action.
+
+## Options
 | Level | The agent may |
 |---|---|
 | `none` | edit and stage; never commit |
@@ -18,21 +30,14 @@ The agent acts on git and remote services only within the **autonomy level** dec
 | `pr` | after an explicit GO: commit, push its own branch, open the pull request |
 | `autonomous-pr` | commit, push its own branch and open the pull request without asking; the gate is the pull request review |
 
-At every level:
-- never work directly on `main`;
-- never merge: the merge is the human ratification;
-- never force-push or rewrite history that has been pushed;
-- never trigger any other remote action (deploy, release, issue or comment, CI re-run) without an explicit GO.
-
-If no level is declared, apply `none` and ask the human to choose one.
-
-An explicit GO is present and specific. Describing a plan is not a GO; an earlier approval does not cover
-the next action.
+Choose by how much of the review the human wants to keep, and by how reversible the project's remote
+actions are. **Default when nothing is declared: `none`**, and ask the human to choose.
 
 ## Why
 Commits, pushes and remote actions are outward-facing and hard to undo. The right amount of autonomy
-depends on the project and on the person, not on the agent. Declaring the level removes guessing in both
-directions: the agent neither oversteps nor keeps asking for what was already granted.
+depends on the project and on the person, not on the agent. Git and forge tools run with the human's
+credentials: an acknowledgement performed by the agent looks exactly like the human's own and silently
+defeats the gate it was meant to be. Declaring the level removes guessing in both directions.
 
 ## When to apply
 Every project where an agent can run git or a forge CLI. The level is a per-project choice; the
