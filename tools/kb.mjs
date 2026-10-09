@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Orchestrator: the only place doing IO. Pure logic lives in tools/lib/.
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, resolve, relative } from 'node:path';
+import { inventory, ruleFileKind, RULE_LOCATIONS } from './lib/installed.mjs';
 import { parsePractice, validatePractice, normalizeEol } from './lib/practice.mjs';
 import { scanText, parseTerms } from './lib/leak.mjs';
 import { renderCatalog } from './lib/catalog.mjs';
@@ -13,7 +14,9 @@ commands:
   leak-check [--terms <file>]... <path>...  scan files or directories for generic leak patterns and
                                           forbidden terms (one per line, # comments); exit 1 on any finding
   catalog [--check] [dir] [out]           write CATALOG.md from the practices (defaults: practices, CATALOG.md);
-                                          --check exits 1 when it is out of date`;
+                                          --check exits 1 when it is out of date
+  inventory <project> [--json]            list the project's agent rule files: detected agents, stamped
+                                          practices, local (unstamped) rules — read-only`;
 
 function listFiles(path) {
   if (!statSync(path).isDirectory()) return [path];
@@ -94,7 +97,55 @@ function catalog(...args) {
   return 0;
 }
 
-const commands = { validate, 'leak-check': leakCheck, catalog };
+// Reads every agent rule file of a project, as { path (forward slashes, relative), text }.
+function readRuleFiles(project) {
+  const files = [];
+  const add = rel => files.push({ path: rel, text: readFileSync(join(project, rel), 'utf8') });
+  const isFile = rel => existsSync(join(project, rel)) && statSync(join(project, rel)).isFile();
+  const isDir = rel => existsSync(join(project, rel)) && statSync(join(project, rel)).isDirectory();
+
+  for (const rel of RULE_LOCATIONS.files) if (isFile(rel)) add(rel);
+  for (const dir of RULE_LOCATIONS.ruleDirs) {
+    if (!isDir(dir)) continue;
+    for (const file of listFiles(join(project, dir))) {
+      const rel = relative(project, file).replace(/\\/g, '/');
+      if (ruleFileKind(rel)) add(rel);
+    }
+  }
+  for (const dir of RULE_LOCATIONS.skillDirs) {
+    if (!isDir(dir)) continue;
+    for (const name of readdirSync(join(project, dir)).sort()) {
+      const rel = `${dir}/${name}/SKILL.md`;
+      if (isFile(rel)) add(rel);
+    }
+  }
+  return files;
+}
+
+function inventoryCommand(project, ...flags) {
+  if (!project || !isDirectory(project)) {
+    console.error(USAGE);
+    return 2;
+  }
+  const result = inventory(readRuleFiles(project));
+  if (flags.includes('--json')) {
+    console.log(JSON.stringify(result, null, 2));
+    return 0;
+  }
+  console.log('Agents (evidence — a suggestion, the targets are chosen explicitly):');
+  for (const a of result.agents) console.log(`  ${a.agent}  ${a.evidence.join(', ')}`);
+  console.log('Stamped practices:');
+  for (const s of result.stamped) console.log(`  ${s.id}@v${s.version}  ${s.path}`);
+  console.log('Local rules (unstamped):');
+  for (const l of result.local) {
+    console.log(l.type === 'skill' ? `  skill ${l.name}  ${l.path} — ${l.description}` : `  ${l.path}  ${l.headings.map(h => `# ${h}`).join(' · ')}`);
+  }
+  return 0;
+}
+
+const isDirectory = path => existsSync(path) && statSync(path).isDirectory();
+
+const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand };
 const [name, ...args] = process.argv.slice(2);
 if (!commands[name]) {
   console.error(USAGE);

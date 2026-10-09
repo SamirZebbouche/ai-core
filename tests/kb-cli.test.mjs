@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -115,6 +115,26 @@ test('Should_ExitZero_When_CatalogIsUpToDateInCheckMode', () => {
     const r = run('catalog', '--check', dir, out);
     assert.equal(r.status, 0, r.stderr);
   });
+});
+
+test('Should_ListAgentsStampedAndLocalRules_When_InventoryRunsOnAProject', () => {
+  const project = mkdtempSync(join(tmpdir(), 'kb-project-'));
+  try {
+    mkdirSync(join(project, '.claude', 'skills', 'deploy'), { recursive: true });
+    writeFileSync(join(project, 'CLAUDE.md'), '# Project\r\n\r\n<!-- ai-core:git-a@v2 -->\r\n## A\r\n<!-- /ai-core:git-a -->\r\n');
+    writeFileSync(join(project, '.claude', 'skills', 'deploy', 'SKILL.md'), '---\nname: deploy\ndescription: Deploy.\n---\n');
+    writeFileSync(join(project, 'README.md'), 'not a rule file');
+    const r = run('inventory', project, '--json');
+    assert.equal(r.status, 0, r.stderr);
+    const result = JSON.parse(r.stdout);
+    assert.deepEqual(result.agents.map(a => a.agent), ['claude']);
+    assert.deepEqual(result.stamped, [{ id: 'git-a', version: 2, path: 'CLAUDE.md' }]);
+    assert.deepEqual(result.local.map(l => l.path), ['CLAUDE.md', '.claude/skills/deploy/SKILL.md']);
+    const text = run('inventory', project);
+    assert.match(text.stdout, /git-a@v2 {2}CLAUDE\.md/);
+  } finally {
+    rmSync(project, { recursive: true, force: true });
+  }
 });
 
 test('Should_ExitTwoWithUsage_When_CommandIsUnknown', () => {
