@@ -39,3 +39,5 @@ A per-context note, kept in the project next to the decision record that justifi
 ```
 
 In a `catalog` context of the same project, plain CRUD stays the right choice.
+
+Deployed by the team on build01.corp.
