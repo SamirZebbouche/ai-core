@@ -48,10 +48,10 @@ function frontmatterOf(text) {
 
 // The canonical part as installed: the text between the markers, plus a skill's description
 // (it comes from the base too). Line endings never count.
-export function canonicalOf(text, id) {
+export function canonicalOf(text, id, type = 'skill') {
   const block = findStampedBlocks(text).find(b => b.id === id);
   if (!block) return null;
-  const description = frontmatterOf(text)?.description?.raw;
+  const description = type === 'skill' ? frontmatterOf(text)?.description?.raw : undefined;
   return description ? `${description}\n${block.canonical}` : block.canonical;
 }
 

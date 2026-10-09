@@ -2,7 +2,8 @@
 // readFile(path) returns the project's current text or null. Nothing else is ever written (E1).
 import { normalizeEol } from './practice.mjs';
 import { renderSkill, renderInstructionBlock, renderCodexPolicy } from './render.mjs';
-import { findStampedBlocks, canonicalOf } from './installed.mjs';
+import { findStampedBlocks } from './installed.mjs';
+import { isProjectModified } from './versions.mjs';
 
 const SKILL_DIR = { claude: '.claude/skills', codex: '.agents/skills', cursor: '.agents/skills', gemini: '.agents/skills' };
 const INSTRUCTION_FILE = {
@@ -26,21 +27,29 @@ export function targetsFor(agents) {
 
 const withEolOf = (before, text) => (before?.includes('\r\n') ? text.replace(/\n/g, '\r\n') : text);
 
-// Checks an installed block against the base before touching it. Returns the local text to keep.
-function checkInstalled(block, practice, installedText, renderedText, path, errors) {
-  const { id, version } = practice.meta;
-  if (String(block.version) !== version) {
-    errors.push(`${path}: ${id} installed v${block.version}, base v${version} — this is an update (three-way merge), not an install`);
+// Three-way check of an installed block (ADR-0006 §8) before touching it. Returns the local text to
+// keep, or null after recording why it cannot be written. Only "take-base" overrides a project edit.
+function checkInstalled({ block, practice, installedText, type, path, entry, originOf, errors }) {
+  const { id } = practice.meta;
+  const base = Number(practice.meta.version);
+  const takeBase = entry.resolve === 'take-base';
+  if (block.version === base) {
+    if (takeBase || !isProjectModified(installedText, practice, block, type)) return block.local;
+    errors.push(`${path}: ${id}@v${base} was amended in the project — harvest it, or resolve with "take-base"`);
     return null;
   }
-  if (canonicalOf(installedText, id) !== canonicalOf(renderedText, id)) {
-    errors.push(`${path}: ${id}@v${version} was amended in the project — harvest it or resolve before reinstalling`);
+  const origin = originOf?.(id, block.version);
+  if (!origin) {
+    if (takeBase) return block.local;
+    errors.push(`${path}: ${id} installed v${block.version}, base v${base} — v${block.version} not found in the base history (unknown origin); resolve with "take-base"`);
     return null;
   }
-  return block.local;
+  if (takeBase || !isProjectModified(installedText, origin, block, type)) return block.local;
+  errors.push(`${path}: ${id} conflict — edited in the project (v${block.version}) and changed in the base (v${base}); keep the project version and harvest it, or resolve with "take-base"`);
+  return null;
 }
 
-export function planChanges({ plan, practices, readFile }) {
+export function planChanges({ plan, practices, readFile, originOf }) {
   const { skillDirs, instructionFiles } = targetsFor(plan.agents ?? []);
   const errors = [];
   const originals = new Map();
@@ -68,7 +77,7 @@ export function planChanges({ plan, practices, readFile }) {
         const block = findStampedBlocks(text).find(b => b.id === id);
         let local = entry.local;
         if (block) {
-          const kept = checkInstalled(block, practice, text.slice(block.start, block.end), renderInstructionBlock(practice, block.local), path, errors);
+          const kept = checkInstalled({ block, practice, installedText: text.slice(block.start, block.end), type: 'instructions', path, entry, originOf, errors });
           if (kept === null) continue;
           local ??= kept;
           current.set(path, text.slice(0, block.start) + renderInstructionBlock(practice, local) + text.slice(block.end));
@@ -96,7 +105,7 @@ export function planChanges({ plan, practices, readFile }) {
           errors.push(`${path}: a local skill with this name exists — resolve the conflict first`);
           continue;
         }
-        const kept = checkInstalled(block, practice, text, renderSkill(practice, block.local), path, errors);
+        const kept = checkInstalled({ block, practice, installedText: text, type: 'skill', path, entry, originOf, errors });
         if (kept === null) continue;
         local ??= kept;
       }

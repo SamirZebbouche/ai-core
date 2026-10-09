@@ -124,7 +124,15 @@ Le marqueur délimite **exactement** la partie canonique et porte le **tampon**,
 ### 8. Mise à jour : fusion à trois voies
 Origine (vN depuis l'historique) × base (actuelle) × projet (entre marqueurs) → la table du brief :
 rien / proposer la mise à jour / amendement candidat à la récolte / conflit arbitré par l'humain.
-La fusion textuelle passe par `git merge-file`. La section locale n'entre jamais dans la fusion.
+La section locale n'entre jamais dans la comparaison.
+
+*Amendement du 2026-10-09* : **pas de fusion textuelle**. Un canonique fusionné ne correspondrait à aucune
+version, et le tampon mentirait. Un conflit se tranche en deux issues seulement : **garder la version du
+projet** (et la récolter comme amendement, qui deviendra la version suivante de la base) ou **prendre la
+base** (`resolve: "take-base"` dans le plan). Pour éclairer l'arbitrage, `kb-apply` montre les deux diffs
+origine → projet et origine → base. États exposés par `kb status` : `up-to-date`, `update`, `amended`,
+`conflict`, plus `orphan` (pratique retirée de la base) et `unknown-origin` (version introuvable dans
+l'historique).
 
 ### 9. Outillage déterministe
 `tools/` dans ai-core uniquement : Node ≥ 18, zéro dépendance, en TDD. Il couvre ce qui exige une égalité

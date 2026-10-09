@@ -2,6 +2,8 @@
 // Orchestrator: the only place doing IO. Pure logic lives in tools/lib/.
 import { readdirSync, readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
 import { join, resolve, relative, dirname } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { statusOf, versionBumpErrors } from './lib/versions.mjs';
 import { planChanges } from './lib/plan.mjs';
 import { unifiedDiff } from './lib/diff.mjs';
 import { inventory, ruleFileKind, RULE_LOCATIONS } from './lib/installed.mjs';
@@ -21,7 +23,37 @@ commands:
                                           practices, local (unstamped) rules — read-only
   apply --plan <plan.json> --project <dir> [--write]
                                           show the exact diff of installing the plan; --write writes it
-                                          (plan: {"agents": [...], "practices": [{"id", "local"?}]})`;
+                                          (plan: {"agents": [...], "practices": [{"id", "local"?, "resolve"?}]};
+                                          resolve "take-base" overwrites a project edit)
+  status <project> [--json]               state of each installed practice: up-to-date, update, amended,
+                                          conflict, orphan, unknown-origin (origin read from git history)
+  check-versions <ref>                    fail when a practice's canonical part changed since <ref> without
+                                          a version bump (CI)`;
+
+// Practice <id> as it was at version <n>: the newest first-parent commit of HEAD where it had that version.
+function makeOriginOf() {
+  const cache = new Map();
+  return (id, version) => {
+    const key = `${id}@${version}`;
+    if (cache.has(key)) return cache.get(key);
+    let found = null;
+    try {
+      const file = `practices/${id}.md`;
+      const hashes = execFileSync('git', ['log', '--first-parent', '--format=%H', 'HEAD', '--', file], { encoding: 'utf8' }).split('\n').filter(Boolean);
+      for (const hash of hashes) {
+        const practice = parsePractice(execFileSync('git', ['show', `${hash}:${file}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+        if (Number(practice.meta.version) === version) {
+          found = practice;
+          break;
+        }
+      }
+    } catch {
+      found = null;
+    }
+    cache.set(key, found);
+    return found;
+  };
+}
 
 function listFiles(path) {
   if (!statSync(path).isDirectory()) return [path];
@@ -175,7 +207,7 @@ function apply(...args) {
   try {
     const plan = JSON.parse(readFileSync(planFile, 'utf8'));
     const readFile = rel => (existsSync(join(project, rel)) ? readFileSync(join(project, rel), 'utf8') : null);
-    changes = planChanges({ plan, practices: loadPractices(), readFile });
+    changes = planChanges({ plan, practices: loadPractices(), readFile, originOf: makeOriginOf() });
   } catch (e) {
     console.error(e.message);
     return 1;
@@ -197,7 +229,43 @@ function apply(...args) {
   return 0;
 }
 
-const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand, apply };
+function status(project, ...flags) {
+  if (!project || !isDirectory(project)) {
+    console.error(USAGE);
+    return 2;
+  }
+  const rows = statusOf({ files: readRuleFiles(project), practices: loadPractices(), originOf: makeOriginOf() });
+  if (flags.includes('--json')) {
+    console.log(JSON.stringify(rows, null, 2));
+    return 0;
+  }
+  if (!rows.length) console.log('no stamped practice in this project');
+  for (const r of rows) console.log(`${r.state.padEnd(15)} ${r.id}  v${r.installed} → base ${r.base === null ? '—' : `v${r.base}`}  ${r.path}`);
+  return 0;
+}
+
+function checkVersions(ref) {
+  if (!ref) {
+    console.error(USAGE);
+    return 2;
+  }
+  const errors = [];
+  for (const [id, after] of loadPractices()) {
+    let before;
+    try {
+      before = parsePractice(execFileSync('git', ['show', `${ref}:practices/${id}.md`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+    } catch {
+      continue; // new practice
+    }
+    errors.push(...versionBumpErrors(before, after));
+  }
+  for (const e of errors) console.error(e);
+  if (errors.length) return 1;
+  console.log(`versions consistent with ${ref}`);
+  return 0;
+}
+
+const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand, apply, status, 'check-versions': checkVersions };
 const [name, ...args] = process.argv.slice(2);
 if (!commands[name]) {
   console.error(USAGE);
