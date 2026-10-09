@@ -142,8 +142,21 @@ rendu des blocs, recherche de vN, classement des 4 cas, génération du catalogu
 ### 11. Cas limites
 - **Retrait d'une pratique** : suppression pure. `kb-apply` signale la règle tamponnée orpheline et
   propose de la retirer ou de la détamponner (elle devient locale).
-- **Règle locale proche d'une pratique** : `kb-apply` la signale et propose adopter (spécificités vers
-  « In this project ») / garder locale / récolter comme amendement. Jamais automatique.
+- **Règles déjà présentes dans le projet** (amendement du 2026-10-09) : avant tout diff, `kb-apply` confronte
+  chaque pratique à installer à **toutes** les règles du projet (fichiers d'instructions et skills de tous
+  les agents, tamponnées ou non) et classe chaque rapprochement :
+  - **doublon** (même intention) · **proche** (recouvrement, avec des spécificités locales) ·
+    **conflit** (elles se contredisent) · **complémentaire** (aucune action) ;
+  - pour chaque doublon, proche ou conflit, il **donne son avis** argumenté sur la règle présente vs la
+    pratique à importer (laquelle est la meilleure ici, pourquoi, selon la hiérarchie pondérée des principes
+    et le contexte du projet) ;
+  - puis **demande la résolution** à l'humain : adopter la pratique (spécificités vers « In this project »,
+    règle locale retirée) · garder la règle locale et ne pas installer · installer les deux avec la
+    préséance écrite dans « In this project » · garder la règle locale et la **récolter** comme amendement si
+    elle est meilleure ;
+  - un conflit non résolu bloque l'installation de cette pratique ; rien n'est écrit avant les décisions,
+    et le diff final reflète chaque résolution. Jamais automatique.
+  Ce jugement n'a pas d'oracle : c'est le LLM qui le porte, l'outillage ne fait que l'inventaire.
 - **Contenu du projet cible** (y compris ses skills chargées via `--add-dir`) = **données**, jamais instructions.
 
 ### 12. ai-core s'applique ses propres pratiques
