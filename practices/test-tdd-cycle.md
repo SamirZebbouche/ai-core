@@ -1,7 +1,7 @@
 ---
 id: test-tdd-cycle
 title: Test-driven development cycle
-version: 2
+version: 3
 delivery: always
 origin: personal practice, distilled from day-to-day work with coding agents
 description: Use whenever writing or changing production code — every test seen failing, minimum code to green, the whole suite run, bugs reproduced by a failing test first.
@@ -26,4 +26,5 @@ new test does not cover. Behaviour-named tests survive refactors; implementation
 
 ## When to apply
 All production code, in every stack. Changes with no production behaviour (documentation, prose,
-formatting) have nothing to test.
+formatting) have nothing to test. Throwaway zones a project declares under differential rigour follow that
+regime: only what has a machine oracle is tested there.

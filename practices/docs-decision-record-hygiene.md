@@ -1,7 +1,7 @@
 ---
 id: docs-decision-record-hygiene
 title: Decision record hygiene
-version: 2
+version: 3
 delivery: on-demand
 origin: personal practice, distilled from maintaining decision logs across projects
 description: Use when writing, amending or relying on architecture decision records — immutable numbers, amendments on top, forbidden shortcuts and reopening triggers written down, a clear precedence between sources.
@@ -11,8 +11,8 @@ description: Use when writing, amending or relying on architecture decision reco
 - A decision record is a **structural choice with weighed alternatives and lasting consequences**; anything
   else (feature notes, fix write-ups) goes to design notes.
 - **Numbers are immutable identifiers**: never renumbered, never reused, even when a record is withdrawn.
-- **Amend on top**: an amendment is dated and placed at the head; the original text stays, so the history
-  of the reasoning survives.
+- **Amend on top**: an amendment is dated and placed at the head or right beside the text it amends; the
+  original text stays, so the history of the reasoning survives.
 - Each record states its **forbidden shortcuts** (what the decision rules out) and its **reopening
   triggers** (what would justify revisiting it).
 - Define a **precedence** between sources: code and executable guardrails first, then the always-loaded

@@ -138,7 +138,7 @@ invariants hold at every level.
 ### In this project
 Level: `pr` — `kb-harvest` pousse sa branche et ouvre la PR après GO.
 
-<!-- ai-core:test-tdd-cycle@v2 -->
+<!-- ai-core:test-tdd-cycle@v3 -->
 ## Test-driven development cycle
 
 ### Rule
@@ -160,7 +160,8 @@ new test does not cover. Behaviour-named tests survive refactors; implementation
 
 ### When to apply
 All production code, in every stack. Changes with no production behaviour (documentation, prose,
-formatting) have nothing to test.
+formatting) have nothing to test. Throwaway zones a project declares under differential rigour follow that
+regime: only what has a machine oracle is tested there.
 <!-- /ai-core:test-tdd-cycle -->
 
 ### In this project
