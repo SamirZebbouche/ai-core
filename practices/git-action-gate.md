@@ -1,7 +1,7 @@
 ---
 id: git-action-gate
 title: Git and remote action gate
-version: 2
+version: 3
 delivery: always
 origin: personal practice, distilled from day-to-day work with coding agents
 description: Use before any commit, push, pull request, tag, label or other remote action — act only within the autonomy level the project declares, and never perform the human's own acknowledgements.
@@ -27,7 +27,7 @@ the next action.
 |---|---|
 | `none` | edit and stage; never commit |
 | `commit` | commit locally after an explicit GO; never push |
-| `pr` | after an explicit GO: commit, push its own branch, open the pull request |
+| `pr` | after an explicit GO: commit, push its own branch (or `main` under a single-developer regime), open the pull request |
 | `autonomous-pr` | commit, push its own branch and open the pull request without asking; the gate is the pull request review |
 
 Choose by how much of the review the human wants to keep, and by how reversible the project's remote

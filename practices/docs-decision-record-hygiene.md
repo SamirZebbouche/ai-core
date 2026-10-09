@@ -1,7 +1,7 @@
 ---
 id: docs-decision-record-hygiene
 title: Decision record hygiene
-version: 1
+version: 2
 delivery: on-demand
 origin: personal practice, distilled from maintaining decision logs across projects
 description: Use when writing, amending or relying on architecture decision records — immutable numbers, amendments on top, forbidden shortcuts and reopening triggers written down, a clear precedence between sources.
@@ -16,8 +16,11 @@ description: Use when writing, amending or relying on architecture decision reco
 - Each record states its **forbidden shortcuts** (what the decision rules out) and its **reopening
   triggers** (what would justify revisiting it).
 - Define a **precedence** between sources: code and executable guardrails first, then the always-loaded
-  instructions, then amendments, then record bodies, then other documents. When a document disagrees with
-  the code, the stale document is fixed, not the code.
+  instructions, then amendments, then record bodies, then other documents. When a **descriptive** document
+  disagrees with the code, the stale document is fixed, not the code.
+- A **normative reference** the project declares frozen (a specification, a design reference) is the
+  exception: code that diverges from it is a bug or an open question, never a reason to rewrite the
+  reference, which changes only through an explicit decision.
 
 ## Why
 A decision log is trusted only if its identifiers and history are stable: a reused number or a silently

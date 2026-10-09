@@ -1,7 +1,7 @@
 ---
 id: git-commit
 title: Compose a commit
-version: 1
+version: 2
 kind: command
 invocation: auto
 delivery: on-demand
@@ -18,7 +18,7 @@ One commit = one coherent increment, with a tight Conventional Commits message t
    - `none`, or no level declared: prepare the message and stage, but do not commit; hand over to the human.
    - `commit` or `pr`: commit only after an explicit GO on this commit.
    - `autonomous-pr`: commit without asking.
-   - Never commit on `main`.
+   - Never commit on `main`, unless the project declares a single-developer branch regime that allows it.
 2. **Inspect the staged diff** (`git diff --cached`). If nothing is staged, show `git status` and ask what to
    include. Never stage blindly (`git add -A` on a tree you have not reviewed).
 3. **One coherent increment** (one TDD batch). If the diff mixes topics, propose a split. Never one commit
