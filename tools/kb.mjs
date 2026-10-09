@@ -1,7 +1,9 @@
 #!/usr/bin/env node
 // Orchestrator: the only place doing IO. Pure logic lives in tools/lib/.
-import { readdirSync, readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
-import { join, resolve, relative } from 'node:path';
+import { readdirSync, readFileSync, writeFileSync, existsSync, statSync, mkdirSync } from 'node:fs';
+import { join, resolve, relative, dirname } from 'node:path';
+import { planChanges } from './lib/plan.mjs';
+import { unifiedDiff } from './lib/diff.mjs';
 import { inventory, ruleFileKind, RULE_LOCATIONS } from './lib/installed.mjs';
 import { parsePractice, validatePractice, normalizeEol } from './lib/practice.mjs';
 import { scanText, parseTerms } from './lib/leak.mjs';
@@ -16,7 +18,10 @@ commands:
   catalog [--check] [dir] [out]           write CATALOG.md from the practices (defaults: practices, CATALOG.md);
                                           --check exits 1 when it is out of date
   inventory <project> [--json]            list the project's agent rule files: detected agents, stamped
-                                          practices, local (unstamped) rules — read-only`;
+                                          practices, local (unstamped) rules — read-only
+  apply --plan <plan.json> --project <dir> [--write]
+                                          show the exact diff of installing the plan; --write writes it
+                                          (plan: {"agents": [...], "practices": [{"id", "local"?}]})`;
 
 function listFiles(path) {
   if (!statSync(path).isDirectory()) return [path];
@@ -145,7 +150,54 @@ function inventoryCommand(project, ...flags) {
 
 const isDirectory = path => existsSync(path) && statSync(path).isDirectory();
 
-const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand };
+function loadPractices(dir = 'practices') {
+  const practices = new Map();
+  for (const file of readdirSync(dir).filter(f => f.endsWith('.md'))) {
+    const practice = parsePractice(readFileSync(join(dir, file), 'utf8'));
+    practices.set(practice.meta.id, practice);
+  }
+  return practices;
+}
+
+function option(args, name) {
+  const at = args.indexOf(name);
+  return at === -1 ? undefined : args[at + 1];
+}
+
+function apply(...args) {
+  const planFile = option(args, '--plan');
+  const project = option(args, '--project');
+  if (!planFile || !project || !isDirectory(project)) {
+    console.error(USAGE);
+    return 2;
+  }
+  let changes;
+  try {
+    const plan = JSON.parse(readFileSync(planFile, 'utf8'));
+    const readFile = rel => (existsSync(join(project, rel)) ? readFileSync(join(project, rel), 'utf8') : null);
+    changes = planChanges({ plan, practices: loadPractices(), readFile });
+  } catch (e) {
+    console.error(e.message);
+    return 1;
+  }
+  if (!changes.length) {
+    console.log('no change: the project already matches the plan');
+    return 0;
+  }
+  for (const c of changes) process.stdout.write(unifiedDiff(c.path, c.before, c.after));
+  if (!args.includes('--write')) {
+    console.log(`\n${changes.length} file${changes.length === 1 ? '' : 's'} would change (dry run: add --write after the human's GO)`);
+    return 0;
+  }
+  for (const c of changes) {
+    mkdirSync(dirname(join(project, c.path)), { recursive: true });
+    writeFileSync(join(project, c.path), c.after);
+  }
+  console.log(`\n${changes.length} file${changes.length === 1 ? '' : 's'} written`);
+  return 0;
+}
+
+const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand, apply };
 const [name, ...args] = process.argv.slice(2);
 if (!commands[name]) {
   console.error(USAGE);

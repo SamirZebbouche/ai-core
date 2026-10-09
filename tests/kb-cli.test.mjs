@@ -137,6 +137,66 @@ test('Should_ListAgentsStampedAndLocalRules_When_InventoryRunsOnAProject', () =>
   }
 });
 
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+
+function withProject(fn) {
+  const dir = mkdtempSync(join(tmpdir(), 'kb-apply-'));
+  try {
+    return fn(dir);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test('Should_PrintDiffAndWriteNothing_When_ApplyRunsWithoutWrite', () => {
+  withProject(dir => {
+    writeFileSync(join(dir, 'CLAUDE.md'), '# Project\n');
+    const plan = join(dir, '..', `${Date.now()}-plan.json`);
+    writeFileSync(plan, JSON.stringify({ agents: ['claude'], practices: [{ id: 'git-action-gate', local: 'Level: `commit`' }, { id: 'git-commit' }] }));
+    try {
+      const r = spawnSync(process.execPath, [KB, 'apply', '--plan', plan, '--project', dir], { encoding: 'utf8', cwd: ROOT });
+      assert.equal(r.status, 0, r.stderr);
+      assert.match(r.stdout, /\+<!-- ai-core:git-action-gate@v1 -->/);
+      assert.match(r.stdout, /--- \/dev\/null\n\+\+\+ b\/\.claude\/skills\/git-commit\/SKILL\.md/);
+      assert.match(r.stdout, /2 files would change/);
+      assert.equal(readFileSync(join(dir, 'CLAUDE.md'), 'utf8'), '# Project\n');
+    } finally {
+      rmSync(plan, { force: true });
+    }
+  });
+});
+
+test('Should_WriteExactlyThePlannedFiles_When_ApplyRunsWithWrite', () => {
+  withProject(dir => {
+    const plan = join(dir, '..', `${Date.now()}-plan-w.json`);
+    writeFileSync(plan, JSON.stringify({ agents: ['claude'], practices: [{ id: 'git-commit', local: 'Scope: api, web.' }] }));
+    try {
+      const r = spawnSync(process.execPath, [KB, 'apply', '--plan', plan, '--project', dir, '--write'], { encoding: 'utf8', cwd: ROOT });
+      assert.equal(r.status, 0, r.stderr);
+      const skill = readFileSync(join(dir, '.claude', 'skills', 'git-commit', 'SKILL.md'), 'utf8');
+      assert.match(skill, /<!-- ai-core:git-commit@v1 -->/);
+      assert.match(skill, /## In this project\nScope: api, web\.\n$/);
+      const again = spawnSync(process.execPath, [KB, 'apply', '--plan', plan, '--project', dir], { encoding: 'utf8', cwd: ROOT });
+      assert.match(again.stdout, /no change/);
+    } finally {
+      rmSync(plan, { force: true });
+    }
+  });
+});
+
+test('Should_ChangeNothing_When_AiCoreAppliesItsOwnAlwaysPractices', () => {
+  const ids = ['method-deliberation', 'method-reviewable-batches', 'git-action-gate', 'test-tdd-cycle', 'lang-conversation-and-code'];
+  const plan = join(tmpdir(), `${Date.now()}-dogfood.json`);
+  writeFileSync(plan, JSON.stringify({ agents: ['claude'], practices: ids.map(id => ({ id })) }));
+  try {
+    const r = spawnSync(process.execPath, [KB, 'apply', '--plan', plan, '--project', ROOT], { encoding: 'utf8', cwd: ROOT });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /no change/);
+  } finally {
+    rmSync(plan, { force: true });
+  }
+});
+
 test('Should_ExitTwoWithUsage_When_CommandIsUnknown', () => {
   const r = run('nope');
   assert.equal(r.status, 2);
