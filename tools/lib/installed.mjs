@@ -71,11 +71,13 @@ export const SKILL_DIRS = {
   '.gemini/skills': ['gemini'],
   '.cursor/skills': ['cursor'],
 };
-export const RULE_LOCATIONS = { files: Object.keys(INSTRUCTION_FILES), skillDirs: Object.keys(SKILL_DIRS), ruleDirs: ['.github/instructions', '.cursor/rules'] };
+export const RULE_LOCATIONS = { files: Object.keys(INSTRUCTION_FILES), skillDirs: Object.keys(SKILL_DIRS), ruleDirs: ['.claude/rules', '.github/instructions', '.cursor/rules'] };
 
 export function ruleFileKind(path) {
   const p = path.replace(/\\/g, '/');
   if (INSTRUCTION_FILES[p]) return { type: 'instructions', agents: INSTRUCTION_FILES[p] };
+  // Claude Code path-scoped rules (`paths:` frontmatter), loaded when a matching file is touched.
+  if (/^\.claude\/rules\/.+\.md$/.test(p)) return { type: 'instructions', agents: ['claude'] };
   if (/^\.github\/instructions\/.+\.instructions\.md$/.test(p)) return { type: 'instructions', agents: ['copilot'] };
   if (/^\.cursor\/rules\/.+/.test(p)) return { type: 'instructions', agents: ['cursor'] };
   const skill = p.match(/^(.+)\/[^/]+\/SKILL\.md$/);

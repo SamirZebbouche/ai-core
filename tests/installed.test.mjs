@@ -61,6 +61,8 @@ test('Should_ClassifyRuleFiles_When_PathIsKnownToAnAgent', () => {
   assert.deepEqual(ruleFileKind('CLAUDE.md'), { type: 'instructions', agents: ['claude'] });
   assert.deepEqual(ruleFileKind('.agents/skills/x/SKILL.md'), { type: 'skill', agents: ['codex', 'cursor', 'gemini'] });
   assert.deepEqual(ruleFileKind('.github/instructions/api.instructions.md'), { type: 'instructions', agents: ['copilot'] });
+  assert.deepEqual(ruleFileKind('.claude/rules/dotnet.md'), { type: 'instructions', agents: ['claude'] });
+  assert.deepEqual(ruleFileKind('.claude/rules/back/api.md'), { type: 'instructions', agents: ['claude'] });
   assert.equal(ruleFileKind('src/README.md'), null);
 });
 
