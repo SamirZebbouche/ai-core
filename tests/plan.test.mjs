@@ -96,7 +96,8 @@ test('Should_Refuse_When_ALocalSkillHasTheSameName', () => {
 
 test('Should_Refuse_When_InstalledVersionDiffersFromBase', () => {
   const old = make('git-always', { delivery: 'always', version: 7 });
-  assert.throws(() => run({ agents: ['claude'], practices: [{ id: 'git-always' }] }, { 'CLAUDE.md': renderInstructionBlock(old, 'L.') }), /v7.*v1/);
+  const edited = renderInstructionBlock(old, 'L.').replace('Rule git-always.', 'Rule, edited.');
+  assert.throws(() => run({ agents: ['claude'], practices: [{ id: 'git-always' }] }, { 'CLAUDE.md': edited }), /v7.*v1.*unknown origin/);
 });
 
 test('Should_Refuse_When_PracticeIsUnknown', () => {

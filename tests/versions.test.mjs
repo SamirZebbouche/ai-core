@@ -59,6 +59,14 @@ test('Should_ReportEachState_When_ComputingStatusOfInstalledPractices', () => {
   assert.equal(statusFor(renderInstructionBlock(V1, 'L.'), 'CLAUDE.md'), 'update');
 });
 
+test('Should_ReportUpdateNotConflict_When_ProjectAlreadyHoldsTheBaseText', () => {
+  // A harvested amendment became v2 in the base: the project holds v2's text under a v1 stamp.
+  const harvested = renderSkill(V1, 'L.').replace('Rule.', 'Rule, improved.');
+  assert.equal(statusFor(harvested), 'update');
+  const [change] = plan({ id: 'git-a' }, { '.claude/skills/git-a/SKILL.md': harvested });
+  assert.equal(change.after, renderSkill(V2, 'L.'));
+});
+
 test('Should_ReportOrphanOrUnknownOrigin_When_BaseOrHistoryLacksThePractice', () => {
   assert.equal(statusOf({ files: [{ path: 'CLAUDE.md', text: renderInstructionBlock(V1, 'L.') }], practices: new Map(), originOf })[0].state, 'orphan');
   const v7 = make({ version: 7 });

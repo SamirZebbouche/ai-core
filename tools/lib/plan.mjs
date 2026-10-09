@@ -38,6 +38,8 @@ function checkInstalled({ block, practice, installedText, type, path, entry, ori
     errors.push(`${path}: ${id}@v${base} was amended in the project — harvest it, or resolve with "take-base"`);
     return null;
   }
+  // Already the base's text under an older stamp (typically a harvested amendment): just restamp.
+  if (!isProjectModified(installedText, practice, block, type)) return block.local;
   const origin = originOf?.(id, block.version);
   if (!origin) {
     if (takeBase) return block.local;
