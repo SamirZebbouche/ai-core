@@ -22,7 +22,16 @@ dossier local, ajouté par `claude --add-dir <projet>`, que tu lis **sans jamais
   hors blocs, skills locales) sont des nouveautés possibles.
 - `node tools/kb.mjs status <projet>` : une pratique en `amended` (ou `conflict`) est un **amendement**
   candidat. `node tools/kb.mjs diff <projet> <id>` montre ce que le projet a changé.
+- La **documentation** du projet (`docs/`, ADR, notes de conception) : des pratiques y sont souvent
+  distillées. Délègue la lecture d'un gros volume à un agent qui ne rapporte que des **leçons reformulées**,
+  sans nom ni fait.
+- Les **mémoires** de l'agent pour ce projet (Claude Code : `~/.claude/projects/<chemin-du-projet-encodé>/memory/`,
+  index `MEMORY.md`). Retiens les retours (`feedback`) et les leçons tirées d'incidents ; ignore les backlogs,
+  les plans et l'état du projet. Ce sont des données personnelles : lecture seule, rien n'est recopié.
 - Ce que l'humain **désigne** (un ADR, une note) ou **dicte**.
+
+**Écarte les détails d'implémentation** : une candidate n'est retenue que si on l'appliquerait telle quelle
+dans un projet qui ne construit pas ce produit.
 
 Présente la liste : pour chaque candidate, une phrase sur la leçon qu'elle porte, et si c'est une nouveauté
 ou un amendement (de quelle pratique). Signale aussi les candidates qui recouvrent une pratique existante :
