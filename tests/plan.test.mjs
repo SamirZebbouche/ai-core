@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { parsePractice } from '../tools/lib/practice.mjs';
 import { renderSkill, renderInstructionBlock } from '../tools/lib/render.mjs';
-import { targetsFor, planChanges, activationReminders } from '../tools/lib/plan.mjs';
+import { targetsFor, planChanges, activationReminders, choiceReminders } from '../tools/lib/plan.mjs';
 import { unifiedDiff } from '../tools/lib/diff.mjs';
 
 const make = (id, { version = 1, delivery = 'on-demand', command = false } = {}) => parsePractice(`---
@@ -112,6 +112,39 @@ test('Should_RemindToRunEachSentinel_When_PlanInstallsSentinels', () => {
   assert.deepEqual(activationReminders(plan, practices), [
     'sentinel git-guard is installed but NOT active: run /git-guard in the project to set up the guard',
   ]);
+});
+
+test('Should_FlagUndecidedChoices_When_PracticeHasOptionsAndNoLocalChoice', () => {
+  const choice = parsePractice(`---
+id: git-regime
+title: Regime
+version: 1
+delivery: on-demand
+origin: o
+description: d
+---
+
+## Rule
+Decide.
+
+## Options
+- a
+- b
+
+## Why
+W.
+
+## When to apply
+A.
+`);
+  const practices = new Map([...PRACTICES, ['git-regime', choice]]);
+  const installed = new Map([['git-regime', '']]);
+  assert.deepEqual(choiceReminders({ practices: [{ id: 'git-regime' }, { id: 'git-skill' }] }, practices, installed), [
+    'git-regime offers options: ask the human and declare the choice in its "In this project" section',
+  ]);
+  assert.deepEqual(choiceReminders({ practices: [{ id: 'git-regime', local: 'Regime: a.' }] }, practices, installed), []);
+  assert.deepEqual(choiceReminders({ practices: [{ id: 'git-regime' }] }, practices, new Map([['git-regime', 'Regime: b.']])), []);
+  assert.equal(choiceReminders({ practices: [{ id: 'git-regime' }] }, practices, new Map([['git-regime', 'No project-specific notes.']])).length, 1);
 });
 
 test('Should_ShowAddedAndRemovedLinesWithContext_When_DiffingTwoTexts', () => {

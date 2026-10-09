@@ -4,14 +4,16 @@ import { CATALOGUE_SECTIONS } from './practice.mjs';
 const cell = text => String(text ?? '').replace(/\|/g, '\\|');
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-function kindLabel(meta) {
+function kindLabel({ meta, sections }) {
   const kind = meta.kind ?? 'rule';
-  return kind === 'command' || kind === 'sentinel' ? `${kind} (${meta.invocation ?? 'auto'})` : kind;
+  const base = kind === 'command' || kind === 'sentinel' ? `${kind} (${meta.invocation ?? 'auto'})` : kind;
+  return sections.some(s => s.heading === 'Options') ? `${base} · choice` : base;
 }
 
-function row({ meta, sections }) {
+function row(practice) {
+  const { meta, sections } = practice;
   const docs = sections.map(s => s.heading).filter(h => CATALOGUE_SECTIONS.includes(h)).join(', ') || '—';
-  return `| [${meta.id}](practices/${meta.id}.md) | ${cell(meta.title)} | ${kindLabel(meta)} | ${meta.delivery} | ${meta.version} | ${docs} | ${cell(meta.description)} |`;
+  return `| [${meta.id}](practices/${meta.id}.md) | ${cell(meta.title)} | ${kindLabel(practice)} | ${meta.delivery} | ${meta.version} | ${docs} | ${cell(meta.description)} |`;
 }
 
 export function renderCatalog(practices) {

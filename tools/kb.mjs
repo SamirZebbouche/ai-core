@@ -4,7 +4,7 @@ import { readdirSync, readFileSync, writeFileSync, existsSync, statSync, mkdirSy
 import { join, resolve, relative, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { statusOf, versionBumpErrors, renderAs, typeOf } from './lib/versions.mjs';
-import { planChanges, activationReminders } from './lib/plan.mjs';
+import { planChanges, activationReminders, choiceReminders } from './lib/plan.mjs';
 import { unifiedDiff } from './lib/diff.mjs';
 import { inventory, ruleFileKind, findStampedBlocks, importsOf, RULE_LOCATIONS } from './lib/installed.mjs';
 import { parsePractice, validatePractice, normalizeEol } from './lib/practice.mjs';
@@ -229,7 +229,11 @@ function apply(...args) {
     const practices = loadPractices();
     const readFile = rel => (existsSync(join(project, rel)) ? readFileSync(join(project, rel), 'utf8') : null);
     changes = planChanges({ plan, practices, readFile, originOf: makeOriginOf() });
-    reminders = activationReminders(plan, practices);
+    const installedLocals = new Map();
+    for (const { text } of readRuleFiles(project)) {
+      for (const block of findStampedBlocks(text)) if (block.local) installedLocals.set(block.id, block.local);
+    }
+    reminders = [...choiceReminders(plan, practices, installedLocals), ...activationReminders(plan, practices)];
   } catch (e) {
     console.error(e.message);
     return 1;

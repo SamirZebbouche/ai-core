@@ -1,6 +1,6 @@
 // Pure parsing and validation of practices/<id>.md (format: ADR-0006 §3). No IO here.
 
-export const CANONICAL_SECTIONS = ['Rule', 'Steps', 'Why', 'When to apply'];
+export const CANONICAL_SECTIONS = ['Rule', 'Options', 'Steps', 'Why', 'When to apply'];
 export const CATALOGUE_SECTIONS = ['Examples', 'References'];
 const SECTION_ORDER = [...CANONICAL_SECTIONS, ...CATALOGUE_SECTIONS];
 

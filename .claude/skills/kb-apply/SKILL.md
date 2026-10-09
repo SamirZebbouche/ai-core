@@ -93,6 +93,9 @@ Pour chaque pratique, propose sa section « In this project » à partir de ce q
 confirmer, puis fige-la dans le plan. Écris-la dans la langue des fichiers d'instructions du projet
 (anglais par défaut). Repères :
 
+- **une pratique à choix** (section `## Options`, marquée `· choice` au catalogue) : présente ses options et
+  ses critères, **demande** le choix à l'humain, ne le devine jamais, et écris-le dans « In this project ».
+  `kb apply` signale (`⚠`) chaque pratique à choix encore non tranchée ;
 - `git-action-gate` : le niveau (`none`, `commit`, `pr`, `autonomous-pr`). **Toujours le demander**, ne
   jamais le deviner ;
 - `lang-conversation-and-code` : la langue de conversation ;

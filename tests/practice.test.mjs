@@ -72,7 +72,15 @@ test('Should_ReportInvalidValue_When_DeliveryKindOrInvocationIsUnknown', () => {
   assert.ok(errorsOf(rule({ kind: 'recipe' })).some(e => e.includes('kind')));
 });
 
-const STEPS_BODY = '## Rule\nR.\n\n## Steps\n0. Guard.\n\n## Why\nW.\n\n## When to apply\nA.\n';
+test('Should_AcceptOptionsRightAfterRule_When_PracticeIsAChoice', () => {
+  const body = '## Rule\nDecide.\n\n## Options\n- a\n- b\n\n## Why\nW.\n\n## When to apply\nA.\n';
+  assert.deepEqual(errorsOf(rule({}, body)), []);
+  assert.deepEqual(canonicalSections(parsePractice(rule({}, body))).map(s => s.heading), ['Rule', 'Options', 'Why', 'When to apply']);
+  const misplaced = '## Rule\nDecide.\n\n## Why\nW.\n\n## Options\n- a\n\n## When to apply\nA.\n';
+  assert.ok(errorsOf(rule({}, misplaced)).some(e => e.includes('order')));
+});
+
+const STEPS_BODY ='## Rule\nR.\n\n## Steps\n0. Guard.\n\n## Why\nW.\n\n## When to apply\nA.\n';
 
 test('Should_AcceptSentinel_When_ItHasStepsAndManualInvocation', () => {
   assert.deepEqual(errorsOf(rule({ kind: 'sentinel', invocation: 'manual' }, STEPS_BODY)), []);

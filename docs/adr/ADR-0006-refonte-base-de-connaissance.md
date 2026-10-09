@@ -101,6 +101,21 @@ Branche écartée : **artefacts tamponnés écrits par `kb-apply`**. `settings.j
 (pas de marqueur), chaque langage a sa syntaxe de commentaire, et les chemins gardés varient par projet, donc
 aucun canonique commun ne permettrait la fusion à trois voies.
 
+#### Pratiques à choix (amendement du 2026-10-09)
+Certaines pratiques ne fixent pas une règle mais une **décision à prendre par projet**, selon les préférences
+de l'utilisateur (régime de branches, langues, niveau d'autonomie…). Deux projets peuvent légitimement faire
+le choix inverse.
+
+- Section canonique facultative **`## Options`**, juste après `## Rule` : les options, les critères pour
+  choisir, et l'option par défaut si l'humain ne tranche pas.
+- Le choix du projet s'écrit dans **« In this project »**. `kb-apply` **confronte toujours** l'humain au choix,
+  ne le devine jamais ; `kb apply` signale de façon déterministe chaque pratique à choix du plan dont la
+  section locale ne déclare rien (vide ou texte par défaut).
+- Le catalogue marque ces pratiques `· choice`.
+
+Branche écartée : une convention de rédaction sans section dédiée. Rien ne garantirait que la question soit
+posée : c'est le trou constaté pendant les premières récoltes.
+
 ### 4. Identifiants
 kebab-case anglais, `[a-z0-9-]`, ≤ 64 caractères (contrainte Agent Skills), préfixé par domaine
 (`method-`, `git-`, `arch-`, `dotnet-`, `ts-`, `react-`…). **Immuables** : renommer un `id` casse le

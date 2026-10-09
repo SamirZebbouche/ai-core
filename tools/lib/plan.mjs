@@ -1,7 +1,7 @@
 // Turns an install plan (decided by the human with kb-apply) into exact file changes. Pure:
 // readFile(path) returns the project's current text or null. Nothing else is ever written (E1).
 import { normalizeEol } from './practice.mjs';
-import { renderSkill, renderInstructionBlock, renderCodexPolicy } from './render.mjs';
+import { renderSkill, renderInstructionBlock, renderCodexPolicy, NO_LOCAL_NOTES } from './render.mjs';
 import { findStampedBlocks } from './installed.mjs';
 import { isProjectModified } from './versions.mjs';
 
@@ -14,6 +14,18 @@ const INSTRUCTION_FILE = {
   gemini: 'GEMINI.md',
 };
 export const AGENTS = Object.keys(INSTRUCTION_FILE);
+
+// A practice with Options is a decision: the project's choice must be declared in its local section.
+// installedLocals: id → local text already installed in the project (when the plan keeps it).
+export function choiceReminders(plan, practices, installedLocals = new Map()) {
+  return (plan.practices ?? [])
+    .filter(entry => practices.get(entry.id)?.sections.some(s => s.heading === 'Options'))
+    .filter(entry => {
+      const local = (entry.local ?? installedLocals.get(entry.id) ?? '').trim();
+      return !local || local === NO_LOCAL_NOTES;
+    })
+    .map(entry => `${entry.id} offers options: ask the human and declare the choice in its "In this project" section`);
+}
 
 // A sentinel is a set-up procedure: installing it protects nothing until someone runs it in the project.
 export function activationReminders(plan, practices) {
