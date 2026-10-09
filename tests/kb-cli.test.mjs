@@ -62,6 +62,35 @@ test('Should_ExitOne_When_FileHasNoFrontmatter', () => {
   });
 });
 
+test('Should_ExitZero_When_NoLeakIsFound', () => {
+  withPractices({ 'git-sample.md': VALID }, dir => {
+    const r = run('leak-check', dir);
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /no leak/i);
+  });
+});
+
+test('Should_ExitOneWithLocation_When_AGenericPatternMatches', () => {
+  withPractices({ 'git-sample.md': VALID.replace('R.', 'Call 10.0.0.1 first.') }, dir => {
+    const r = run('leak-check', dir);
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /git-sample\.md:11:\d+ ipv4 "10\.0\.0\.1"/);
+  });
+});
+
+test('Should_ReportForbiddenTerm_When_TermsFileIsGiven', () => {
+  withPractices({ 'git-sample.md': VALID.replace('R.', 'Built for Globex.'), 'terms.txt': '# private\nglobex\n' }, dir => {
+    const r = run('leak-check', '--terms', join(dir, 'terms.txt'), join(dir, 'git-sample.md'));
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /term "Globex"/);
+  });
+});
+
+test('Should_ExitTwo_When_NoPathIsGiven', () => {
+  const r = run('leak-check');
+  assert.equal(r.status, 2);
+});
+
 test('Should_ExitTwoWithUsage_When_CommandIsUnknown', () => {
   const r = run('nope');
   assert.equal(r.status, 2);
