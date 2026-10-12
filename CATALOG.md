@@ -40,7 +40,7 @@
 
 | Practice | Title | Kind | Delivery | Version | Docs | Description |
 |---|---|---|---|---|---|---|
-| [docs-decision-record-hygiene](practices/docs-decision-record-hygiene.md) | Decision record hygiene | rule | on-demand | 2 | — | Use when writing, amending or relying on architecture decision records — immutable numbers, amendments on top, forbidden shortcuts and reopening triggers written down, a clear precedence between sources. |
+| [docs-decision-record-hygiene](practices/docs-decision-record-hygiene.md) | Decision record hygiene | rule | on-demand | 3 | — | Use when writing, amending or relying on architecture decision records — immutable numbers, amendments on top, forbidden shortcuts and reopening triggers written down, a clear precedence between sources. |
 | [docs-living-documentation](practices/docs-living-documentation.md) | Living documentation | rule | on-demand | 1 | — | Use when deciding whether and where to document something — the code and tests are the documentation, nothing that needs manual syncing, decision records for structural choices, a guided tour that points to the code. |
 | [docs-open-questions-with-triggers](practices/docs-open-questions-with-triggers.md) | Open questions and deferrals are written, with triggers | rule | on-demand | 1 | — | Use when a design question is still open, when something is deferred, or when a value is chosen — write it down where it belongs instead of deciding it silently in code. |
 
@@ -142,7 +142,7 @@
 | [test-no-coupling-by-comparison](practices/test-no-coupling-by-comparison.md) | Tuning by comparison is not coupling | rule | on-demand | 1 | — | Use when a human sets a value by comparison ("as fast as X", "like the other one") — set the number once; never bind the two values in code or tests unless the human states it as a rule. |
 | [test-seed-sweep-invariants](practices/test-seed-sweep-invariants.md) | Sweep seeds to test generator invariants | rule | on-demand | 1 | — | Use when testing a seeded or randomised generator — check structural invariants across hundreds of seeds and measure a defect's frequency before fixing it. |
 | [test-strategy](practices/test-strategy.md) | Test strategy | rule | on-demand | 1 | — | Use when deciding what to test, at which level, with which doubles, and where test files go. |
-| [test-tdd-cycle](practices/test-tdd-cycle.md) | Test-driven development cycle | rule | always | 2 | — | Use whenever writing or changing production code — every test seen failing, minimum code to green, the whole suite run, bugs reproduced by a failing test first. |
+| [test-tdd-cycle](practices/test-tdd-cycle.md) | Test-driven development cycle | rule | always | 3 | — | Use whenever writing or changing production code — every test seen failing, minimum code to green, the whole suite run, bugs reproduced by a failing test first. |
 
 ## ts
 
