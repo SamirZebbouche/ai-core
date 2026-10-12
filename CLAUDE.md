@@ -166,7 +166,8 @@ regime: only what has a machine oracle is tested there.
 
 ### In this project
 S'applique à `tools/` (runner `node:test`, zéro dépendance). Les pratiques et les skills sont de la
-prose : leur oracle est une démonstration sur un projet de test.
+prose : leur oracle est un test sous pression (`ai-pressure-test-practice`), soit un scénario vu échouer
+sur un agent neuf sans la pratique, puis réussir avec.
 
 <!-- ai-core:lang-conversation-and-code@v2 -->
 ## Languages of conversation, code and messages
