@@ -1,0 +1,36 @@
+---
+id: ai-write-agent-instructions
+title: Write instructions an agent actually follows
+version: 1
+delivery: on-demand
+origin: personal practice, informed by published skill libraries for coding agents
+description: Use when writing or editing a rule, a skill or an instruction file for coding agents — describe when it applies, say what to do, give each step a completion criterion, and keep only the lines that change behaviour.
+---
+
+## Rule
+- **The description says when, not how.** Start with "Use when…" and name the situations, symptoms and
+  requests that call for it. Never summarise the procedure there: an agent that reads a summary acts on it
+  and skips the body.
+- **Say what to do.** State the expected behaviour in positive terms; a prohibition alone names the unwanted
+  behaviour and primes it. Keep "never" for hard limits, each paired with what to do instead.
+- **Use the leading word.** When a well-known term carries the whole behaviour (TDD, tracer bullet,
+  expand–contract, tell don't ask), name it instead of re-explaining it in a paragraph.
+- **Give every step a completion criterion**: how the agent knows the step is done before moving on.
+- **Do not restate the environment.** What the code, the configuration or the tools already say is a cache
+  that goes stale; point to the source instead.
+- **Keep only the lines that change behaviour.** A line whose removal changes nothing in a test scenario is
+  a no-op: cut it. Move bulky detail into reference files read on demand.
+
+## Why
+Agents follow instructions literally and read them under a tight context budget. A description that
+summarises lets the agent skip the real procedure; prohibitions without an alternative leave it guessing;
+steps without an end condition are half done or never done. Every useless line dilutes the ones that matter.
+
+## When to apply
+Any text written for an agent: rules, skills, commands, instruction files, prompts. Documentation written
+for people follows its own conventions.
+
+## References
+- Jesse Vincent, "Superpowers" (writing skills: descriptions that state triggers only).
+- Matt Pocock, "Skills for Real Engineers" (writing for agents: leading words, positive phrasing, completion
+  criteria).
