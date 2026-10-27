@@ -138,14 +138,16 @@ invariants hold at every level.
 ### In this project
 Level: `pr` — `kb-harvest` pousse sa branche et ouvre la PR après GO.
 
-<!-- ai-core:test-tdd-cycle@v3 -->
+<!-- ai-core:test-tdd-cycle@v4 -->
 ## Test-driven development cycle
 
 ### Rule
 No production code without a test that has been **seen failing**: **RED → GREEN → REFACTOR**.
 
 - **RED**: write the test first, run it, and confirm it fails for the expected reason. A test written after
-  the code is only accepted once it has been seen failing by temporarily breaking that code.
+  the code is only accepted once it has been seen failing by temporarily breaking that code. The break is
+  **targeted** (it fails this test, not a dozen) and **builds** (a run where no test executed proves
+  nothing); after restoring the code, rebuild in full before trusting green.
 - **GREEN**: write the minimum code that makes it pass, then run the whole suite.
 - **REFACTOR**: only on green, in small safe steps.
 - A bug is always reproduced by a failing test first, then fixed.
@@ -155,8 +157,9 @@ No production code without a test that has been **seen failing**: **RED → GREE
 
 ### Why
 The test suite is the oracle that makes bold changes safe and gives an agent an objective "done". A test
-never seen failing may pass for the wrong reason and guard nothing. Running the whole suite catches what the
-new test does not cover. Behaviour-named tests survive refactors; implementation-named ones break with them.
+never seen failing may pass for the wrong reason and guard nothing; a break that fails many tests says
+nothing about the one under scrutiny. Running the whole suite catches what the new test does not cover.
+Behaviour-named tests survive refactors; implementation-named ones break with them.
 
 ### When to apply
 All production code, in every stack. Changes with no production behaviour (documentation, prose,
@@ -202,7 +205,7 @@ Always. The defaults hold until the project declares otherwise.
 ### In this project
 Conversation : français. Les pratiques s'écrivent en anglais.
 
-<!-- ai-core:method-verify-before-claiming@v1 -->
+<!-- ai-core:method-verify-before-claiming@v2 -->
 ## Verify before claiming
 
 ### Rule
@@ -211,6 +214,9 @@ No claim of success without fresh evidence from this session:
   the running service, the file on disk).
 - **Run it now**, after the last change, and **read the whole output**: exit code, failures, skipped tests,
   warnings.
+- **What no exit code shows is looked at**: a generated document, a rendered page or a user interface is
+  checked on the artefact itself (open it, read it back, drive it in a real browser); when an independent
+  validator exists, its verdict beats your own reading.
 - **Then state the claim with its evidence**: the check and its relevant result. A partial check is
   reported as partial.
 - "Should work", "probably", "seems to" signal a missing check: run it, or say that it was not verified.
@@ -220,7 +226,8 @@ No claim of success without fresh evidence from this session:
 ### Why
 An unverified claim is among the most expensive agent errors: the human relies on it, moves on, and meets
 the failure later and further away. Running the proof costs seconds; a false "done" costs a review round
-and trust.
+and trust. A success status says the program ended, not that its output is right: a misplaced block on a
+page or a malformed number in a file only shows in the artefact.
 
 ### When to apply
 Every claim that work is complete or correct, including at the end of each batch. A question or an
