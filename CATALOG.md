@@ -95,7 +95,7 @@
 | [method-probe-real-system](practices/method-probe-real-system.md) | Probe the real system before a one-way door | rule | on-demand | 1 | — | Use before committing to an external service, API or vendor capability — run a spike against the real system and record measured verdicts, including checks that the effect really happened. |
 | [method-receive-review](practices/method-receive-review.md) | Receive review feedback with evidence, not deference | rule | on-demand | 1 | References | Use when acting on review feedback from a person, a reviewer agent or a tool — check each point against the code, push back with evidence when it is wrong, and change only what the findings name. |
 | [method-reviewable-batches](practices/method-reviewable-batches.md) | Deliver in reviewable batches | rule | always | 1 | — | Use when a task will produce more than one commit — split it into announced, reviewable batches with a human review pause between them. |
-| [method-verify-before-claiming](practices/method-verify-before-claiming.md) | Verify before claiming | rule | always | 1 | References | Use before stating that anything is done, fixed, passing, working or ready — run the check that proves it, now, read its output, and give the evidence with the claim. |
+| [method-verify-before-claiming](practices/method-verify-before-claiming.md) | Verify before claiming | rule | always | 2 | References | Use before stating that anything is done, fixed, passing, working or ready — run the check that proves it, now, read its output, and give the evidence with the claim. |
 
 ## netcode
 
@@ -141,11 +141,11 @@
 |---|---|---|---|---|---|---|
 | [test-check](practices/test-check.md) | Check — is it green? | command (auto) | on-demand | 2 | — | Use before committing or when asked whether a change is safe — run every objective gate CI would require (lint, tests, types, build) for each active stack and give one verdict. |
 | [test-live](practices/test-live.md) | Live tests — continuous test runner | command (manual) | on-demand | 1 | — | Use only when the human asks to start continuous tests — run the relevant tests in watch mode for each active stack, as long-running background processes (the red-green inner loop). |
-| [test-mutation-testing](practices/test-mutation-testing.md) | Mutation testing as a proof | rule | on-demand | 1 | — | Use when a test suite is part of a project's proofs — run mutation testing at the end of a batch and in CI with a blocking threshold, and treat every surviving mutant as a test gap or a justified exclusion. |
+| [test-mutation-testing](practices/test-mutation-testing.md) | Mutation testing as a proof | rule · choice | on-demand | 2 | — | Use when a test suite is part of a project's proofs — keep mutation testing out of the fast feedback loop, run it per deliverable or in CI with a blocking threshold, and treat every surviving mutant as a test gap or a justified exclusion. |
 | [test-no-coupling-by-comparison](practices/test-no-coupling-by-comparison.md) | Tuning by comparison is not coupling | rule | on-demand | 1 | — | Use when a human sets a value by comparison ("as fast as X", "like the other one") — set the number once; never bind the two values in code or tests unless the human states it as a rule. |
 | [test-seed-sweep-invariants](practices/test-seed-sweep-invariants.md) | Sweep seeds to test generator invariants | rule | on-demand | 1 | — | Use when testing a seeded or randomised generator — check structural invariants across hundreds of seeds and measure a defect's frequency before fixing it. |
-| [test-strategy](practices/test-strategy.md) | Test strategy | rule | on-demand | 1 | — | Use when deciding what to test, at which level, with which doubles, and where test files go. |
-| [test-tdd-cycle](practices/test-tdd-cycle.md) | Test-driven development cycle | rule | always | 3 | — | Use whenever writing or changing production code — every test seen failing, minimum code to green, the whole suite run, bugs reproduced by a failing test first. |
+| [test-strategy](practices/test-strategy.md) | Test strategy | rule | on-demand | 2 | — | Use when deciding what to test, at which level, with which doubles, and where test files go. |
+| [test-tdd-cycle](practices/test-tdd-cycle.md) | Test-driven development cycle | rule | always | 4 | — | Use whenever writing or changing production code — every test seen failing, minimum code to green, the whole suite run, bugs reproduced by a failing test first. |
 
 ## ts
 
