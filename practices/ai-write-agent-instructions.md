@@ -1,7 +1,7 @@
 ---
 id: ai-write-agent-instructions
 title: Write instructions an agent actually follows
-version: 1
+version: 2
 delivery: on-demand
 origin: personal practice, informed by published skill libraries for coding agents
 description: Use when writing or editing a rule, a skill or an instruction file for coding agents — describe when it applies, say what to do, give each step a completion criterion, and keep only the lines that change behaviour.
@@ -18,13 +18,18 @@ description: Use when writing or editing a rule, a skill or an instruction file 
 - **Give every step a completion criterion**: how the agent knows the step is done before moving on.
 - **Do not restate the environment.** What the code, the configuration or the tools already say is a cache
   that goes stale; point to the source instead.
+- **Place a rule by the cost of a miss.** A rule whose violation is hard to undo (a branch, a push, a
+  deletion, a confidentiality limit) goes in the always-loaded instruction file. A skill loads only when its
+  description matches the task in hand, so it cannot guard an action the agent takes before it thinks of
+  that task.
 - **Keep only the lines that change behaviour.** A line whose removal changes nothing in a test scenario is
   a no-op: cut it. Move bulky detail into reference files read on demand.
 
 ## Why
 Agents follow instructions literally and read them under a tight context budget. A description that
 summarises lets the agent skip the real procedure; prohibitions without an alternative leave it guessing;
-steps without an end condition are half done or never done. Every useless line dilutes the ones that matter.
+steps without an end condition are half done or never done. A rule that sits in a skill not yet loaded
+protects nothing at the moment it is needed. Every useless line dilutes the ones that matter.
 
 ## When to apply
 Any text written for an agent: rules, skills, commands, instruction files, prompts. Documentation written
