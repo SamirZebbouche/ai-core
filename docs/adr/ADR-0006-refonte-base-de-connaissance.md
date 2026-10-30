@@ -83,6 +83,11 @@ invocation: manual         # auto (défaut) | manual — commandes seulement
 - **Catalogue** : un `CATALOG.md` généré par l'outillage depuis les pratiques ; la CI vérifie qu'il est à jour.
 
 #### Sentinelles (amendement du 2026-10-09)
+> **Amendement du 2026-10-29** : une sentinelle peut aussi mettre en place un **mécanisme de revue
+> exécutable**, par exemple des agents réfuteurs et le hook qui les déclenche (`ai-refuter-agents`). Le
+> format, `invocation: manual`, le rappel « installée, elle ne fait rien » et la propriété des fichiers
+> générés restent les mêmes. Le texte d'origine ci-dessous reste valable pour les garde-fous.
+
 Une **sentinelle** protège les garde-fous eux-mêmes (tests d'architecture, constitution, CI, hooks) par des
 mécanismes **exécutables** : hook de session, job de CI, hook git. Format retenu : **une procédure de mise en
 place**.

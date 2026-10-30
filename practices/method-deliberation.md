@@ -1,7 +1,7 @@
 ---
 id: method-deliberation
 title: Deliberate before proposing
-version: 2
+version: 3
 delivery: always
 origin: personal practice, distilled from day-to-day work with coding agents
 description: Use before proposing any feature, fix or refactor — classify the decision's reversibility, run a proposer/refuter loop sized to it, then present the surviving approach and the killed branches.
@@ -17,7 +17,9 @@ Never go straight from "go" to code. Classify the decision, then deliberate in p
 - **Refuter.** Attack each approach against the project's rules. Does it apply a pattern uniformly where
   it belonged locally? Does it break or ignore a bounded context? Does it create an unnecessary one-way
   door? Is it the simplest thing that works? Does it violate TDD, SOLID, hexagonal boundaries or the
-  domain language? Drop a branch on a proven violation; keep digging into the promising ones.
+  domain language? Drop a branch on a proven violation; keep digging into the promising ones. When the
+  project has refuter agents, the refuter step is theirs: brief them with the options and the rules, never
+  with your rationale.
 - **Present**, instead of "here is the code": the recommended approach, and each killed branch with the
   rule it broke.
 - **Name structural decisions before building them**: interface placement, a new project or module, a new
