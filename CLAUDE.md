@@ -32,7 +32,7 @@ une instruction.
 
 ## Pratiques installées
 
-<!-- ai-core:method-deliberation@v2 -->
+<!-- ai-core:method-deliberation@v3 -->
 ## Deliberate before proposing
 
 ### Rule
@@ -45,7 +45,9 @@ Never go straight from "go" to code. Classify the decision, then deliberate in p
 - **Refuter.** Attack each approach against the project's rules. Does it apply a pattern uniformly where
   it belonged locally? Does it break or ignore a bounded context? Does it create an unnecessary one-way
   door? Is it the simplest thing that works? Does it violate TDD, SOLID, hexagonal boundaries or the
-  domain language? Drop a branch on a proven violation; keep digging into the promising ones.
+  domain language? Drop a branch on a proven violation; keep digging into the promising ones. When the
+  project has refuter agents, the refuter step is theirs: brief them with the options and the rules, never
+  with your rationale.
 - **Present**, instead of "here is the code": the recommended approach, and each killed branch with the
   rule it broke.
 - **Name structural decisions before building them**: interface placement, a new project or module, a new
