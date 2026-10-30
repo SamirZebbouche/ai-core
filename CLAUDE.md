@@ -74,21 +74,37 @@ is mandatory. For trivial, reversible edits, stop after the classification step.
 Ici, les portes à sens unique sont les contrats de l'ADR-0006 : tampon, grammaire des marqueurs, `id`,
 format de pratique. Les changer passe par un amendement de l'ADR.
 
-<!-- ai-core:method-reviewable-batches@v1 -->
+<!-- ai-core:method-reviewable-batches@v2 -->
 ## Deliver in reviewable batches
 
 ### Rule
 Split a large task into coherent, reviewable batches: one batch = one TDD increment = one commit.
-Announce the batches up front, stick to them, and pause for human review between batches.
+Announce the batches up front, stick to them, and pause for human review at the project's cadence (see
+Options).
 
-When proposing commits for the human to validate:
-- propose **at most two** commits at a time;
-- **stage the first one** (`git add` of its files). Staging prepares; it does not cross the action gate.
+At each review pause:
+- **re-read what was deferred** along the way ("to do later", "to pick up"): each item is done, written
+  down with its trigger, or dropped explicitly;
+- **ask whether the brief still calls for the next batch**: when it values a partial result, or when the
+  next batch adds more than it asked for, say so and ask "continue or stop here?".
+
+Staging prepares; it does not cross the action gate.
+
+### Options
+| Cadence | The agent pauses |
+|---|---|
+| `per-commit-pair` (default) | after proposing **at most two** commits, with the first one staged (`git add` of its files) |
+| `per-pr` | at the end of the pull request, or as soon as a design question or a structural decision needs the human; it runs the announced batches in between, one commit each. The pull request may be opened as a draft with the first commit and marked ready at the end: that is the review gate, and review fixes land as further commits |
+
+Choose by how the human reviews: commit by commit, or pull request by pull request. When nothing is
+declared, `per-commit-pair` holds.
 
 ### Why
 A small diff is a reviewable diff, so the gate is real rather than a rubber stamp. Beyond two proposed
-commits, the human can no longer review or arbitrate calmly. Staging the first commit spares the human
-from sorting files into commits after the fact.
+commits, a human reviewing commit by commit can no longer arbitrate calmly; a human who reviews per pull
+request gains nothing from pauses in between, which only slow the work. At an agent's pace every next batch
+looks affordable, so nothing stops the roadmap except a question asked on purpose; and an item noted
+"for later" during a batch is forgotten unless someone re-reads the list.
 
 ### When to apply
 Any task large enough to need several commits. A single small change is one batch: no announcement needed.
@@ -174,13 +190,14 @@ S'applique à `tools/` (runner `node:test`, zéro dépendance). Les pratiques et
 prose : leur oracle est un test sous pression (`ai-pressure-test-practice`), soit un scénario vu échouer
 sur un agent neuf sans la pratique, puis réussir avec.
 
-<!-- ai-core:lang-conversation-and-code@v2 -->
+<!-- ai-core:lang-conversation-and-code@v3 -->
 ## Languages of conversation, code and messages
 
 ### Rule
 Each project **declares its languages** in its "In this project" section, and the agent follows them:
 the conversation, the code (identifiers and comments), technical messages (logs, exceptions,
-configuration errors), and text read by end users. In every project:
+configuration errors), and text read by end users. The conversation language covers **every** message to
+the human, short progress lines between tool calls included, not only the summaries. In every project:
 - name things with the domain's **ubiquitous language**: no home-made synonyms; a missing term is added to
   the project's glossary in the same commit as the code that introduces it;
 - **user-facing text stays translatable**: gathered in few places, never scattered through the logic, even
@@ -195,7 +212,8 @@ configuration errors), and text read by end users. In every project:
   localisation system from the start when translation is certain. Record the trigger for setting it up.
 
 ### Why
-The conversation is for thinking, so it belongs in the human's language. A mixed codebase is harder to
+The conversation is for thinking, so it belongs in the human's language; the short lines written fast
+between two tool calls are the first to slip into another one. A mixed codebase is harder to
 search and to hand over; technical messages are read by developers, not users. User-facing strings
 scattered through the logic make later localisation a rewrite, while gathering them costs nothing. One name
 per domain concept keeps code, tests and conversation aligned.
