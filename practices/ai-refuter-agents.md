@@ -1,12 +1,12 @@
 ---
 id: ai-refuter-agents
 title: Independent refuter agents
-version: 1
+version: 2
 kind: sentinel
 invocation: manual
 delivery: on-demand
 origin: personal practice, distilled from two agent-built projects where a self-refuting agent missed consequences that fresh-context refuters then caught
-description: Use only when the human asks to set up or update refuter agents — generate read-only reviewers, one question each, that attack proposals and finished changes without the author's reasoning, and the triggers that run them.
+description: Use only when the human asks to set up or update refuter agents — generate read-only reviewers, one question each, that attack proposals and finished changes without the author's reasoning, the triggers that run them, and how their objections are answered before and after a merge.
 ---
 
 ## Rule
@@ -33,7 +33,10 @@ the argument that led to it. They decide nothing: the main agent answers each ob
      built?
    - **documentation**: does every descriptive file still tell the truth about the code? Every fact the
      change alters is searched across all descriptive files; every deferral it announces points to an item
-     that exists where the project tracks its work.
+     that exists where the project tracks its work;
+   - **commitments**, for work under a contract that a document tracks (deliverables, thresholds,
+     hypotheses): does the change keep them, and which entries of that document must change? It proposes
+     the exact entries; the main agent applies them, and the human ratifies any new or reworded commitment.
 2. **Write one agent sheet per refuter**, rooted in the project:
    - its question, and the questions it leaves to the other refuters;
    - what it reads before attacking, by path: instruction files, installed practices, decision records,
@@ -62,11 +65,21 @@ the argument that led to it. They decide nothing: the main agent answers each ob
 
    Never on a two-way door or a draft. All refuters run together, in parallel, with the same brief: the
    options or the diff, and pointers to the rules; never the rationale.
+
+   Their reviews of a ready pull request are **never skipped and never blocking**:
+   - never skipped for their cost: when the automatic trigger misses one (a pull request already merged, a
+     commit made elsewhere), the main agent runs them by hand with the same brief;
+   - never blocking: the human may merge before the reports land. Late findings are handled as step 5 says.
+   The on-demand runs at a one-way door are different: there, the human decides after their verdicts.
 4. **Automate the pull request triggers** where the agent has post-tool hooks. **Claude Code**: a
    `PostToolUse` hook on the shell tools (`Bash|PowerShell`) whose script:
    - recognises the command at the start of a statement, not inside an argument: `gh pr create` without
      `--draft`, `gh pr ready`, `git commit` (also `git -C <dir> commit`) while the branch's pull request is
      open and not a draft; `glab mr create` and `glab mr update --ready` on GitLab;
+   - reviews the pull request of the branch the command acted on, in whichever worktree it lives: for a
+     commit, the worktree whose last commit was just made; for a command that names a pull request or a
+     branch, that one. The hook that runs is the copy in the main checkout: a branch without its latest
+     version misfires;
    - computes the commits and the diff against the pull request's base, truncated with a note to read the
      files when it is large;
    - runs each refuter headless with read-only tools (`claude -p --agent <name> --allowedTools Read Grep
@@ -81,8 +94,17 @@ the argument that led to it. They decide nothing: the main agent answers each ob
 5. **Write the answer protocol** next to the triggers: the main agent presents every verdict with its own
    recommendation, including where refuters disagree with each other or with it. Each objection is
    **retained** (fixed, or the test that lifts it is added), **dismissed** with a written reason (in the
-   decision record when it is a scope choice), or **left open** for the human. Fixes land as further
-   commits, reviewed as they come.
+   decision record when it is a scope choice), or **left open** for the human. Timing:
+   - **before the merge**, retained objections are fixed at once, in that pull request, as further commits
+     reviewed as they come; never deferred "to later";
+   - **after the merge**, a report that calls for a fix goes into a **follow-up pull request** opened from
+     the main line, which names the objections it takes up and those it leaves, with why; a left objection
+     that calls for a correction gets an item where the project tracks its work;
+   - a late **security** point that the change introduced opens its follow-up at once, and no tag or release
+     is made while it is open; a late gap with an accepted **decision record** is closed by an amendment the
+     human ratifies, or by a revert, never by a justification alone;
+   - once every refuter says the change holds, stop and hand back to the human instead of starting another
+     round.
 6. **Show the full diff** of every generated file and wait for an explicit GO. The generated files belong to
    the project.
 7. **Verify**: run the hook in dry-run mode on a sample command; open a draft pull request, mark it ready,
@@ -98,7 +120,9 @@ stays unseen until it is built. A fresh context, one question per agent and no a
 remove the anchoring; required sources make every objection checkable, so dismissing one is cheap and
 honest. Running them when a pull request becomes ready does not depend on the agent remembering to ask.
 They cost agent time and reading time on every run, which is why they stay off two-way doors and drafts,
-and why each refuter has to earn its place by calibration. They judge; they do not replace the machine
+and why each refuter has to earn its place by calibration; but a run skipped to save that cost is the one
+that would have caught the consequence. Making them non-blocking keeps them from holding the human's merge,
+and a follow-up pull request keeps their late findings from being lost. They judge; they do not replace the machine
 oracles, and they cannot see process failures such as a rule nobody loads.
 
 ## When to apply
