@@ -1,7 +1,7 @@
 ---
 id: git-branch-discipline
 title: Branch discipline
-version: 3
+version: 4
 delivery: on-demand
 origin: personal practice, distilled from day-to-day work with coding agents, solo and team repositories, a push that reached main by accident, and commits pushed to a branch already squash-merged
 description: Use when starting work on a topic, preparing a pull request or pushing to its branch — follow the project's declared branch regime, check the branch first, create branches that do not track main, and check that a pull request is still open before pushing to it.
@@ -18,7 +18,8 @@ Follow the **branch regime** the project declares in its "In this project" secti
   (`git rev-parse --abbrev-ref @{u}` must name the topic branch, not `main`);
 - **before pushing to a branch that has a pull request, check that it is still open** (`gh pr view --json
   state`, `glab mr view`): once it is merged, above all squash-merged, later pushes to that branch never
-  reach `main`. Start a new branch from the updated `main` and bring over what is missing;
+  reach `main`. Start a new branch from the updated `main` and bring over what is missing. Run the check in
+  the **same command** as the push, right before it: the human may merge between two rounds of review;
 - no stacked branches or pull requests: while one is open, keep working locally on top of it, and open the
   next one only after the merge, from the updated `main`.
 
