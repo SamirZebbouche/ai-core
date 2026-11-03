@@ -1,12 +1,12 @@
 ---
 id: git-create-pr
 title: Open a pull request
-version: 1
+version: 2
 kind: command
 invocation: manual
 delivery: on-demand
 origin: personal practice, distilled from day-to-day work with coding agents
-description: Use only when the human asks to open a pull or merge request — check the branch, write a description that explains the why and the rejected alternatives, then push and open it on the project's forge.
+description: Use only when the human asks to open a pull or merge request — check the branch, write a description that explains the why and the rejected alternatives and quotes the proofs, then push and open it on the project's forge.
 ---
 
 ## Rule
@@ -26,6 +26,10 @@ Open a review request with a description that explains the problem, the **why** 
    - the problem and the **why** of the chosen approach;
    - the **alternatives rejected**, and why (the output of the deliberation);
    - **how to test**;
+   - the **proofs**: the latest result of the project's proof commands with the head commit's id (counts
+     and exit status, not the whole output, which may carry test data). Refresh it (`gh pr edit
+     --body-file`, `glab mr update --description`) before marking the request ready and after each commit
+     added later. A reviewer who runs none of the request's code reads it as the author's claim;
    - the **linked issue** (closing keyword of the forge);
    - mark it **draft** if review is not wanted yet.
 4. **Forge**: as declared in "In this project"; otherwise infer it from the host of the `origin` remote
@@ -47,7 +51,8 @@ Open a review request with a description that explains the problem, the **why** 
 
 ## Why
 A description that records the why and the rejected alternatives is what reviewers need and what the
-history keeps; the diff already shows the what. Checking the branch first avoids review cycles on red or
+history keeps; the diff already shows the what. Proofs quoted against the head's id tell a reviewer what
+was run on exactly this code, without running it themselves. Checking the branch first avoids review cycles on red or
 stale work.
 
 ## When to apply
