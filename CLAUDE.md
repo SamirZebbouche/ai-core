@@ -123,7 +123,7 @@ Any task large enough to need several commits. A single small change is one batc
 ### In this project
 Les lots suivent le plan annoncé dans la PR en cours.
 
-<!-- ai-core:git-action-gate@v3 -->
+<!-- ai-core:git-action-gate@v4 -->
 ## Git and remote action gate
 
 ### Rule
@@ -136,7 +136,10 @@ At every level:
 - **never perform the human's own acknowledgements**, even after an agreement in conversation: no merge,
   no approval, no tag or release (a tag can trigger a deployment), no acknowledgement label on a guarded
   change. Say it is ready and let the human act;
-- never trigger any other remote action (deploy, issue or comment, CI re-run) without an explicit GO.
+- never trigger any other remote action (deploy, issue or comment, CI re-run) without an explicit GO;
+- a cleanup or conditional instruction ("clean up what is no longer needed", "delete the merged ones")
+  covers **local** worktrees and branches only. Deleting or recreating anything on a remote, a branch
+  included, needs a GO that names that action and that branch: list each one first, with what it holds.
 
 An explicit GO is present and specific. Describing a plan is not a GO; an earlier approval does not cover
 the next action.
@@ -156,7 +159,9 @@ actions are. **Default when nothing is declared: `none`**, and ask the human to 
 Commits, pushes and remote actions are outward-facing and hard to undo. The right amount of autonomy
 depends on the project and on the person, not on the agent. Git and forge tools run with the human's
 credentials: an acknowledgement performed by the agent looks exactly like the human's own and silently
-defeats the gate it was meant to be. Declaring the level removes guessing in both directions.
+defeats the gate it was meant to be. Declaring the level removes guessing in both directions. A remote
+deletion can lose commits that only that branch holds, and a broad instruction read as covering the remote
+is exactly how it happens.
 
 ### When to apply
 Every project where an agent can run git or a forge CLI. The level is a per-project choice; the
