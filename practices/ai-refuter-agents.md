@@ -1,7 +1,7 @@
 ---
 id: ai-refuter-agents
 title: Independent refuter agents
-version: 2
+version: 3
 kind: sentinel
 invocation: manual
 delivery: on-demand
@@ -49,15 +49,19 @@ the argument that led to it. They decide nothing: the main agent answers each ob
    - a **fixed report shape**: per option, holds / falls / to dig, then blind spots, then a verdict; at most
      ten objections, most severe first; written in the project's conversation language;
    - its limits: no edit, no code, no new option unless every option falls, terse, no praise; never quote a
-     secret or private content, name the file and line instead.
+     secret or private content, name the file and line instead;
+   - **its model**, chosen for cost with the human: the refuters run on every ready pull request and every
+     commit added to one, so a cheaper model that still finds the calibration defects (step 8) is the
+     default, written in the sheet rather than inherited from the main session.
 
-   Formats: **Claude Code** `.claude/agents/<name>.md` with `tools: Read, Grep, Glob`, and the `description`
-   quoted in the YAML front matter (an unquoted colon makes the sheet fail to load, silently). Other agents:
-   their own subagent or custom-agent format when they have one, restricted to read-only tools; otherwise a
-   prompt file run in a separate headless session (`claude -p`, `codex exec`, `gemini -p`, `copilot -p`)
-   with read-only tools only.
+   Formats: **Claude Code** `.claude/agents/<name>.md` with `tools: Read, Grep, Glob`, a `model`, and the
+   `description` quoted in the YAML front matter (an unquoted colon makes the sheet fail to load,
+   silently). Other agents: their own subagent or custom-agent format when they have one, restricted to
+   read-only tools; otherwise a prompt file run in a separate headless session (`claude -p`, `codex exec`,
+   `gemini -p`, `copilot -p`) with read-only tools only.
 3. **Write the triggers** in the "In this project" section of the deliberation rule:
-   - **on demand**: at least at every one-way door, before the human ratifies;
+   - **on demand**: at least at every one-way door, before the human ratifies, and only on a set of options
+     the human has seen and confirmed: a run on options the human would have dropped is wasted;
    - **when a pull request becomes ready** for review (opened out of draft, or marked ready): the whole
      change;
    - optionally, **on every commit added to a ready pull request**: that commit, against the code and
@@ -96,7 +100,8 @@ the argument that led to it. They decide nothing: the main agent answers each ob
    **retained** (fixed, or the test that lifts it is added), **dismissed** with a written reason (in the
    decision record when it is a scope choice), or **left open** for the human. Timing:
    - **before the merge**, retained objections are fixed at once, in that pull request, as further commits
-     reviewed as they come; never deferred "to later";
+     reviewed as they come; never deferred "to later". Group the fixes of one round into one commit: each
+     commit added to a ready pull request runs every refuter again;
    - **after the merge**, a report that calls for a fix goes into a **follow-up pull request** opened from
      the main line, which names the objections it takes up and those it leaves, with why; a left objection
      that calls for a correction gets an item where the project tracks its work;
