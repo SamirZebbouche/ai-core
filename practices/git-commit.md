@@ -1,7 +1,7 @@
 ---
 id: git-commit
 title: Compose a commit
-version: 2
+version: 3
 kind: command
 invocation: auto
 delivery: on-demand
@@ -19,27 +19,31 @@ One commit = one coherent increment, with a tight Conventional Commits message t
    - `commit` or `pr`: commit only after an explicit GO on this commit.
    - `autonomous-pr`: commit without asking.
    - Never commit on `main`, unless the project declares a single-developer branch regime that allows it.
-2. **Inspect the staged diff** (`git diff --cached`). If nothing is staged, show `git status` and ask what to
+2. **Proofs first, in their own call.** Run the project's proofs, read the whole output (exit code,
+   failures, warnings), and commit in a separate call. Never chain the proofs and the commit in one command,
+   nor filter the proofs' output where an error can scroll by unseen.
+3. **Inspect the staged diff** (`git diff --cached`). If nothing is staged, show `git status` and ask what to
    include. Never stage blindly (`git add -A` on a tree you have not reviewed).
-3. **One coherent increment** (one TDD batch). If the diff mixes topics, propose a split. Never one commit
+4. **One coherent increment** (one TDD batch). If the diff mixes topics, propose a split. Never one commit
    per file.
-4. **Write the message.**
+5. **Write the message.**
    - Subject `<type>(<scope>): <summary>`, **72 characters at most**, imperative mood. Types: `feat`, `fix`,
      `refactor`, `test`, `docs`, `chore`, `ci`; also `perf`, `build`, `style`, `revert` if the project uses
      them. `!` after the type (or a `BREAKING CHANGE:` footer) marks a breaking change.
    - Body: **2 to 5 lines**, the why, not the what. A longer explanation belongs in the pull request
      description.
    - Trailers the project requires (co-author, issue reference) go last.
-5. **Pass multi-line messages safely**: `git commit -F <file>` or `git commit -F -` with a heredoc on POSIX
+6. **Pass multi-line messages safely**: `git commit -F <file>` or `git commit -F -` with a heredoc on POSIX
    shells; in PowerShell, a single-quoted here-string (`@' … '@`, closing marker at column 0).
-6. **Present** the message and the file list, then commit as step 1 allows. Report the resulting hash.
-7. **Never** `--no-verify`, never amend or rebase a commit that has been pushed, never skip signing the
+7. **Present** the message and the file list, then commit as step 1 allows. Report the resulting hash.
+8. **Never** `--no-verify`, never amend or rebase a commit that has been pushed, never skip signing the
    project requires. If a hook fails, fix the cause and create a new commit.
 
 ## Why
 Small, single-purpose commits make review, bisect and revert possible. A subject line that fits in every
 tool's display, and a body that records the why, keep the history useful long after the diff stops being
-self-explanatory. The autonomy level keeps the commit act where the human wants it.
+self-explanatory. A commit chained to its proofs goes through whatever they print: an error buried in a
+long output reaches the branch. The autonomy level keeps the commit act where the human wants it.
 
 ## When to apply
 Every commit made by an agent. Throwaway commits on a private scratch branch can be looser, but they never
