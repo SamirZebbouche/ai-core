@@ -1,18 +1,17 @@
 ---
 id: docs-decision-record-hygiene
 title: Decision record hygiene
-version: 4
+version: 5
 delivery: on-demand
 origin: personal practice, distilled from maintaining decision logs across projects
-description: Use when writing, amending or relying on architecture decision records — immutable numbers, amendments on top, forbidden shortcuts and reopening triggers written down, a clear precedence between sources.
+description: Use when writing, amending or relying on architecture decision records — immutable numbers, forbidden shortcuts and reopening triggers written down, a clear precedence between sources, and the project's chosen style for how a record changes (amended on top, or decisions only with the detail in specifications).
 ---
 
 ## Rule
 - A decision record is a **structural choice with weighed alternatives and lasting consequences**; anything
   else (feature notes, fix write-ups) goes to design notes.
 - **Numbers are immutable identifiers**: never renumbered, never reused, even when a record is withdrawn.
-- **Amend on top**: an amendment is dated and placed at the head or right beside the text it amends; the
-  original text stays, so the history of the reasoning survives.
+- **A record changes in the style the project chose** (see Options).
 - Each record states its **forbidden shortcuts** (what the decision rules out) and its **reopening
   triggers** (what would justify revisiting it).
 - Define a **precedence** between sources: code and executable guardrails first, then the always-loaded
@@ -25,12 +24,39 @@ description: Use when writing, amending or relying on architecture decision reco
   recorded as **accepted by delegation, to be reread** by the human, and stays listed as such in the index
   until the human has reread it and confirmed, amended or reopened it.
 
+## Options
+- **`amend-on-top`** (default): an amendment is dated and placed at the head of the record or right beside
+  the text it amends; the original text stays, so the history of the reasoning survives in the record.
+- **`decisions-and-specs`**: a record holds only the decision: what is decided, the options set aside and
+  why, the one-way door, the **security bounds**, the forbidden shortcuts, the reopening triggers, and a link
+  to its specification.
+  - Behaviour, settings (sizes, timeouts, thresholds that are not security bounds), formats, user-facing
+    texts and definitions of done go to a **specification**, which is completed as the work goes, never
+    amended.
+  - A **setting** is the agent's to choose, record in the specification and report; it is never a question
+    to the human, even when an older record happens to state it.
+  - A **security bound** is a decision: its value stays in the record, and it is relaxed only by an
+    amendment the human ratifies. A specification may tighten it, never relax it. When moving existing text
+    out of a record, compare the values with units before and after: one that bounds or refuses stays.
+  - When a later decision makes a sentence of a record false, cut the sentence to its shortest true form
+    instead of adding a note; version control keeps the history.
+  - An **architecture test** holds the line: it fails when a record grows past its size ceiling, when a new
+    record carries a definition of done or links to no existing specification, and when a reference names a
+    section its specification does not have. A ceiling goes down as records are emptied, and goes up only in
+    the change of a ratified amendment.
+
+Choose `amend-on-top` when records are few and their reasoning is read as history. Choose
+`decisions-and-specs` when agents load the records as context every session, or when detail keeps reopening
+decisions and asking the human to ratify settings. Ask the human; never infer the style from the records.
+
 ## Why
 A decision log is trusted only if its identifiers and history are stable: a reused number or a silently
 rewritten record breaks every reference to it. Writing the forbidden shortcuts down stops them from coming
 back as "new ideas"; writing the reopening triggers prevents both endless relitigation and decisions that
-outlive their reasons. A delegated decision marked as such lets work go on without passing an agent's
-choice off as the owner's.
+outlive their reasons. Detail kept inside a record makes it change at every lot and turns settings into
+questions for the human; moving it to a specification keeps the decision short, stable and cheap to load,
+while the bounds that protect people stay where only a ratified amendment can move them. A delegated
+decision marked as such lets work go on without passing an agent's choice off as the owner's.
 
 ## When to apply
 Any project that keeps decision records, especially when agents read them as context.
