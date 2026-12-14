@@ -1,7 +1,7 @@
 ---
 id: method-parallel-lanes
 title: Split the remaining work into parallel lanes
-version: 1
+version: 2
 kind: command
 invocation: manual
 delivery: on-demand
@@ -36,7 +36,8 @@ branch, worktree or pull request itself: each launched session does that from it
    recording, a blind scoring, a measurement on their signal), missing hardware or data.
 4. **Map each item** to the files it touches (names it cites, then a search of the code), the decision
    records it would amend, and the ordering the roadmap imposes ("after", "before", "in the same pull
-   request"). A design pull request the roadmap puts before a lot is a lane of its own, documents only.
+   request"). An item whose design comes before its code stays in one lane and one pull request: its texts'
+   commits first, then its code.
 5. **Group into lanes.**
    - Items that share a source file, an amended decision record or an ordering go in one lane, in sequence.
      The prompt covers the lane's first pull request and names the next ones as out of its scope.
@@ -126,8 +127,9 @@ If your subject requires one of them, stop and ask.
 
 #### What comes from running in parallel
 Everything else (tests, proofs, pull requests, reviews, languages) follows the instruction file.
-- Shared machine resources (container engine, GPU, local services): an error from one means stop and tell
-  the human; never restart it; no benchmark on a shared resource without the human's go in this session.
+- Shared machine resources (container engine, GPU, local services): act on them only as the project's
+  choice allows (stop and ask, or one announced restart); never delete what you did not create; no benchmark
+  on a shared resource without the human's go for that very run.
 - No CI run triggered by hand: the pull request quotes the local proofs with the head's id.
 - The trunk moves: take it with `git merge origin/main`, never a rebase or a force-push; check that the pull
   request is still open before each push.
