@@ -1,7 +1,7 @@
 ---
 id: ai-refuter-agents
 title: Independent refuter agents
-version: 3
+version: 4
 kind: sentinel
 invocation: manual
 delivery: on-demand
@@ -27,10 +27,13 @@ the argument that led to it. They decide nothing: the main agent answers each ob
      failing, domain language, licences)? Which assumption is taken as uniform (one regime, one kind of
      user, one instance)?
    - **security**: what does an empty, malformed, oversized or hostile input produce at each entry point
-     the change touches? Access, secrets, personal data, supply chain, outbound traffic;
+     the change touches? Access, secrets, personal data, supply chain, outbound traffic. For a change that
+     touches a decision record carrying security bounds: is a bound dropped, relaxed, reworded or moved
+     without an amendment the human ratified, or before the guard that checks its arrival exists?
    - **decisions**: is it consistent with the accepted decision records? Which amendment, forbidden
      shortcut or reopening trigger does it touch? What becomes unreachable, obsolete or false once it is
-     built?
+     built? Conversely, does it put into a record what deserves none (tooling, CI, a procedure), and does it
+     drop a ratification marker the human has not lifted?
    - **documentation**: does every descriptive file still tell the truth about the code? Every fact the
      change alters is searched across all descriptive files; every deferral it announces points to an item
      that exists where the project tracks its work;

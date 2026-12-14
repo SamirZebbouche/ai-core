@@ -1,15 +1,21 @@
 ---
 id: docs-decision-record-hygiene
 title: Decision record hygiene
-version: 5
+version: 6
 delivery: on-demand
 origin: personal practice, distilled from maintaining decision logs across projects
-description: Use when writing, amending or relying on architecture decision records — immutable numbers, forbidden shortcuts and reopening triggers written down, a clear precedence between sources, and the project's chosen style for how a record changes (amended on top, or decisions only with the detail in specifications).
+description: Use when writing, amending or relying on architecture decision records, or deciding whether a choice deserves one — immutable numbers, forbidden shortcuts and reopening triggers written down, a clear precedence between sources, and the project's chosen style for how a record changes (amended on top, or decisions only with the detail in specifications).
 ---
 
 ## Rule
-- A decision record is a **structural choice with weighed alternatives and lasting consequences**; anything
-  else (feature notes, fix write-ups) goes to design notes.
+- **What deserves a record**: a decision about the product's architecture that answers yes to three
+  questions. Does it change what is delivered (its code, data, contracts, or installation where it runs)? Is
+  it hard to undo (going back means migrating data, breaking a contract, rewriting a context or reinstalling)?
+  Was a real option set aside, for a reason worth keeping? Tooling, CI, the development environment and
+  procedures get no record: they go to a tracked work item, a design note or specification, or the agent's
+  instructions. In doubt, write the note; a one-way door found in it later gets its record then. A record
+  that fails the test stays in force until its own cleanup item; whoever relies on it does not rewrite it in
+  passing.
 - **Numbers are immutable identifiers**: never renumbered, never reused, even when a record is withdrawn.
 - **A record changes in the style the project chose** (see Options).
 - Each record states its **forbidden shortcuts** (what the decision rules out) and its **reopening
@@ -20,9 +26,12 @@ description: Use when writing, amending or relying on architecture decision reco
 - A **normative reference** the project declares frozen (a specification, a design reference) is the
   exception: code that diverges from it is a bug or an open question, never a reason to rewrite the
   reference, which changes only through an explicit decision.
-- A decision the human **delegated** (taken by the agent, with its refuters, while the human was away) is
-  recorded as **accepted by delegation, to be reread** by the human, and stays listed as such in the index
-  until the human has reread it and confirmed, amended or reopened it.
+- **Ratification is marked.** A decision the human **delegated** (taken by the agent, with its refuters,
+  while the human was away) is recorded as **accepted by delegation, to be reread**; a note neither ratified
+  nor delegated is marked **to ratify**. Each marker stays, in the record and its index, until the human has
+  read the note and confirmed, amended or reopened it; a note without a marker is ratified.
+- A **security bound** is protected wherever it is written: outside a record (a specification, an
+  instruction file) it is relaxed only by the human's ratification, dated beside it.
 
 ## Options
 - **`amend-on-top`** (default): an amendment is dated and placed at the head of the record or right beside
@@ -37,7 +46,10 @@ description: Use when writing, amending or relying on architecture decision reco
     to the human, even when an older record happens to state it.
   - A **security bound** is a decision: its value stays in the record, and it is relaxed only by an
     amendment the human ratifies. A specification may tighten it, never relax it. When moving existing text
-    out of a record, compare the values with units before and after: one that bounds or refuses stays.
+    out of a record, compare the values with units before and after: one that bounds or refuses stays. A
+    bound leaves a record only through a ratified amendment that names its new place, where it arrives
+    intact, and only once an executable guard that checks its arrival has been built and seen failing.
+  - Emptying a record **cuts** text; it never rephrases what stays.
   - When a later decision makes a sentence of a record false, cut the sentence to its shortest true form
     instead of adding a note; version control keeps the history.
   - An **architecture test** holds the line: it fails when a record grows past its size ceiling, when a new
@@ -53,10 +65,13 @@ decisions and asking the human to ratify settings. Ask the human; never infer th
 A decision log is trusted only if its identifiers and history are stable: a reused number or a silently
 rewritten record breaks every reference to it. Writing the forbidden shortcuts down stops them from coming
 back as "new ideas"; writing the reopening triggers prevents both endless relitigation and decisions that
-outlive their reasons. Detail kept inside a record makes it change at every lot and turns settings into
-questions for the human; moving it to a specification keeps the decision short, stable and cheap to load,
-while the bounds that protect people stay where only a ratified amendment can move them. A delegated
-decision marked as such lets work go on without passing an agent's choice off as the owner's.
+outlive their reasons. A record kept for tooling or procedures dilutes the log and puts housekeeping on the
+same footing as product decisions. Detail kept inside a record makes it change at every lot and turns
+settings into questions for the human; moving it to a specification keeps the decision short, stable and
+cheap to load, while the bounds that protect people stay where only a ratified amendment can move them. A
+delegated decision marked as such lets work go on without passing an agent's choice off as the owner's; a
+lost marker silently turns it into one. A bound moved by hand without a guard is the one that arrives
+relaxed.
 
 ## When to apply
 Any project that keeps decision records, especially when agents read them as context.
