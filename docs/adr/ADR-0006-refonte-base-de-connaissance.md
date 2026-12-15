@@ -189,6 +189,13 @@ rendu des blocs, recherche de vN, classement des 4 cas, génération du catalogu
   + motifs génériques. En CI sur `practices/` : motifs génériques seuls.
 - Pour éviter les faux positifs sans jamais contourner : **aucune URL** dans une pratique (on cite titre
   et auteur) ; le motif « chemin » vise les chemins **absolus** (`C:\`, `/home/`, `/Users/`, `~/`, UNC).
+- **Liste personnelle et mot entier** (amendement du 2026-12-15) : la récolte applique **toujours** la
+  liste personnelle de termes interdits (clients, projets, collègues), en plus des termes du projet. C'est
+  le fichier désigné par la variable d'environnement `DENYLIST`, sinon `DENYLIST.txt` placé à côté du
+  dépôt (dans son dossier parent) ; elle n'est jamais dans un dépôt. Introuvable, la récolte s'arrête et le
+  dit. Un terme ne correspond qu'à un **mot entier**, quelle que soit la casse : ses variantes à séparateurs
+  ou collées (`A-R-T`, `a_r_t`, `DemoShop`) et une bosse de camelCase (`ArtClient`) restent détectées, mais
+  pas l'intérieur d'un mot (`art` dans « départ », « smart »), qui ne donnait que du bruit.
 
 ### 11. Cas limites
 - **Retrait d'une pratique** : suppression pure. `kb-apply` signale la règle tamponnée orpheline et
