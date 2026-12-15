@@ -67,6 +67,31 @@ test('Should_MatchSeparatorVariants_When_TermHasSeparators', () => {
   assert.equal(scanText('a demo of the shop', { terms: ['demo-shop'] }).length, 0);
 });
 
+const termMatches = (text, term) => scanText(text, { terms: [term] }).filter(f => f.rule === 'term').map(f => f.match);
+
+test('Should_NotReportTerm_When_TermIsInsideAWord', () => {
+  for (const text of ['a fresh start', 'the departure gate', 'smarter tools', 'un artefact rendu', 'party']) {
+    assert.deepEqual(termMatches(text, 'ART'), [], text);
+  }
+});
+
+test('Should_ReportTerm_When_TermIsAWholeWordOrItsSeparatedLetters', () => {
+  for (const variant of ['ART', 'art', 'A-R-T', 'a_r_t', 'a.r.t']) {
+    assert.deepEqual(termMatches(`built for ${variant}, last year`, 'ART'), [variant], variant);
+  }
+});
+
+test('Should_ReportTerm_When_TermIsACamelCaseOrSnakeCasePart', () => {
+  for (const [text, match] of [['new ArtClient()', 'Art'], ['the clientArt field', 'Art'], ['loadARTConfig()', 'ART'], ['ART_CONFIG=1', 'ART']]) {
+    assert.deepEqual(termMatches(text, 'art'), [match], text);
+  }
+});
+
+test('Should_UseUnicodeWordBoundaries_When_TermHasAccents', () => {
+  assert.deepEqual(termMatches('un CAFÉ serré', 'café'), ['CAFÉ']);
+  assert.deepEqual(termMatches('du décaféiné', 'café'), []);
+});
+
 test('Should_IgnoreBlankLinesAndComments_When_ParsingTermsFile', () => {
   assert.deepEqual(parseTerms('# clients\nAcme\n\n  Globex  \r\n# end\n'), ['Acme', 'Globex']);
 });
