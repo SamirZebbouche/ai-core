@@ -118,7 +118,8 @@ confirmer, puis fige-la dans le plan. Écris-la dans la langue des fichiers d'in
   hooks) n'est pas une déclaration. Écris le choix dans « In this project ». `kb apply` signale (`⚠`)
   chaque pratique à choix encore non tranchée ;
 - `git-action-gate` : le niveau (`none`, `commit`, `pr`, `autonomous-pr`). Repris d'une déclaration écrite
-  et citée, ou demandé ; jamais déduit ;
+  et citée, ou demandé ; jamais déduit. Et le verrou orchestrateur : `locked` par défaut ; il ne se lève que
+  sur la réponse explicite de l'humain dans la session, après les avertissements que donne `/kb-choices` ;
 - `lang-conversation-and-code` : la langue de conversation ;
 - `test-check`, `test-live`, `run-watch` : les commandes réelles par stack (CI, task runners, scripts du
   projet), sous la forme `- <stack>: <command>`, chacune confirmée ;

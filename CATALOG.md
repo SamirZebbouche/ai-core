@@ -72,7 +72,7 @@
 
 | Practice | Title | Kind | Delivery | Version | Docs | Description |
 |---|---|---|---|---|---|---|
-| [git-action-gate](practices/git-action-gate.md) | Git and remote action gate | rule · choice | always | 5 | — | Use before any commit, push, pull request, tag, label or other remote action — act only within the autonomy level the project declares, and never perform the human's own acknowledgements. |
+| [git-action-gate](practices/git-action-gate.md) | Git and remote action gate | rule · choice | always | 7 | — | Use before any commit, push, pull request, tag, label or other remote action — act only within the autonomy level the project declares, and never perform the human's own acknowledgements. |
 | [git-branch-discipline](practices/git-branch-discipline.md) | Branch discipline | rule · choice | on-demand | 4 | — | Use when starting work on a topic, preparing a pull request or pushing to its branch — follow the project's declared branch regime, check the branch first, create branches that do not track main, and check that a pull request is still open before pushing to it. |
 | [git-clean-orphan-branches](practices/git-clean-orphan-branches.md) | Clean orphan local branches | command (manual) | on-demand | 2 | — | Use only when the human asks to clean up local branches whose remote branch is gone (merged then deleted pull/merge requests). |
 | [git-commit](practices/git-commit.md) | Compose a commit | command (auto) | on-demand | 3 | — | Use when committing — review the staged diff, keep one coherent increment per commit, write a tight Conventional Commits message whose body explains why. |
