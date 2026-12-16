@@ -33,6 +33,9 @@ contenu qui entre désormais passe les garde-fous de confidentialité (§10).
 - Les **commandes internes** d'ai-core (`kb-apply`, `kb-harvest`) vivent dans `.claude/skills/`,
   avec `disable-model-invocation: true`. Elles ne sont **pas** des pratiques du catalogue. On les utilise
   avec **Claude Code seulement**.
+  *Amendement du 2026-12-16* ([ADR-0007](ADR-0007-distribution-en-plug-in.md)) : l'application et la revue
+  des choix se lancent aussi depuis le projet ciblé, par le plug-in `ai-core` ; leur procédure unique est
+  `APPLY.md`, vers laquelle `kb-apply` et `kb-choices` renvoient. La récolte reste interne.
 
 ### 3. Format d'une pratique
 Pratiques rédigées **en anglais** (elles atterrissent dans des repos partagés).
@@ -186,7 +189,9 @@ origine → projet et origine → base. États exposés par `kb status` : `up-to
 l'historique).
 
 ### 9. Outillage déterministe
-`tools/` dans ai-core uniquement : Node ≥ 18, zéro dépendance, en TDD. Il couvre ce qui exige une égalité
+`tools/` dans ai-core uniquement : Node ≥ 18, zéro dépendance, en TDD. *Amendement du 2026-12-16*
+([ADR-0007](ADR-0007-distribution-en-plug-in.md)) : le plug-in les exécute depuis un clone d'ai-core, avec
+`--base`. Il couvre ce qui exige une égalité
 exacte ou un contrôle reproductible : contrôle de fuite (partagé par la récolte et la CI), extraction et
 rendu des blocs, recherche de vN, classement des 4 cas, génération du catalogue.
 **Le LLM garde le jugement** : sélection, contextualisation, test de la conférence, arbitrage.
