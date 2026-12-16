@@ -203,6 +203,8 @@ invariants hold at every level.
 ### In this project
 Level: `autonomous-pr` — commit, push de sa branche et PR sans demander, `kb-harvest` compris ; la revue
 de la PR est la barrière et le merge reste à l'humain.
+Verrou orchestrateur : `unlocked` — levé par l'humain dans la session le 2026-12-16, risque accepté. Fusion,
+approbation et tag restent à l'humain, et une session orchestratrice ne change ni le niveau ni le verrou.
 
 <!-- ai-core:test-tdd-cycle@v4 -->
 ## Test-driven development cycle
