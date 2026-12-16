@@ -4,6 +4,7 @@
 - **Amende** : ADR-0006 (§2 et §9 ; les flux ne partent plus forcément d'une session ouverte dans ai-core).
 - **Amendé** : 2026-12-16, §6 « Version locale » (branche `feat/2026-12-16-local-ai-core`) : trois
   procédures, récolte dans le clone, fusion logique des évolutions officielles.
+- **Amendé** : 2026-12-16, §7 « Contribuer » (branche `feat/2026-12-16-contribute`) : `/ai-core:contribute`.
 
 ## Contexte
 
@@ -134,6 +135,35 @@ Branches écartées pour le §6 :
 - **Une branche par récolte** : chaque nouvelle branche perdrait les récoltes précédentes.
 - **Fusion sans commit de fusion** : `local` resterait « en retard » et chaque appel referait la fusion.
 
+### 7. Contribuer : de la version locale vers ai-core officiel (amendement du 2026-12-16)
+- Une quatrième procédure, **`CONTRIBUTE.md`**, propose les pratiques de `local` à ai-core officiel : **un
+  sujet par branche, une PR par sujet**. `kb-contribute` et `/ai-core:contribute` ne font qu'y renvoyer.
+- `/ai-core:harvest` ne change pas : la récolte reste locale, sans push ; les récoltes suivantes continuent
+  d'arriver sur `local`.
+- Chaque branche `contribute/<date>-<sujet>` part d'`origin/main` et ne reprend que les fichiers des
+  pratiques du sujet, pris sur `local`, dans un commit neuf. L'historique de `local` (messages, fusions) n'est
+  jamais poussé, ni `local` ni `main`.
+- Publier dans un dépôt public demande, avant tout push : le test de la conférence et le contrôle de fuite
+  avec la liste personnelle sur chaque pratique, chaque message de commit et chaque description ; puis un
+  **GO explicite** (depuis le projet ciblé : toujours ; dans ai-core : selon le niveau déclaré).
+- Destination : `origin` si le compte a le droit d'écrire, sinon un fork. Le fork est créé sans toucher aux
+  remotes (`gh repo fork --clone=false`, puis un remote `fork`), car `origin` doit rester ai-core officiel.
+- Après la fusion d'une contribution, la synchronisation trouve la même pratique des deux côtés (`same`),
+  même après une fusion par squash : pas de doublon. Une pratique modifiée en revue apparaît des deux côtés
+  et suit la fusion logique (version max + 1).
+- Chaque contribution régénère `CATALOG.md` : à chaque appel, les branches ouvertes en retard sur
+  `origin/main` sont mises à jour par une fusion d'`origin/main` (catalogue régénéré si besoin ; tout autre
+  conflit est un arrêt), jamais par une réécriture.
+- La fusion des PR, l'approbation et la suppression des branches distantes restent à l'humain.
+
+Branches écartées pour le §7 :
+- **Pousser `local`** : publierait l'historique local (fusions, messages) et tous les sujets d'un bloc.
+- **Une PR pour toutes les récoltes** : un sujet refusé bloquerait les autres, et la revue serait illisible.
+- **`gh repo fork` avec ses remotes par défaut** : il renomme `origin` en `upstream`, ce qui casserait la
+  synchronisation.
+- **Ne pas versionner `CATALOG.md`** pour éviter les conflits entre contributions : touche au format de
+  l'ADR-0006 ; la mise à jour des branches ouvertes suffit.
+
 ## Branches écartées
 - **Lire le catalogue par l'API GitHub** : pas d'historique ; il faudrait publier un index des versions de
   chaque pratique et l'outillage pour le lire.
@@ -154,3 +184,5 @@ Branches écartées pour le §6 :
 - ➕ (§6) Chacun récolte dans sa version locale et continue de recevoir les évolutions officielles.
 - ➖ (§6) La fusion logique demande du jugement : l'agent propose, le pilote tranche les vrais désaccords. Une
   version locale ne remonte pas d'elle-même vers ai-core.
+- ➕ (§7) Une version locale se propose à ai-core sujet par sujet, sans publier son historique.
+- ➖ (§7) Les contributions ouvertes en même temps se gênent sur `CATALOG.md` : chaque appel les remet à jour.
