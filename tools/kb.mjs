@@ -33,7 +33,16 @@ commands:
   choices <project> [--json]              each installed practice with options and the project's choice:
                                           declared, undeclared or inconsistent across agent files
   check-versions <ref>                    fail when a practice's canonical part changed since <ref> without
-                                          a version bump (CI)`;
+                                          a version bump (CI)
+
+options:
+  --base <dir>                            the ai-core folder whose practices, catalogue and git history are
+                                          read (default: the current folder); project paths stay relative
+                                          to the current folder`;
+
+// The base: where practices, CATALOG.md and the practices' git history are read (set by --base).
+let BASE = '.';
+const inBase = path => join(BASE, path);
 
 // Practice <id> as it was at version <n>: the newest first-parent commit of HEAD where it had that version.
 function makeOriginOf() {
@@ -44,9 +53,9 @@ function makeOriginOf() {
     let found = null;
     try {
       const file = `practices/${id}.md`;
-      const hashes = execFileSync('git', ['log', '--first-parent', '--format=%H', 'HEAD', '--', file], { encoding: 'utf8' }).split('\n').filter(Boolean);
+      const hashes = execFileSync('git', ['log', '--first-parent', '--format=%H', 'HEAD', '--', file], { encoding: 'utf8', cwd: BASE }).split('\n').filter(Boolean);
       for (const hash of hashes) {
-        const practice = parsePractice(execFileSync('git', ['show', `${hash}:${file}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+        const practice = parsePractice(execFileSync('git', ['show', `${hash}:${file}`], { encoding: 'utf8', cwd: BASE, stdio: ['ignore', 'pipe', 'ignore'] }));
         if (Number(practice.meta.version) === version) {
           found = practice;
           break;
@@ -65,7 +74,7 @@ function listFiles(path) {
   return readdirSync(path).sort().flatMap(entry => listFiles(join(path, entry)));
 }
 
-function validate(dir = 'practices') {
+function validate(dir = inBase('practices')) {
   const files = readdirSync(dir).filter(f => f.endsWith('.md')).sort();
   let failures = 0;
   for (const file of files) {
@@ -115,7 +124,7 @@ function leakCheck(...args) {
 
 function catalog(...args) {
   const check = args[0] === '--check';
-  const [dir = 'practices', out = 'CATALOG.md'] = check ? args.slice(1) : args;
+  const [dir = inBase('practices'), out = inBase('CATALOG.md')] = check ? args.slice(1) : args;
   const files = readdirSync(dir).filter(f => f.endsWith('.md') && resolve(dir, f) !== resolve(out)).sort();
   let practices;
   try {
@@ -205,7 +214,7 @@ function inventoryCommand(project, ...flags) {
 
 const isDirectory = path => existsSync(path) && statSync(path).isDirectory();
 
-function loadPractices(dir = 'practices') {
+function loadPractices(dir = inBase('practices')) {
   const practices = new Map();
   for (const file of readdirSync(dir).filter(f => f.endsWith('.md'))) {
     const practice = parsePractice(readFileSync(join(dir, file), 'utf8'));
@@ -287,7 +296,7 @@ function checkVersions(ref) {
   for (const [id, after] of loadPractices()) {
     let before;
     try {
-      before = parsePractice(execFileSync('git', ['show', `${ref}:practices/${id}.md`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }));
+      before = parsePractice(execFileSync('git', ['show', `${ref}:practices/${id}.md`], { encoding: 'utf8', cwd: BASE, stdio: ['ignore', 'pipe', 'ignore'] }));
     } catch {
       continue; // new practice
     }
@@ -348,9 +357,14 @@ function choices(project, ...flags) {
 }
 
 const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand, apply, status, diff, choices, 'check-versions': checkVersions };
-const [name, ...args] = process.argv.slice(2);
-if (!commands[name]) {
+const [name, ...rest] = process.argv.slice(2);
+const baseAt = rest.indexOf('--base');
+if (baseAt !== -1) {
+  BASE = rest[baseAt + 1];
+  rest.splice(baseAt, 2);
+}
+if (!commands[name] || !BASE || !isDirectory(BASE)) {
   console.error(USAGE);
   process.exit(2);
 }
-process.exit(commands[name](...args));
+process.exit(commands[name](...rest));

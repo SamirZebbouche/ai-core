@@ -8,7 +8,10 @@ Repo privé, un seul utilisateur.
 ```
 practices/<id>.md            ← les pratiques (règles, commandes, sentinelles), en anglais
 CATALOG.md                   ← l'index du catalogue, généré
-.claude/skills/kb-apply/     ← installer des pratiques dans un projet
+APPLY.md                     ← la procédure unique : appliquer, repasser les choix (en anglais)
+plugin/                      ← le plug-in ai-core : /ai-core:apply, /ai-core:choices
+.claude/skills/kb-apply/     ← renvoie vers APPLY.md, depuis ai-core
+.claude/skills/kb-choices/   ← renvoie vers APPLY.md, depuis ai-core
 .claude/skills/kb-harvest/   ← récolter les pratiques d'un projet vers la base
 tools/                       ← l'outillage déterministe (Node ≥ 18, zéro dépendance)
 docs/adr/                    ← les décisions de la base
@@ -32,18 +35,34 @@ docs/adr/                    ← les décisions de la base
 
 `npm test` lance les tests. La CI vérifie tests, format, fuites, catalogue et versions sur chaque PR.
 
-## Les deux flux
+## Les flux
 
-Toujours depuis une session Claude Code ouverte **ici**, le projet cible ajouté par `claude --add-dir <projet>`.
+Appliquer et repasser les choix suivent [`APPLY.md`](APPLY.md), la seule procédure. On les lance **depuis le
+projet ciblé** avec le plug-in (`/ai-core:apply`, `/ai-core:choices`), ou depuis une session Claude Code
+ouverte **ici**, le projet ajouté par `claude --add-dir <projet>` (`/kb-apply`, `/kb-choices`). Un agent sans
+plug-in suit `APPLY.md` directement. La récolte se lance toujours d'ici.
 
-- **Appliquer** (`/kb-apply`) : choisir des pratiques, les agents cibles (Claude, Copilot, Codex, Cursor,
+- **Appliquer** (`/ai-core:apply`, `/kb-apply`) : choisir des pratiques, les agents cibles (Claude, Copilot, Codex, Cursor,
   Gemini), relire le diff, GO. Le projet ne reçoit que des fichiers natifs tamponnés (`SKILL.md` ou une
   section de `CLAUDE.md` / `AGENTS.md`…), jamais de config ni de commit.
-- **Repasser les choix** (`/kb-choices`) : revoir un par un les choix du projet (niveau d'autonomie, rythme
-  des revues, mutation testing, langues…), confirmer ou changer, relire le diff, GO. `/kb-apply` la propose
+- **Repasser les choix** (`/ai-core:choices`, `/kb-choices`) : revoir un par un les choix du projet (niveau d'autonomie, rythme
+  des revues, mutation testing, langues…), confirmer ou changer, relire le diff, GO. L'application la propose
   à la fin de chaque passage.
 - **Récolter** (`/kb-harvest`) : énumérer les pratiques du projet, choisir celles à importer ou à amender,
   passer le test de la conférence et le contrôle de fuite, relire, GO → une PR ici. Le merge ratifie.
 
 Les formats, les marqueurs et les règles de mise à jour sont décrits dans
-[ADR-0006](docs/adr/ADR-0006-refonte-base-de-connaissance.md).
+[ADR-0006](docs/adr/ADR-0006-refonte-base-de-connaissance.md) ; la distribution en plug-in dans
+[ADR-0007](docs/adr/ADR-0007-distribution-en-plug-in.md).
+
+## Le plug-in
+
+- **Installer** : importer le zip `ai-core.zip` de la dernière release GitHub comme plug-in dans Claude
+  (dépôt privé : la release se télécharge avec un compte qui y a accès, par exemple
+  `gh release download --repo <propriétaire>/ai-core --pattern ai-core.zip`).
+- **À l'appel**, le plug-in tient un clone d'ai-core dans `$AI_CORE_HOME`, sinon `$HOME/.ai-core` : il le crée
+  la première fois, puis le met à jour en avance rapide. Prérequis : git, Node ≥ 18, accès au dépôt.
+- **Fabriquer le zip** : `npm run plugin:zip` → `dist/ai-core-<version>.zip` (contenu de `plugin/` au commit
+  courant ; les fichiers modifiés non commités n'y sont pas).
+- **Publier** : une release `v<version>` (version de `plugin/.claude-plugin/plugin.json`) avec l'asset
+  `ai-core.zip`. C'est un acte du propriétaire ; toute modification de `plugin/` change la version.

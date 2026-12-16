@@ -114,3 +114,22 @@ test('Should_FailVersionCheck_When_CanonicalChangesWithoutBump', () => {
     assert.equal(kb('check-versions', 'HEAD').status, 0);
   });
 });
+
+test('Should_ReadTheBaseHistory_When_StatusRunsFromTheProjectWithBase', () => {
+  withBase(({ base, project, commit }) => {
+    installV1(project);
+    commit(2, 'Rule, improved.');
+    const r = spawnSync(process.execPath, [KB, 'status', '.', '--json', '--base', base], { cwd: project, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(JSON.parse(r.stdout).map(s => [s.id, s.installed, s.base, s.state]), [['git-a', 1, 2, 'update']]);
+  });
+});
+
+test('Should_CheckVersionsAgainstTheBaseHistory_When_RunFromAnotherFolderWithBase', () => {
+  withBase(({ base, project }) => {
+    writeFileSync(join(base, 'practices', 'git-a.md'), practiceText(1, 'Rule, silently changed.'));
+    const r = spawnSync(process.execPath, [KB, 'check-versions', 'HEAD', '--base', base], { cwd: project, encoding: 'utf8' });
+    assert.equal(r.status, 1);
+    assert.match(r.stderr, /git-a: canonical part changed without a version bump/);
+  });
+});
