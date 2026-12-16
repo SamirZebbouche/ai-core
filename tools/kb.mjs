@@ -11,6 +11,7 @@ import { parsePractice, validatePractice, normalizeEol } from './lib/practice.mj
 import { scanText, parseTerms } from './lib/leak.mjs';
 import { renderCatalog } from './lib/catalog.mjs';
 import { projectChoices } from './lib/choices.mjs';
+import { upstreamRows } from './lib/upstream.mjs';
 import { NO_LOCAL_NOTES } from './lib/render.mjs';
 
 const USAGE = `usage: node tools/kb.mjs <command>
@@ -34,6 +35,9 @@ commands:
                                           declared, undeclared or inconsistent across agent files
   check-versions <ref>                    fail when a practice's canonical part changed since <ref> without
                                           a version bump (CI)
+  upstream <ref> [--json]                 for the logical merge of <ref> into the base's local branch: commits
+                                          ahead and behind, and each path changed since the merge base by
+                                          side (official, local, same, both), with practice versions
 
 options:
   --base <dir>                            the ai-core folder whose practices, catalogue and git history are
@@ -356,7 +360,52 @@ function choices(project, ...flags) {
   return 0;
 }
 
-const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand, apply, status, diff, choices, 'check-versions': checkVersions };
+function upstream(ref, ...flags) {
+  const git = (...args) => execFileSync('git', args, { encoding: 'utf8', cwd: BASE, stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  if (!ref) {
+    console.error(USAGE);
+    return 2;
+  }
+  let mergeBase;
+  try {
+    mergeBase = git('merge-base', 'HEAD', ref);
+  } catch {
+    console.error(`unknown ref or no common history with HEAD: ${ref}`);
+    return 2;
+  }
+  const changes = to => new Map(git('diff', '--no-renames', '--name-status', mergeBase, to).split('\n').filter(Boolean)
+    .map(line => { const [status, path] = line.split('\t'); return [path, status[0]]; }));
+  const blob = (rev, path) => { try { return git('rev-parse', `${rev}:${path}`); } catch { return null; } };
+  const version = (rev, path) => {
+    try {
+      return Number(parsePractice(git('show', `${rev}:${path}`)).meta.version) || null;
+    } catch {
+      return null;
+    }
+  };
+  const [local, official] = [changes('HEAD'), changes(ref)];
+  const same = new Set([...local.keys()].filter(path => official.has(path) && blob('HEAD', path) === blob(ref, path)));
+  const rows = upstreamRows({ local, official, same,
+    versionsOf: path => ({ base: version(mergeBase, path), local: version('HEAD', path), official: version(ref, path) }) });
+  const report = { branch: git('branch', '--show-current'), ref,
+    ahead: Number(git('rev-list', '--count', `${ref}..HEAD`)), behind: Number(git('rev-list', '--count', `HEAD..${ref}`)),
+    mergeBase, rows };
+  if (flags.includes('--json')) {
+    console.log(JSON.stringify(report, null, 2));
+    return 0;
+  }
+  const v = n => (n === null ? '—' : `v${n}`);
+  console.log(`${report.branch}: ${report.ahead} ahead, ${report.behind} behind ${ref} (merge base ${mergeBase.slice(0, 7)})`);
+  for (const row of rows) {
+    const { base, local: mine, official: theirs, merged } = row.versions ?? {};
+    const versions = !row.versions ? ''
+      : `  ${v(base)} → local ${v(mine)}, official ${v(theirs)}${row.side === 'both' ? `; merged v${merged}` : ''}`;
+    console.log(`${row.side.padEnd(9)} ${row.path}${versions}`);
+  }
+  return 0;
+}
+
+const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand, apply, status, diff, choices, 'check-versions': checkVersions, upstream };
 const [name, ...rest] = process.argv.slice(2);
 const baseAt = rest.indexOf('--base');
 if (baseAt !== -1) {

@@ -6,10 +6,11 @@ disable-model-invocation: true
 
 # kb-choices — repasser les choix d'un projet
 
-La procédure est **`APPLY.md`**, à la racine d'ai-core : la seule source, partagée avec le plug-in `ai-core`
-(`/ai-core:choices`, lancé depuis le projet ciblé). Cette commande n'ajoute ni ne retire aucune étape.
+La procédure est **`CHOICES.md`**, à la racine d'ai-core : la seule source, partagée avec le plug-in
+`ai-core` (`/ai-core:choices`, lancé depuis le projet ciblé). Cette commande n'ajoute ni ne retire aucune
+étape.
 
-Lis `APPLY.md` en entier et suis sa **partie B « Review the project's choices »**, avec :
+Lis `CHOICES.md` en entier et suis-le, avec :
 - **BASE** = ai-core, le dossier courant : pas de clone à mettre à jour (saute « Get the base ») ;
   `kb <commande>` s'écrit `node tools/kb.mjs <commande>` ;
 - **PROJECT** = le dossier donné en argument, ajouté à la session par `claude --add-dir <projet>`.
