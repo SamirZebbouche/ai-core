@@ -1,7 +1,9 @@
 #!/usr/bin/env node
-// Builds dist/ai-core-<version>.zip from the plugin/ folder of the last v* tag (ADR-0007). The version is
-// the tag's, never a value written in plugin.json: the zipped manifest gets it injected. Zero dependency:
-// `git archive` zips the tagged tree, so neither later commits nor uncommitted edits ship.
+// Builds dist/ai-core-<version>.zip from the plugin/ folder of a v* tag (ADR-0007): the tag given as the
+// only argument, otherwise the highest v* tag in version order. Reachability from HEAD does not matter:
+// squash merges leave a tagged branch commit outside main's history. The version is the tag's, never a
+// value written in plugin.json: the zipped manifest gets it injected. Zero dependency: `git archive` zips
+// the tagged tree, so neither later commits nor uncommitted edits ship.
 // Run from the repository root; needs git >= 2.39 (--add-virtual-file).
 import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
@@ -11,12 +13,8 @@ const MANIFEST = '.claude-plugin/plugin.json';
 const git = args => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
 const fail = message => { console.error(message); process.exit(1); };
 
-let tag;
-try {
-  tag = git(['describe', '--tags', '--abbrev=0', '--match', 'v*']);
-} catch {
-  fail('no v* tag reachable from HEAD: tag the release first (git tag v<version>)');
-}
+const tag = process.argv[2] ?? git(['tag', '--list', 'v*', '--sort=-v:refname']).split('\n')[0];
+if (!tag) fail('no v* tag: tag the release first (git tag v<version>)');
 const version = tag.slice(1);
 
 let manifest;
@@ -25,7 +23,7 @@ try {
 } catch {
   fail(`no plugin/${MANIFEST} at ${tag}`);
 }
-const { name, ...rest } = manifest;
+const { name, version: _ignored, ...rest } = manifest;
 const stamped = JSON.stringify({ name, version, ...rest }, null, 2);
 
 mkdirSync('dist', { recursive: true });
