@@ -19,9 +19,16 @@ The `ai-core` plug-in (`/ai-core:apply`) and ai-core's internal command (`kb-app
 Skip this when working from inside ai-core.
 
 1. Prerequisites: git and Node ≥ 18. Missing: stop and say which.
-2. The clone lives in `$AI_CORE_HOME`, otherwise `$HOME/.ai-core`. Missing:
-   `git clone https://github.com/SamirZebbouche/ai-core.git "<clone>"` (the same URL as the `repository`
-   field of the plug-in's `plugin.json`). The repository is public: cloning needs no credentials.
+2. Find the clone: `$AI_CORE_HOME` if it is set, otherwise `$HOME/.ai-core` if it exists. Neither: **before
+   cloning, ask the human** whether they already have a clone of ai-core on this machine, and where. Never
+   search the disk for one.
+   - **Yes**: check the folder holds `APPLY.md` and `tools/kb.mjs`, and that its `origin` remote is the
+     repository below (HTTPS or SSH form); otherwise say so and ask again. Use it as the clone, and offer to
+     set `AI_CORE_HOME` to it, so that later calls find it: give the command for their shell, and run it
+     only on an explicit yes.
+   - **No**: `git clone https://github.com/SamirZebbouche/ai-core.git "$HOME/.ai-core"` (the same URL as the
+     `repository` field of the plug-in's `plugin.json`). The repository is public: cloning needs no
+     credentials.
 3. `git -C "<clone>" fetch origin`, then look at the clone's branch (`git -C "<clone>" branch --show-current`)
    and tree (`git -C "<clone>" status --short`):
    - on **`main`** (no local version yet): `git -C "<clone>" merge --ff-only origin/main`;
