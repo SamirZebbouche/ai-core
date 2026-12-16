@@ -164,7 +164,8 @@ git -C "<BASE>" commit -F <message>
 ```
 
 Never push. The harvested practices are now in your local version: `/ai-core:apply`, from any project,
-offers them, and the amended practice of the source project becomes `up-to-date` once applied again.
+offers them, and the amended practice of the source project becomes `up-to-date` once applied again. To
+propose them to the official ai-core later, topic by topic: `/ai-core:contribute` (`CONTRIBUTE.md`).
 
 ## Forbidden
 - writing anything in the harvested project;
