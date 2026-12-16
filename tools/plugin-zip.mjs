@@ -1,24 +1,35 @@
 #!/usr/bin/env node
-// Builds dist/ai-core-<version>.zip from the committed plugin/ folder (ADR-0007). Zero dependency:
-// `git archive` zips the tree at HEAD, so uncommitted edits never ship. Run from the repository root.
-import { readFileSync, mkdirSync } from 'node:fs';
+// Builds dist/ai-core-<version>.zip from the plugin/ folder of the last v* tag (ADR-0007). The version is
+// the tag's, never a value written in plugin.json: the zipped manifest gets it injected. Zero dependency:
+// `git archive` zips the tagged tree, so neither later commits nor uncommitted edits ship.
+// Run from the repository root; needs git >= 2.39 (--add-virtual-file).
+import { mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
-const MANIFEST = 'plugin/.claude-plugin/plugin.json';
+const MANIFEST = '.claude-plugin/plugin.json';
+const git = args => execFileSync('git', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+const fail = message => { console.error(message); process.exit(1); };
 
-let version;
+let tag;
 try {
-  version = JSON.parse(execFileSync('git', ['show', `HEAD:${MANIFEST}`], { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] })).version;
+  tag = git(['describe', '--tags', '--abbrev=0', '--match', 'v*']);
 } catch {
-  version = undefined;
+  fail('no v* tag reachable from HEAD: tag the release first (git tag v<version>)');
 }
-if (!version) {
-  console.error(`no committed ${MANIFEST} with a version at HEAD`);
-  process.exit(1);
+const version = tag.slice(1);
+
+let manifest;
+try {
+  manifest = JSON.parse(git(['show', `${tag}:plugin/${MANIFEST}`]));
+} catch {
+  fail(`no plugin/${MANIFEST} at ${tag}`);
 }
+const { name, ...rest } = manifest;
+const stamped = JSON.stringify({ name, version, ...rest }, null, 2);
 
 mkdirSync('dist', { recursive: true });
 const out = join('dist', `ai-core-${version}.zip`);
-execFileSync('git', ['archive', '--format=zip', '-o', out, 'HEAD:plugin']);
-console.log(`${out} written from HEAD:plugin`);
+execFileSync('git', ['archive', '--format=zip', '-o', out, `--add-virtual-file=${MANIFEST}:${stamped}\n`,
+  `${tag}:plugin`, '--', `:!${MANIFEST}`]);
+console.log(`${out} written from ${tag}:plugin`);

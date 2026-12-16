@@ -62,7 +62,14 @@ Les formats, les marqueurs et les règles de mise à jour sont décrits dans
   `gh release download --repo <propriétaire>/ai-core --pattern ai-core.zip`).
 - **À l'appel**, le plug-in tient un clone d'ai-core dans `$AI_CORE_HOME`, sinon `$HOME/.ai-core` : il le crée
   la première fois, puis le met à jour en avance rapide. Prérequis : git, Node ≥ 18, accès au dépôt.
-- **Fabriquer le zip** : `npm run plugin:zip` → `dist/ai-core-<version>.zip` (contenu de `plugin/` au commit
-  courant ; les fichiers modifiés non commités n'y sont pas).
-- **Publier** : une release `v<version>` (version de `plugin/.claude-plugin/plugin.json`) avec l'asset
-  `ai-core.zip`. C'est un acte du propriétaire ; toute modification de `plugin/` change la version.
+- **Version** : celle du dernier tag `v*` ; `plugin/.claude-plugin/plugin.json` n'en porte pas.
+- **Fabriquer le zip** : `npm run plugin:zip` → `dist/ai-core-<version>.zip` : contenu de `plugin/` au commit
+  du dernier tag `v*`, version du tag injectée dans le manifeste du zip. Sans tag, la commande échoue.
+- **Publier** (actes du propriétaire), sur `main` à jour :
+  ```sh
+  git tag v1.0.0 && git push origin v1.0.0
+  npm run plugin:zip
+  cp dist/ai-core-1.0.0.zip dist/ai-core.zip
+  gh release create v1.0.0 dist/ai-core.zip dist/ai-core-1.0.0.zip --title "ai-core plug-in 1.0.0"
+  ```
+  Une modification de `plugin/` se publie par un nouveau tag.

@@ -44,11 +44,17 @@ catalogue distant doit apporter cet historique, pas seulement les fichiers du jo
 - Prérequis sur la machine du projet ciblé : git et Node ≥ 18 (ADR-0006 §9 : zéro dépendance).
 
 ### 4. Publication
-- Le zip du plug-in se fabrique par `npm run plugin:zip` (`git archive` du dossier `plugin/` au commit
-  courant, sans dépendance) et se publie dans une release GitHub `v<version>` de `plugin.json`, avec un asset
-  au nom fixe `ai-core.zip`.
-- Créer une release est un **acquittement humain** (pratique `git-action-gate`) : le propriétaire la crée,
-  ou une CI qu'il déclenche par un merge. Une modification de `plugin/` change la version de `plugin.json`.
+- La version du plug-in est celle du **dernier tag `v*`** posé, jamais une valeur écrite dans le dépôt :
+  `plugin.json` ne porte pas de `version`.
+- Le zip se fabrique par `npm run plugin:zip` : `git archive` du dossier `plugin/` **au commit du tag**,
+  sans dépendance, avec la version du tag injectée dans le `plugin.json` du zip (git ≥ 2.39). Le contenu
+  du zip correspond donc toujours à sa version. Sans tag `v*`, la commande échoue.
+- Le zip se publie dans la release GitHub de ce tag, avec un asset au nom fixe `ai-core.zip`.
+- Poser le tag et créer la release sont des **acquittements humains** (pratique `git-action-gate`) : le
+  propriétaire les fait, ou une CI qu'il déclenche. Une modification de `plugin/` se publie par un nouveau
+  tag.
+- *Amendement du 2026-12-16* : la version venait d'abord de `plugin.json` ; elle vient désormais du tag,
+  pour n'avoir qu'une source de vérité, posée par le propriétaire.
 - Le plug-in change rarement : la procédure et le catalogue vivent dans le clone.
 
 ### 5. Sécurité et confidentialité
