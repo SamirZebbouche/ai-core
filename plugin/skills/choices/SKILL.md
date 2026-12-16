@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 # ai-core: choices
 
-This skill only fetches the procedure; the procedure itself is `APPLY.md`, in the ai-core clone.
+This skill only fetches the procedure; the procedure itself is `CHOICES.md`, in the ai-core clone.
 
 1. **Get the base.** The clone is `${AI_CORE_HOME:-$HOME/.ai-core}`.
    - Missing: `git clone <repository> "<clone>"`, where `<repository>` is the `repository` field of this
@@ -14,7 +14,7 @@ This skill only fetches the procedure; the procedure itself is `APPLY.md`, in th
    - Present: `git -C "<clone>" pull --ff-only`.
    - A failure (no access, no network, not a fast-forward): stop and report the git output. Never reset,
      force or edit the clone.
-2. **Follow `<clone>/APPLY.md`, part B "Review the project's choices"**, read in full, with PROJECT = the
-   current working directory and BASE = the clone.
+2. **Follow `<clone>/CHOICES.md`**, read in full, with PROJECT = the current working directory and BASE = the
+   clone.
 
-`APPLY.md` is the authority: this skill adds no step and removes none.
+`CHOICES.md` is the authority: this skill adds no step and removes none.
