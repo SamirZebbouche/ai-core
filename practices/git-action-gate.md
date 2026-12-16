@@ -1,7 +1,7 @@
 ---
 id: git-action-gate
 title: Git and remote action gate
-version: 8
+version: 9
 delivery: always
 origin: personal practice, distilled from day-to-day work with coding agents
 description: Use before any commit, push, pull request, tag, label or other remote action — act only within the autonomy level the project declares, and never perform the human's own acknowledgements.
@@ -55,7 +55,9 @@ it starts and never edits it; an issue changed since then ends the goal. The ses
 only when all of these hold:
 - it is the session's own pull request, and it serves the goal: its description links the issue;
 - every check the project requires is green on its head commit, the forge reports it mergeable, and the
-  project's automatic reviewers (refuter agents) have reported, their retained objections fixed;
+  project's automatic reviewers (refuter agents) have reported and been answered in two rounds of fixes
+  at most: objections still open after them go into the recap, and only a serious one (a guardrail
+  touched, personal data exposed, the main line broken) stops the goal;
 - it touches no **guardrail**: agent instruction and configuration files, hooks, CI definitions, branch
   protection or other forge settings, the guarded paths the project lists, anything the project declares
   sensitive in its "In this project" section. Those pull requests wait for the human;
