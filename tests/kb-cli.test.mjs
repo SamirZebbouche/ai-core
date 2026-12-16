@@ -240,6 +240,39 @@ test('Should_ExitTwoWithUsage_When_ChoicesHasNoProject', () => {
   assert.equal(run('choices').status, 2);
 });
 
+test('Should_ValidateTheBaseGivenByBase_When_RunFromAnotherFolder', () => {
+  withProject(dir => {
+    const r = spawnSync(process.execPath, [KB, 'validate', '--base', ROOT], { encoding: 'utf8', cwd: dir });
+    assert.equal(r.status, 0, r.stderr);
+    assert.match(r.stdout, /\d+ practices valid/);
+  });
+});
+
+test('Should_ApplyAndReportStatusFromTheBase_When_RunFromTheProjectFolder', () => {
+  withProject(dir => {
+    writeFileSync(join(dir, 'CLAUDE.md'), '# P\n');
+    const plan = join(dir, '..', `${Date.now()}-plan-base.json`);
+    writeFileSync(plan, JSON.stringify({ agents: ['claude'], practices: [{ id: 'git-action-gate', local: 'Level: `pr`' }] }));
+    try {
+      const kb = (...args) => spawnSync(process.execPath, [KB, ...args, '--base', ROOT], { encoding: 'utf8', cwd: dir });
+      const write = kb('apply', '--plan', plan, '--project', '.', '--write');
+      assert.equal(write.status, 0, write.stderr);
+      assert.match(readFileSync(join(dir, 'CLAUDE.md'), 'utf8'), /<!-- ai-core:git-action-gate@v\d+ -->/);
+      const status = kb('status', '.');
+      assert.equal(status.status, 0, status.stderr);
+      assert.match(status.stdout, /^up-to-date +git-action-gate/m);
+      const choices = kb('choices', '.');
+      assert.match(choices.stdout, /^declared +git-action-gate\n {2}CLAUDE\.md: Level: `pr`$/m);
+    } finally {
+      rmSync(plan, { force: true });
+    }
+  });
+});
+
+test('Should_ExitTwoWithUsage_When_BaseHasNoFolder', () => {
+  assert.equal(run('validate', '--base').status, 2);
+});
+
 test('Should_ExitTwoWithUsage_When_CommandIsUnknown', () => {
   const r = run('nope');
   assert.equal(r.status, 2);
