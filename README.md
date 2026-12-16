@@ -11,10 +11,13 @@ CATALOG.md                   ← l'index du catalogue, généré
 APPLY.md                     ← la procédure d'application (en anglais)
 CHOICES.md                   ← la procédure de revue des choix (en anglais)
 HARVEST.md                   ← la procédure de récolte (en anglais)
-plugin/                      ← le plug-in ai-core : /ai-core:apply, /ai-core:choices, /ai-core:harvest
+CONTRIBUTE.md                ← la procédure de contribution de la version locale (en anglais)
+plugin/                      ← le plug-in ai-core : /ai-core:apply, /ai-core:choices, /ai-core:harvest,
+                               /ai-core:contribute
 .claude/skills/kb-apply/     ← renvoie vers APPLY.md, depuis ai-core
 .claude/skills/kb-choices/   ← renvoie vers CHOICES.md, depuis ai-core
 .claude/skills/kb-harvest/   ← renvoie vers HARVEST.md, depuis ai-core
+.claude/skills/kb-contribute/ ← renvoie vers CONTRIBUTE.md, depuis ai-core
 tools/                       ← l'outillage déterministe (Node ≥ 18, zéro dépendance)
 docs/adr/                    ← les décisions de la base
 ```
@@ -39,11 +42,11 @@ docs/adr/                    ← les décisions de la base
 
 ## Les flux
 
-Chaque flux a une seule procédure : [`APPLY.md`](APPLY.md), [`CHOICES.md`](CHOICES.md) et
-[`HARVEST.md`](HARVEST.md). On les lance **depuis le projet ciblé** avec le plug-in (`/ai-core:apply`,
-`/ai-core:choices`, `/ai-core:harvest`), ou depuis une session Claude Code ouverte **ici**, le projet ajouté
-par `claude --add-dir <projet>` (`/kb-apply`, `/kb-choices`, `/kb-harvest`). Un agent sans plug-in suit le
-fichier directement.
+Chaque flux a une seule procédure : [`APPLY.md`](APPLY.md), [`CHOICES.md`](CHOICES.md),
+[`HARVEST.md`](HARVEST.md) et [`CONTRIBUTE.md`](CONTRIBUTE.md). On les lance **depuis le projet ciblé** avec
+le plug-in (`/ai-core:apply`, `/ai-core:choices`, `/ai-core:harvest`, `/ai-core:contribute`), ou depuis une
+session Claude Code ouverte **ici**, le projet ajouté par `claude --add-dir <projet>` (`/kb-apply`,
+`/kb-choices`, `/kb-harvest`, `/kb-contribute`). Un agent sans plug-in suit le fichier directement.
 
 - **Appliquer** (`/ai-core:apply`, `/kb-apply`) : choisir des pratiques, les agents cibles (Claude, Copilot, Codex, Cursor,
   Gemini), relire le diff, GO. Le projet ne reçoit que des fichiers natifs tamponnés (`SKILL.md` ou une
@@ -55,6 +58,10 @@ fichier directement.
   importer ou à amender, passer le test de la conférence et le contrôle de fuite, relire, GO. Depuis ici, cela
   donne une PR, que le merge ratifie ; depuis le projet ciblé, un commit local dans **sa version locale**
   d'ai-core (branche `local` du clone), jamais poussé.
+- **Contribuer** (`/ai-core:contribute`, `/kb-contribute`) : découper les récoltes de `local` en un sujet par
+  branche, passer le test de la conférence et le contrôle de fuite, relire, GO → une PR par sujet vers ai-core
+  officiel (directement, ou depuis un fork sans droit d'écriture). Une fois fusionnée, la synchronisation
+  retrouve la pratique sans doublon.
 
 Les formats, les marqueurs et les règles de mise à jour sont décrits dans
 [ADR-0006](docs/adr/ADR-0006-refonte-base-de-connaissance.md) ; la distribution en plug-in dans
