@@ -78,3 +78,8 @@ the tool. Writing a deferral down with its trigger keeps an accepted risk visibl
 Every change to code, configuration, containers or dependencies, and to the documents that describe them.
 A throwaway spike still keeps the rules on secrets, personal data and outbound traffic; the rest applies
 once its code is promoted.
+
+## References
+- OWASP Foundation, "OWASP Top 10" (the most common web application security risks).
+- Microsoft, "STRIDE" (threat model: spoofing, tampering, repudiation, information disclosure, denial of
+  service, elevation of privilege).
