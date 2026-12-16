@@ -1,6 +1,6 @@
 {
   "name": "ai-core",
-  "description": "Apply ai-core practices to the current project and review its choices, always from the latest ratified catalogue: /ai-core:apply and /ai-core:choices. Keeps a git clone of ai-core and follows its APPLY.md.",
+  "description": "Apply ai-core practices to the current project and review its choices (/ai-core:apply, /ai-core:choices), harvest the project's own practices into your local version of ai-core (/ai-core:harvest), and contribute them to the official ai-core, one pull request per topic (/ai-core:contribute). Keeps a git clone of ai-core and follows its procedures: APPLY.md, CHOICES.md, HARVEST.md, CONTRIBUTE.md.",
   "license": "MIT",
   "repository": "https://github.com/SamirZebbouche/ai-core.git"
 }
