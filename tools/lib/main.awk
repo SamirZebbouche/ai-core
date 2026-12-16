@@ -39,7 +39,7 @@ function run(op,   n, i, e, E, ne, out, RF, ST, CH, T, nt, R, nr, PL, text, p, f
   if (op == "validate") return op_validate()
   if (op == "catalog") return op_catalog()
   if (op == "leak") return op_leak()
-  if (op == "inventory") { n = load_rule_files(arg(2), arg(3), RF); print arg(4) == "json" ? inventory_json(RF, n) : inventory_text(RF, n); return 0 }
+  if (op == "inventory") { n = load_rule_files(arg(2), arg(3), RF); print (arg(4) == "json" ? inventory_json(RF, n) : inventory_text(RF, n)); return 0 }
   if (op == "stamps") return op_stamps()
   if (op == "apply") return op_apply()
   if (op == "status") return op_status(arg(2), arg(3), arg(4), arg(5), arg(6))
@@ -91,7 +91,7 @@ function run(op,   n, i, e, E, ne, out, RF, ST, CH, T, nt, R, nr, PL, text, p, f
   }
   if (op == "_canonical") {
     out = canonical_of(read_file(arg(2)), arg(3), arg(4))
-    print CANON_FOUND ? json_str(out) : "null"; return 0
+    print (CANON_FOUND ? json_str(out) : "null"); return 0
   }
   if (op == "_kind") {
     if (!rule_file_kind(arg(2))) { print "null"; return 0 }
