@@ -130,7 +130,7 @@ Any task large enough to need several commits. A single small change is one batc
 <!-- /ai-core:method-reviewable-batches -->
 
 ### In this project
-Les lots suivent le plan annoncé dans la PR en cours.
+Cadence : `per-pr`. Les lots suivent le plan annoncé dans la PR en cours.
 
 <!-- ai-core:git-action-gate@v5 -->
 ## Git and remote action gate
@@ -252,7 +252,8 @@ Always. The defaults hold until the project declares otherwise.
 <!-- /ai-core:lang-conversation-and-code -->
 
 ### In this project
-Conversation : français. Les pratiques s'écrivent en anglais.
+Conversation, skills internes, ADR et README : français. Pratiques, code de `tools/`, commentaires et
+messages techniques : anglais. Aucun texte pour un utilisateur final.
 
 <!-- ai-core:method-verify-before-claiming@v2 -->
 ## Verify before claiming
