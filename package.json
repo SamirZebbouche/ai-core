@@ -2,12 +2,13 @@
   "name": "ai-core",
   "private": true,
   "type": "module",
-  "description": "Personal knowledge base of practices — internal tooling only, nothing is published.",
+  "description": "Personal knowledge base of practices, with its tooling and the ai-core plug-in (plugin/). Not published on npm.",
   "engines": {
     "node": ">=18"
   },
   "scripts": {
     "test": "node --test",
-    "kb": "node tools/kb.mjs"
+    "kb": "node tools/kb.mjs",
+    "plugin:zip": "node tools/plugin-zip.mjs"
   }
 }
