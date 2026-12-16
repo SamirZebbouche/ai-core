@@ -57,19 +57,19 @@ Les formats, les marqueurs et les règles de mise à jour sont décrits dans
 
 ## Le plug-in
 
-- **Installer** : importer le zip `ai-core.zip` de la dernière release GitHub comme plug-in dans Claude
-  (dépôt privé : la release se télécharge avec un compte qui y a accès, par exemple
-  `gh release download --repo <propriétaire>/ai-core --pattern ai-core.zip`).
+- **Installer** : télécharger [ai-core.zip](https://github.com/SamirZebbouche/ai-core/releases/latest/download/ai-core.zip),
+  le zip de la dernière release, et l'importer comme plug-in dans Claude.
 - **À l'appel**, le plug-in tient un clone d'ai-core dans `$AI_CORE_HOME`, sinon `$HOME/.ai-core` : il le crée
-  la première fois, puis le met à jour en avance rapide. Prérequis : git, Node ≥ 18, accès au dépôt.
-- **Version** : celle du dernier tag `v*` ; `plugin/.claude-plugin/plugin.json` n'en porte pas.
-- **Fabriquer le zip** : `npm run plugin:zip` → `dist/ai-core-<version>.zip` : contenu de `plugin/` au commit
-  du dernier tag `v*`, version du tag injectée dans le manifeste du zip. Sans tag, la commande échoue.
-- **Publier** (actes du propriétaire), sur `main` à jour :
-  ```sh
-  git tag v1.0.0 && git push origin v1.0.0
-  npm run plugin:zip
-  cp dist/ai-core-1.0.0.zip dist/ai-core.zip
-  gh release create v1.0.0 dist/ai-core.zip dist/ai-core-1.0.0.zip --title "ai-core plug-in 1.0.0"
-  ```
-  Une modification de `plugin/` se publie par un nouveau tag.
+  la première fois, puis le met à jour en avance rapide. Prérequis : git, Node ≥ 18.
+- **Version** : celle du dernier tag `v*` (ordre des versions) ; `plugin/.claude-plugin/plugin.json` n'en
+  porte pas.
+- **Publier** : le propriétaire pousse un tag `v<version>`, c'est tout. Le workflow `Plug-in release` fabrique
+  le zip et crée la release du tag avec `ai-core.zip` et `ai-core-<version>.zip`. Un merge qui touche le
+  plug-in publie la release du dernier tag si elle manque, et avertit si `plugin/` a changé depuis ce tag :
+  il faut alors un nouveau tag.
+- **Zip local**, pour vérifier : `npm run plugin:zip [v<version>]` → `dist/ai-core-<version>.zip` (contenu de
+  `plugin/` au commit du tag, version du tag injectée dans le manifeste du zip).
+
+## Licence
+
+[MIT](LICENSE).

@@ -1,0 +1,67 @@
+name: Plug-in release
+
+# Builds the plug-in zip from a v* tag and publishes it as that tag's GitHub release, with the fixed-name
+# asset ai-core.zip (ADR-0007 §4). Pushing the tag stays the owner's act: this workflow only follows it,
+# on the tag push or on a merge touching the plug-in, and publishes each tag once. On a pull request it
+# only builds the zip.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths: ['plugin/**', 'tools/plugin-zip.mjs', '.github/workflows/release.yml']
+  pull_request:
+    branches: [main]
+    paths: ['plugin/**', 'tools/plugin-zip.mjs', '.github/workflows/release.yml']
+
+concurrency:
+  group: plugin-release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Build the plug-in zip, publish it once per tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Pick the tag (the pushed one, otherwise the highest v*)
+        id: tag
+        run: |
+          if [ "$GITHUB_REF_TYPE" = tag ]; then tag="$GITHUB_REF_NAME"
+          else tag=$(git tag --list 'v*' --sort=-v:refname | head -n 1); fi
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "version=${tag#v}" >> "$GITHUB_OUTPUT"
+      - name: Build the zip
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: node tools/plugin-zip.mjs "$TAG"
+      - name: Warn when plugin/ moved past the tag
+        if: github.ref_type != 'tag'
+        env:
+          TAG: ${{ steps.tag.outputs.tag }}
+        run: |
+          git diff --quiet "$TAG" HEAD -- plugin \
+            || echo "::warning::plugin/ changed since $TAG: push a new v* tag to publish it"
+      - name: Publish the release (nothing if it exists)
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ steps.tag.outputs.tag }}
+          VERSION: ${{ steps.tag.outputs.version }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "release $TAG exists: nothing to publish"
+            exit 0
+          fi
+          cp "dist/ai-core-$VERSION.zip" dist/ai-core.zip
+          gh release create "$TAG" dist/ai-core.zip "dist/ai-core-$VERSION.zip" \
+            --verify-tag --title "ai-core plug-in $VERSION" --generate-notes --latest
+          echo "release $TAG published"

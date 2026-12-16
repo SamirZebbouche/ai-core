@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync, execFileSync } from 'node:child_process';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, readdirSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -92,5 +92,53 @@ test('Should_FailWithAMessage_When_TheTagHasNoPluginManifest', () => {
     const r = run(repo);
     assert.equal(r.status, 1);
     assert.match(r.stderr, /plugin\/\.claude-plugin\/plugin\.json/);
+  });
+});
+
+const zipsIn = repo => (existsSync(join(repo, 'dist')) ? readdirSync(join(repo, 'dist')) : []).sort();
+
+test('Should_ZipTheHighestVersionTag_When_SeveralTagsExist', () => {
+  withRepo((repo, git) => {
+    git('tag', 'v10.0.0');
+    git('commit', '-q', '--allow-empty', '-m', 'later');
+    git('tag', 'v9.9.9');
+    const r = run(repo);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(zipsIn(repo), ['ai-core-10.0.0.zip']);
+  });
+});
+
+test('Should_ZipTheLastTag_When_ItIsNotReachableFromHead', () => {
+  withRepo((repo, git) => {
+    git('tag', 'v1.0.0');
+    git('switch', '-q', '-c', 'side');
+    git('commit', '-q', '--allow-empty', '-m', 'squashed away');
+    git('tag', 'v2.0.0');
+    git('switch', '-q', '-');
+    const r = run(repo);
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(zipsIn(repo), ['ai-core-2.0.0.zip']);
+  });
+});
+
+test('Should_ZipTheGivenTag_When_ATagIsPassed', () => {
+  withRepo((repo, git) => {
+    git('tag', 'v1.0.0');
+    git('commit', '-q', '--allow-empty', '-m', 'later');
+    git('tag', 'v2.0.0');
+    const r = spawnSync(process.execPath, [SCRIPT, 'v1.0.0'], { cwd: repo, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.deepEqual(zipsIn(repo), ['ai-core-1.0.0.zip']);
+  });
+});
+
+test('Should_OverrideAVersionLeftInTheManifest_When_Zipping', () => {
+  withRepo((repo, git) => {
+    writeFileSync(join(repo, 'plugin', '.claude-plugin', 'plugin.json'), JSON.stringify({ name: 'ai-core', version: '0.1.0' }));
+    git('commit', '-q', '-am', 'stale version');
+    git('tag', 'v9.9.9');
+    const r = run(repo);
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(JSON.parse(readZip(join(repo, 'dist', 'ai-core-9.9.9.zip'))['.claude-plugin/plugin.json']).version, '9.9.9');
   });
 });

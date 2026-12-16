@@ -1,5 +1,6 @@
 {
   "name": "ai-core",
   "description": "Apply ai-core practices to the current project and review its choices, always from the latest ratified catalogue: /ai-core:apply and /ai-core:choices. Keeps a git clone of ai-core and follows its APPLY.md.",
+  "license": "MIT",
   "repository": "https://github.com/SamirZebbouche/ai-core.git"
 }
