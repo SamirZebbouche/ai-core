@@ -64,8 +64,9 @@ Les formats, les marqueurs et les règles de mise à jour sont décrits dans
 
 - **Installer** : télécharger [ai-core.zip](https://github.com/SamirZebbouche/ai-core/releases/latest/download/ai-core.zip),
   le zip de la dernière release, et l'importer comme plug-in dans Claude.
-- **À l'appel**, le plug-in tient un clone d'ai-core dans `$AI_CORE_HOME`, sinon `$HOME/.ai-core` : il le crée
-  la première fois, puis le met à jour. Prérequis : git, Node ≥ 18.
+- **À l'appel**, le plug-in tient un clone d'ai-core dans `$AI_CORE_HOME`, sinon `$HOME/.ai-core`. S'il n'y en
+  a pas, il demande d'abord si un clone existe déjà sur le poste, et propose de faire pointer `AI_CORE_HOME`
+  dessus ; sinon il clone dans `$HOME/.ai-core`. Puis il le met à jour. Prérequis : git, Node ≥ 18.
 - **Version locale** : `/ai-core:harvest` récolte sur la branche `local` du clone. Ensuite, chaque appel y
   intègre les évolutions officielles par une **fusion logique**, pratique par pratique, sans doublon ni
   contradiction ; un vrai désaccord est tranché par l'humain (ADR-0007 §6).

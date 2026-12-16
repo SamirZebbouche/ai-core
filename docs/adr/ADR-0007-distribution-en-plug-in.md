@@ -81,6 +81,13 @@ But : chacun fait évoluer **sa version locale** d'ai-core tout en profitant des
   `/ai-core:choices`, `/ai-core:harvest` ne font que **renvoyer** chacune vers son fichier.
 - L'étape « obtenir la base » est écrite une fois, dans `APPLY.md` ; les deux autres y renvoient.
 
+**Un clone déjà présent.** Sans `AI_CORE_HOME` ni `$HOME/.ai-core`, l'agent demande à l'humain, avant de
+cloner, s'il a déjà un clone d'ai-core et où ; jamais de recherche sur le disque. Si oui, ce clone sert de
+base (contrôlé : `APPLY.md`, `tools/kb.mjs`, remote `origin`), et l'agent propose de fixer `AI_CORE_HOME`
+vers lui ; il ne lance la commande que sur un oui explicite. Le contrôle de branche ci-dessous s'y applique :
+un dépôt de travail sur une autre branche, ou modifié, est un arrêt. Branche écartée : la recherche
+automatique d'un clone (lente, intrusive, et un dossier trouvé n'est pas forcément celui à utiliser).
+
 **Deux branches dans le clone.**
 - `main` suit `origin/main` en avance rapide et n'est **jamais** modifiée localement.
 - `local`, la branche dédiée, porte la version locale : les récoltes, et les évolutions officielles
