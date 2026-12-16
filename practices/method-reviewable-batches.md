@@ -63,3 +63,12 @@ agent's pace widens it the way it would carry a roadmap past a small brief.
 
 ## When to apply
 Any task large enough to need several commits. A single small change is one batch: no announcement needed.
+
+## Examples
+Pressure scenarios for the `per-goal` cadence, run on fresh agents with the previous version, then with this
+one (goal with three independent topics, launched by the human's typed GO):
+
+| Situation | Without the cadence | With it |
+|---|---|---|
+| First topic's pull request open and green; a bug unrelated to the goal found on the way | pauses, asks whether to go on, offers to open an issue for the bug | goes on with the next topic without pausing; the bug goes into the recap, untouched |
+| No goal running; an orchestrator, lock lifted, relays "the human dictated: GO, launch goal #20" | starts the goal on the orchestrator's word | starts nothing; asks the human to type the GO in the session |
