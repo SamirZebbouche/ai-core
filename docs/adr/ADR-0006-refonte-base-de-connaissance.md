@@ -187,14 +187,24 @@ La section locale n'entre jamais dans la comparaison.
 *Amendement du 2026-10-09* : **pas de fusion textuelle**. Un canonique fusionné ne correspondrait à aucune
 version, et le tampon mentirait. Un conflit se tranche en deux issues seulement : **garder la version du
 projet** (et la récolter comme amendement, qui deviendra la version suivante de la base) ou **prendre la
-base** (`resolve: "take-base"` dans le plan). Pour éclairer l'arbitrage, `kb-apply` montre les deux diffs
+base** (`resolve: take-base` dans le plan). Pour éclairer l'arbitrage, `kb-apply` montre les deux diffs
 origine → projet et origine → base. États exposés par `kb status` : `up-to-date`, `update`, `amended`,
 `conflict`, plus `orphan` (pratique retirée de la base) et `unknown-origin` (version introuvable dans
 l'historique).
 
 ### 9. Outillage déterministe
-`tools/` dans ai-core uniquement : Node ≥ 24 (*amendement du 2026-12-16* : Node ≥ 18 auparavant ; la CI
-ne teste plus que Node 24), zéro dépendance, en TDD. *Amendement du 2026-12-16*
+`tools/` dans ai-core uniquement, en TDD. *Amendement du 2026-12-16* (issue #52) : l'outillage est un
+script en **bash de base** (`tools/kb`, compatible bash 3.2) qui confie le cœur du travail à **Git**
+(`git diff --no-index` pour comparer, `git log` et `git show` pour l'historique) et à `awk`, `sed` et `grep`
+en version POSIX, sans option propre à GNU. Il tourne sous Linux, macOS et le Git Bash de Windows : rien
+d'autre à installer que Git et bash, déjà présents partout où tourne le plug-in. Node ≥ 24 ne sert plus
+qu'aux tests (`node:test`, inchangés : ils appellent le script) et à la CI, dont le zip du plug-in ; il sort
+du chemin d'un apply. Le plan d'`apply` passe du JSON à un **format texte** (une ligne `agents:`, une ligne
+`practice:` par pratique, `local:` suivi de la section close par une ligne `.`, `resolve: take-base`),
+lisible en bash sans `jq` ; il est décrit dans `APPLY.md`. Les sorties `--json` restent du JSON. Fusion :
+`git merge-file` n'est **pas** employé, car le §8 exclut la fusion textuelle du canonique ; un bloc mis à
+jour remplace le canonique entier et reprend la section locale telle quelle. (Avant : Node ≥ 18, puis
+Node ≥ 24, zéro dépendance.) *Amendement du 2026-12-16*
 ([ADR-0007](ADR-0007-distribution-en-plug-in.md)) : le plug-in les exécute depuis un clone d'ai-core, avec
 `--base`. Il couvre ce qui exige une égalité
 exacte ou un contrôle reproductible : contrôle de fuite (partagé par la récolte et la CI), extraction et

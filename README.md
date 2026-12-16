@@ -18,13 +18,14 @@ plugin/                      ← le plug-in ai-core : /ai-core:apply, /ai-core:c
 .claude/skills/kb-choices/   ← renvoie vers CHOICES.md, depuis ai-core
 .claude/skills/kb-harvest/   ← renvoie vers HARVEST.md, depuis ai-core
 .claude/skills/kb-contribute/ ← renvoie vers CONTRIBUTE.md, depuis ai-core
-tools/                       ← l'outillage déterministe (Node ≥ 24, zéro dépendance)
+tools/                       ← l'outillage déterministe (bash, awk, sed, grep et Git ; rien à installer)
 docs/adr/                    ← les décisions de la base
 ```
 
 ## L'outillage
 
-`node tools/kb.mjs <commande>` — les skills l'appellent ; on peut aussi l'utiliser à la main.
+`bash tools/kb <commande>` — les skills l'appellent ; on peut aussi l'utiliser à la main. Il tourne sous
+Linux, macOS (bash 3.2) et le Git Bash de Windows.
 
 | Commande | Rôle |
 |---|---|
@@ -38,7 +39,8 @@ docs/adr/                    ← les décisions de la base
 | `check-versions <ref>` | toute modification du canonique incrémente la version |
 | `choices <projet> [--json]` | les pratiques à choix installées et le choix du projet (`declared`, `undeclared`, `inconsistent`) |
 
-`npm test` lance les tests. La CI vérifie tests, format, fuites, catalogue et versions sur chaque PR.
+`npm test` lance les tests (Node ≥ 24, pour le développement et la CI seulement : un apply n'en a pas
+besoin). La CI vérifie tests, format, fuites, catalogue et versions sur chaque PR.
 
 ## Les flux
 
@@ -73,7 +75,7 @@ Les formats, les marqueurs et les règles de mise à jour sont décrits dans
   le zip de la dernière release, et l'importer comme plug-in dans Claude.
 - **À l'appel**, le plug-in tient un clone d'ai-core dans `$AI_CORE_HOME`, sinon `$HOME/.ai-core`. S'il n'y en
   a pas, il demande d'abord si un clone existe déjà sur le poste, et propose de faire pointer `AI_CORE_HOME`
-  dessus ; sinon il clone dans `$HOME/.ai-core`. Puis il le met à jour. Prérequis : git, Node ≥ 24.
+  dessus ; sinon il clone dans `$HOME/.ai-core`. Puis il le met à jour. Prérequis : git et bash (Git Bash sous Windows).
 - **Version locale** : `/ai-core:harvest` récolte sur la branche `local` du clone. Ensuite, chaque appel y
   intègre les évolutions officielles par une **fusion logique**, pratique par pratique, sans doublon ni
   contradiction ; un vrai désaccord est tranché par l'humain (ADR-0007 §6).

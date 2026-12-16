@@ -67,11 +67,14 @@ notes that accompany the choice in the section: rewrite only the sentence of the
 Put in the plan **only** the practices whose section changes, with their whole new section as `local`.
 `agents` lists exactly the agents whose files already carry the practice (see `kb inventory <PROJECT>`); if
 the practices are not installed for the same agents, make one plan per group. Write the plan in the
-session's temporary folder:
+session's temporary folder, in the text format of `APPLY.md` (A7):
 
-```json
-{ "agents": ["claude"],
-  "practices": [ { "id": "git-action-gate", "local": "Level: `pr`" } ] }
+```text
+agents: claude
+practice: git-action-gate
+local:
+Level: `pr`
+.
 ```
 
 Run `kb apply --plan <plan> --project <PROJECT>` and show the complete diff **without omitting anything**. It
