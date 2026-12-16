@@ -1,6 +1,6 @@
 {
   "name": "ai-core",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Apply ai-core practices to the current project and review its choices, always from the latest ratified catalogue: /ai-core:apply and /ai-core:choices. Keeps a git clone of ai-core and follows its APPLY.md.",
   "repository": "https://github.com/SamirZebbouche/ai-core.git"
 }
