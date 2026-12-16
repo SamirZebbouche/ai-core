@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { scanText, parseTerms } from '../tools/lib/leak.mjs';
+import { scanText, parseTerms } from './helpers/kb.mjs';
 
 const rulesOf = (text, options) => scanText(text, options).map(f => f.rule);
 

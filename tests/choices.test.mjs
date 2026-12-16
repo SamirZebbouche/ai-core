@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { projectChoices } from '../tools/lib/choices.mjs';
-import { parsePractice } from '../tools/lib/practice.mjs';
+import { projectChoices } from './helpers/kb.mjs';
+import { parsePractice } from './helpers/kb.mjs';
 
 const practice = (id, { options } = {}) => parsePractice(`---
 id: ${id}

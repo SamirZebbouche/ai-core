@@ -1,0 +1,418 @@
+#!/usr/bin/env bash
+# ai-core's deterministic tooling (ADR-0006 §9). Basic bash (3.2, as macOS ships it), POSIX awk, and Git
+# for history and diffs: nothing else to install, on Linux, macOS and Git Bash for Windows.
+# This script does the IO (folders, git, writing files); the logic lives in tools/lib/*.awk.
+set -u
+export LC_ALL=C
+shopt -s dotglob nullglob
+
+KB_LIB="$(cd "$(dirname "$0")" && pwd)/lib"
+AWK="${KB_AWK:-awk}"   # another POSIX awk (mawk, BSD awk) can be tried through KB_AWK
+
+USAGE='usage: bash tools/kb <command>
+
+commands:
+  validate [dir]                          check every practice against the format (default dir: practices)
+  leak-check [--terms <file>]... <path>...  scan files or directories for generic leak patterns and
+                                          forbidden terms (one per line, # comments); exit 1 on any finding
+  catalog [--check] [dir] [out]           write CATALOG.md from the practices (defaults: practices, CATALOG.md);
+                                          --check exits 1 when it is out of date
+  inventory <project> [--json]            list the project'"'"'s agent rule files: detected agents, stamped
+                                          practices, local (unstamped) rules — read-only
+  apply --plan <plan> --project <dir> [--write]
+                                          show the exact diff of installing the plan; --write writes it
+                                          (plan: text format of APPLY.md, A7 — "agents:", "practice:",
+                                          "local:" … ".", "resolve: take-base" overwrites a project edit)
+  status <project> [--json]               state of each installed practice: up-to-date, update, amended,
+                                          conflict, orphan, unknown-origin (origin read from git history)
+  diff <project> <id>                     for arbitration: diff origin → project and origin → base
+  choices <project> [--json]              each installed practice with options and the project'"'"'s choice:
+                                          declared, undeclared or inconsistent across agent files
+  check-versions <ref>                    fail when a practice'"'"'s canonical part changed since <ref> without
+                                          a version bump (CI)
+  upstream <ref> [--json]                 for the logical merge of <ref> into the base'"'"'s local branch: commits
+                                          ahead and behind, and each path changed since the merge base by
+                                          side (official, local, same, both), with practice versions
+
+options:
+  --base <dir>                            the ai-core folder whose practices, catalogue and git history are
+                                          read (default: the current folder); project paths stay relative
+                                          to the current folder'
+
+usage() { printf '%s\n' "$USAGE" >&2; exit 2; }
+
+kb_awk() {
+  "$AWK" -v BINMODE=3 -f "$KB_LIB/core.awk" -f "$KB_LIB/practice.awk" -f "$KB_LIB/installed.awk" \
+    -f "$KB_LIB/leak.awk" -f "$KB_LIB/plan.awk" -f "$KB_LIB/catalog.awk" -f "$KB_LIB/main.awk" -- "$@"
+}
+
+TMP=''
+tmp_dir() {
+  if [ -z "$TMP" ]; then
+    TMP=$(mktemp -d "${TMPDIR:-/tmp}/kb.XXXXXX") || exit 1
+    trap 'rm -rf "$TMP"' EXIT
+  fi
+}
+
+git_base() { git -C "$BASE" "$@"; }
+
+# Every file under a path, folders walked in sorted order (dot entries included).
+list_files() {
+  local entry
+  if [ -d "$1" ]; then
+    for entry in "${1%/}"/*; do list_files "$entry"; done
+  else
+    printf '%s\n' "$1"
+  fi
+}
+
+# The base's practice files, one per line, into "$TMP/practices".
+list_practices() {
+  local f
+  : > "$TMP/practices"
+  for f in "$BASE/practices"/*.md; do printf '%s\n' "$f" >> "$TMP/practices"; done
+}
+
+# The project's agent rule files (relative paths) into "$TMP/rules", following Claude Code `@path`
+# imports from claude instruction files (inside the project, 5 hops at most).
+list_rule_files() {
+  local project="$1" rel dir name entry hop
+  : > "$TMP/rules"
+  for rel in CLAUDE.md CLAUDE.local.md .claude/CLAUDE.md AGENTS.md AGENTS.override.md GEMINI.md .github/copilot-instructions.md; do
+    [ -f "$project/$rel" ] && printf '%s\n' "$rel" >> "$TMP/rules"
+  done
+  : > "$TMP/candidates"
+  for dir in .claude/rules .github/instructions .cursor/rules; do
+    [ -d "$project/$dir" ] || continue
+    list_files "$project/$dir" | while IFS= read -r entry; do printf '%s\n' "${entry#"$project"/}"; done >> "$TMP/candidates"
+  done
+  [ -s "$TMP/candidates" ] && kb_awk with-kind "$TMP/candidates" >> "$TMP/rules"
+  for dir in .claude/skills .agents/skills .github/skills .gemini/skills .cursor/skills; do
+    [ -d "$project/$dir" ] || continue
+    for entry in "$project/$dir"/*; do
+      name="${entry##*/}"
+      [ -f "$project/$dir/$name/SKILL.md" ] && printf '%s\n' "$dir/$name/SKILL.md" >> "$TMP/rules"
+    done
+  done
+  # Imports: the frontier starts with the claude instruction files.
+  "$AWK" -v BINMODE=3 '$0 ~ /^(CLAUDE\.md|CLAUDE\.local\.md|\.claude\/CLAUDE\.md)$/ || $0 ~ /^\.claude\/rules\/.+\.md$/' "$TMP/rules" > "$TMP/frontier"
+  hop=0
+  while [ "$hop" -lt 5 ] && [ -s "$TMP/frontier" ]; do
+    : > "$TMP/next"
+    while IFS= read -r rel; do
+      kb_awk imports-of "$project" "$rel" > "$TMP/targets"
+      while IFS= read -r entry; do
+        [ -n "$entry" ] && [ -f "$project/$entry" ] || continue
+        if ! cut -f1 "$TMP/rules" | grep -Fqx -- "$entry"; then
+          printf '%s\tinstructions:claude\n' "$entry" >> "$TMP/rules"
+          printf '%s\n' "$entry" >> "$TMP/next"
+        fi
+      done < "$TMP/targets"
+    done < "$TMP/frontier"
+    mv "$TMP/next" "$TMP/frontier"
+    hop=$((hop + 1))
+  done
+}
+
+# Writes each practice an installed block needs, at its installed version, into "$TMP/origins" as
+# <id>@<version>.md: the newest first-parent commit of HEAD where the practice had that version.
+find_origins() {
+  local project="$1" id version wanted hash v
+  mkdir -p "$TMP/origins"
+  kb_awk stamps "$TMP/rules" "$project" "$TMP/practices" > "$TMP/stamps" || exit 1
+  cut -d' ' -f1 "$TMP/stamps" | sort -u | while IFS= read -r id; do
+    [ -n "$id" ] || continue
+    wanted=$("$AWK" -v id="$id" '$1 == id { print $2 }' "$TMP/stamps")
+    git_base log --first-parent --format=%H HEAD -- "practices/$id.md" 2>/dev/null | while IFS= read -r hash; do
+      git_base show "$hash:practices/$id.md" > "$TMP/origin.md" 2>/dev/null || continue
+      v=$(kb_awk version-of "$TMP/origin.md")
+      for version in $wanted; do
+        if [ "$v" = "$version" ] && [ ! -f "$TMP/origins/$id@$version.md" ]; then
+          cp "$TMP/origin.md" "$TMP/origins/$id@$version.md"
+        fi
+      done
+    done
+  done
+}
+
+# Unified diff of two files (3 lines of context) under the given labels, computed by git. An empty
+# label for the old side means a new file (/dev/null).
+unified_diff() {
+  local old_label="$1" new_label="$2" old="$3" new="$4"
+  git -c core.quotepath=false -c diff.noprefix=false -c diff.mnemonicPrefix=false -c diff.suppressBlankEmpty=false \
+    diff --no-index --no-color --no-ext-diff --no-textconv -U3 -- "$old" "$new" |
+    "$AWK" -v BINMODE=3 -v old="$old_label" -v new="$new_label" '
+      /^@@ / { body = 1; sub(/ @@.*/, " @@"); $0 = fix($0) }
+      !body { next }
+      /^\\ No newline at end of file/ { next }
+      { if (!started) { print (old == "" ? "--- /dev/null" : "--- a/" old); print "+++ b/" new; started = 1 }; print }
+      function fix(h,   n, P, i, out) {
+        n = split(h, P, " ")
+        out = ""
+        for (i = 1; i <= n; i++) {
+          if ((P[i] ~ /^[-+][0-9]+$/)) P[i] = P[i] ",1"
+          out = out (i > 1 ? " " : "") P[i]
+        }
+        return out
+      }'
+}
+
+cmd_validate() {
+  local dir="${1:-$BASE/practices}" f
+  set --
+  for f in "$dir"/*.md; do set -- "$@" "$f"; done
+  kb_awk validate "$@"
+}
+
+cmd_leak_check() {
+  local terms='' f
+  tmp_dir
+  : > "$TMP/terms"
+  : > "$TMP/files"
+  while [ $# -gt 0 ]; do
+    if [ "$1" = "--terms" ]; then
+      [ $# -ge 2 ] || usage
+      cat "$2" >> "$TMP/terms" || exit 2
+      printf '\n' >> "$TMP/terms"
+      terms="$TMP/terms"
+      shift 2
+    else
+      [ -e "$1" ] || { printf 'no such file or directory: %s\n' "$1" >&2; exit 2; }
+      list_files "$1" >> "$TMP/files"
+      shift
+    fi
+  done
+  [ -s "$TMP/files" ] || usage
+  set --
+  while IFS= read -r f; do set -- "$@" "$f"; done < "$TMP/files"
+  kb_awk leak "$terms" "$@"
+}
+
+# Absolute, symlink-free form of a file path (backslashes read as separators, for Windows callers).
+abs_path() {
+  local p="$1" d
+  case "$p" in *\\*) p=$(printf '%s' "$p" | tr '\\' '/') ;; esac
+  d=$(dirname "$p")
+  (cd "$d" 2>/dev/null && printf '%s/%s' "$(pwd -P)" "${p##*/}")
+}
+
+cmd_catalog() {
+  local mode=write dir out f out_abs
+  if [ "${1:-}" = "--check" ]; then mode=check; shift; fi
+  dir="${1:-$BASE/practices}"
+  out="${2:-$BASE/CATALOG.md}"
+  out_abs=$(abs_path "$out")
+  set --
+  for f in "$dir"/*.md; do
+    [ "$(abs_path "$f")" = "$out_abs" ] && continue
+    set -- "$@" "$f"
+  done
+  kb_awk catalog "$mode" "$out" "$@"
+}
+
+need_project() { [ -n "${1:-}" ] && [ -d "$1" ] || usage; }
+has_flag() { local flag="$1" a; shift; for a in "$@"; do [ "$a" = "$flag" ] && return 0; done; return 1; }
+
+cmd_inventory() {
+  need_project "${1:-}"
+  local project="$1"; shift
+  tmp_dir
+  list_rule_files "$project"
+  if has_flag --json "$@"; then kb_awk inventory "$TMP/rules" "$project" json; else kb_awk inventory "$TMP/rules" "$project" text; fi
+}
+
+cmd_apply() {
+  local plan='' project='' write=0 n path existed target reminder count
+  while [ $# -gt 0 ]; do
+    case "$1" in
+      --plan) plan="${2:-}"; shift 2 || usage ;;
+      --project) project="${2:-}"; shift 2 || usage ;;
+      --write) write=1; shift ;;
+      *) shift ;;
+    esac
+  done
+  [ -n "$plan" ] && [ -f "$plan" ] || usage
+  need_project "$project"
+  tmp_dir
+  list_practices
+  list_rule_files "$project"
+  find_origins "$project"
+  mkdir -p "$TMP/out"
+  kb_awk apply "$plan" "$project" "$TMP/practices" "$TMP/origins" "$TMP/rules" "$TMP/out" || exit 1
+  count=$("$AWK" 'END { print NR }' "$TMP/out/changes")
+  if [ "$count" -eq 0 ]; then
+    printf 'no change: the project already matches the plan\n'
+  else
+    : > "$TMP/empty"
+    while IFS="$(printf '\t')" read -r n path existed; do
+      if [ "$existed" = 1 ]; then unified_diff "$path" "$path" "$project/$path" "$TMP/out/$n.after"
+      else unified_diff '' "$path" "$TMP/empty" "$TMP/out/$n.after"; fi
+    done < "$TMP/out/changes"
+    if [ "$write" = 1 ]; then
+      while IFS="$(printf '\t')" read -r n path existed; do
+        target="$project/$path"
+        mkdir -p "$(dirname "$target")"
+        cat "$TMP/out/$n.after" > "$target"
+      done < "$TMP/out/changes"
+      printf '\n%s file%s written\n' "$count" "$([ "$count" -eq 1 ] || printf s)"
+    else
+      printf "\n%s file%s would change (dry run: add --write after the human's GO)\n" "$count" "$([ "$count" -eq 1 ] || printf s)"
+    fi
+  fi
+  while IFS= read -r reminder; do printf '⚠ %s\n' "$reminder"; done < "$TMP/out/reminders"
+}
+
+cmd_status() {
+  need_project "${1:-}"
+  local project="$1"; shift
+  tmp_dir
+  list_practices
+  list_rule_files "$project"
+  find_origins "$project"
+  if has_flag --json "$@"; then kb_awk status "$TMP/rules" "$project" "$TMP/practices" "$TMP/origins" json
+  else kb_awk status "$TMP/rules" "$project" "$TMP/practices" "$TMP/origins" text; fi
+}
+
+cmd_diff() {
+  need_project "${1:-}"
+  [ -n "${2:-}" ] || usage
+  local project="$1" id="$2" n path version base out
+  tmp_dir
+  list_practices
+  list_rule_files "$project"
+  find_origins "$project"
+  mkdir -p "$TMP/diff"
+  kb_awk diff "$TMP/rules" "$project" "$TMP/practices" "$TMP/origins" "$id" "$TMP/diff" || exit 1
+  if [ ! -s "$TMP/diff/diffs" ]; then printf '%s is not installed in this project\n' "$id"; return 0; fi
+  while IFS="$(printf '\t')" read -r n path version base; do
+    if [ "$base" = missing ]; then printf '%s: %s@v%s not found in the base history\n' "$path" "$id" "$version" >&2; continue; fi
+    printf '# %s — %s: origin v%s → project (the project'"'"'s edits)\n' "$path" "$id" "$version"
+    out=$(unified_diff "origin-v$version" project "$TMP/diff/$n.origin" "$TMP/diff/$n.project")
+    if [ -n "$out" ]; then printf '%s\n' "$out"; else printf '(no project edit)\n'; fi
+    if [ "$base" = removed ]; then
+      printf '# %s — %s: origin v%s → base (removed)\n' "$path" "$id" "$version"
+    else
+      printf '# %s — %s: origin v%s → base v%s\n' "$path" "$id" "$version" "$base"
+      out=$(unified_diff "origin-v$version" base "$TMP/diff/$n.origin" "$TMP/diff/$n.base")
+      if [ -n "$out" ]; then printf '%s\n' "$out"; else printf '(no base change)\n'; fi
+    fi
+  done < "$TMP/diff/diffs"
+}
+
+cmd_choices() {
+  need_project "${1:-}"
+  local project="$1"; shift
+  tmp_dir
+  list_practices
+  list_rule_files "$project"
+  if has_flag --json "$@"; then kb_awk choices "$TMP/rules" "$project" "$TMP/practices" json
+  else kb_awk choices "$TMP/rules" "$project" "$TMP/practices" text; fi
+}
+
+cmd_check_versions() {
+  [ -n "${1:-}" ] || usage
+  local ref="$1" f id
+  tmp_dir
+  list_practices
+  mkdir -p "$TMP/before"
+  : > "$TMP/pairs"
+  while IFS= read -r f; do
+    id=$("$AWK" -v BINMODE=3 '/^id:/ { sub(/^id:[ \t]*/, ""); sub(/[ \t\r]+$/, ""); print; exit }' "$f")
+    [ -n "$id" ] || continue
+    git_base show "$ref:practices/$id.md" > "$TMP/before/$id.md" 2>/dev/null || continue   # new practice
+    printf '%s\t%s\n' "$TMP/before/$id.md" "$f" >> "$TMP/pairs"
+  done < "$TMP/practices"
+  kb_awk check-versions "$TMP/pairs" "$ref"
+}
+
+cmd_upstream() {
+  [ -n "${1:-}" ] || usage
+  local ref="$1" merge_base path v_base v_local v_official mode=text
+  shift
+  has_flag --json "$@" && mode=json
+  merge_base=$(git_base merge-base HEAD "$ref" 2>/dev/null) || { printf 'unknown ref or no common history with HEAD: %s\n' "$ref" >&2; exit 2; }
+  tmp_dir
+  git_base -c core.quotepath=false diff --no-renames --name-status "$merge_base" HEAD | "$AWK" -F'\t' '{ print substr($1, 1, 1) "\t" $2 }' > "$TMP/local"
+  git_base -c core.quotepath=false diff --no-renames --name-status "$merge_base" "$ref" | "$AWK" -F'\t' '{ print substr($1, 1, 1) "\t" $2 }' > "$TMP/official"
+  : > "$TMP/same"
+  : > "$TMP/versions"
+  cut -f2 "$TMP/local" "$TMP/official" | sort -u > "$TMP/paths"
+  while IFS= read -r path; do
+    [ -n "$path" ] || continue
+    if cut -f2 "$TMP/local" | grep -Fqx -- "$path" && cut -f2 "$TMP/official" | grep -Fqx -- "$path"; then
+      [ "$(git_base rev-parse "HEAD:$path" 2>/dev/null)" = "$(git_base rev-parse "$ref:$path" 2>/dev/null)" ] && printf '%s\n' "$path" >> "$TMP/same"
+    fi
+    case "$path" in
+      practices/*/*) ;;
+      practices/*.md)
+        v_base=$(version_at "$merge_base" "$path"); v_local=$(version_at HEAD "$path"); v_official=$(version_at "$ref" "$path")
+        printf '%s\t%s\t%s\t%s\n' "$path" "$v_base" "$v_local" "$v_official" >> "$TMP/versions" ;;
+    esac
+  done < "$TMP/paths"
+  kb_awk upstream "$TMP/local" "$TMP/official" "$TMP/same" "$TMP/versions" "$(git_base branch --show-current)" "$ref" \
+    "$(git_base rev-list --count "$ref..HEAD")" "$(git_base rev-list --count "HEAD..$ref")" "$merge_base" "$mode"
+}
+
+# A practice's version at a revision ("" when absent, unreadable or not a positive number).
+version_at() {
+  local v
+  git_base show "$1:$2" > "$TMP/at.md" 2>/dev/null || return 0
+  v=$(kb_awk version-of "$TMP/at.md")
+  [ -n "$v" ] && [ "$v" != 0 ] && printf '%s' "$v"
+  return 0
+}
+
+# --- Operations for the tests (tests/helpers/kb.mjs): one function each, files in, JSON out. ---
+cmd_internal() {
+  local op="$1"; shift
+  case "$op" in
+    _rule-files)
+      tmp_dir
+      list_rule_files "$1"
+      cat "$TMP/rules" ;;
+    _origins)
+      tmp_dir
+      list_practices
+      list_rule_files "$1"
+      find_origins "$1"
+      ls "$TMP/origins" ;;
+    _diff)
+      if [ "$2" = null ]; then tmp_dir; : > "$TMP/empty"; unified_diff '' "$1" "$TMP/empty" "$3"
+      else unified_diff "$1" "$1" "$2" "$3"; fi ;;
+    _inventory|_status|_choices)
+      kb_awk "${op#_}" "$@" ;;
+    *) kb_awk "$op" "$@" ;;
+  esac
+}
+
+[ $# -ge 1 ] || usage
+command="$1"; shift
+
+BASE=.
+set_base=0
+args=()
+while [ $# -gt 0 ]; do
+  if [ "$1" = "--base" ]; then
+    [ $# -ge 2 ] || usage
+    BASE="$2"; set_base=1; shift 2
+  else
+    args+=("$1"); shift
+  fi
+done
+[ -n "$BASE" ] && [ -d "$BASE" ] || usage
+set -- ${args[@]+"${args[@]}"}
+
+case "$command" in
+  validate) cmd_validate "$@" ;;
+  leak-check) cmd_leak_check "$@" ;;
+  catalog) cmd_catalog "$@" ;;
+  inventory) cmd_inventory "$@" ;;
+  apply) cmd_apply "$@" ;;
+  status) cmd_status "$@" ;;
+  diff) cmd_diff "$@" ;;
+  choices) cmd_choices "$@" ;;
+  check-versions) cmd_check_versions "$@" ;;
+  upstream) cmd_upstream "$@" ;;
+  _*) cmd_internal "$command" "$@" ;;
+  *) usage ;;
+esac

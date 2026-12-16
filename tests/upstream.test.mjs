@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { upstreamRows } from '../tools/lib/upstream.mjs';
+import { upstreamRows } from './helpers/kb.mjs';
 
 const rows = ({ local = {}, official = {}, same = [], versions = {} }) => upstreamRows({
   local: new Map(Object.entries(local)),

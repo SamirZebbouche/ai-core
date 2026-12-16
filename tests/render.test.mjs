@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parsePractice } from '../tools/lib/practice.mjs';
-import { renderSkill, renderInstructionBlock, renderCodexPolicy, NO_LOCAL_NOTES } from '../tools/lib/render.mjs';
+import { parsePractice } from './helpers/kb.mjs';
+import { renderSkill, renderInstructionBlock, renderCodexPolicy, NO_LOCAL_NOTES } from './helpers/kb.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 

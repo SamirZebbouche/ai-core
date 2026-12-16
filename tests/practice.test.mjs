@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePractice, canonicalSections, validatePractice } from '../tools/lib/practice.mjs';
+import { parsePractice, canonicalSections, validatePractice } from './helpers/kb.mjs';
 
 const rule = (overrides = {}, body) => {
   const meta = {

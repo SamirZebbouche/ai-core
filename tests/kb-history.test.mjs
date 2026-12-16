@@ -6,10 +6,10 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { parsePractice } from '../tools/lib/practice.mjs';
-import { renderSkill } from '../tools/lib/render.mjs';
+import { parsePractice } from './helpers/kb.mjs';
+import { renderSkill } from './helpers/kb.mjs';
 
-const KB = join(dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'kb.mjs');
+import { runKb, planText } from './helpers/kb.mjs';
 
 const practiceText = (version, rule) => `---
 id: git-a
@@ -39,7 +39,7 @@ function withBase(fn) {
     git('add', '.');
     git('commit', '-q', '-m', `v${version}`);
   };
-  const kb = (...args) => spawnSync(process.execPath, [KB, ...args], { cwd: base, encoding: 'utf8' });
+  const kb = (...args) => runKb([...args], { cwd: base, encoding: 'utf8' });
   try {
     mkdirSync(join(base, 'practices'));
     git('init', '-q');
@@ -70,8 +70,8 @@ test('Should_ApplyTheUpdateKeepingTheLocalNote_When_PlanSelectsAnUpdatablePracti
   withBase(({ base, project, commit, kb }) => {
     installV1(project);
     commit(2, 'Rule, improved.');
-    const plan = join(base, '..', `${Date.now()}-update.json`);
-    writeFileSync(plan, JSON.stringify({ agents: ['claude'], practices: [{ id: 'git-a' }] }));
+    const plan = join(base, '..', `${Date.now()}-update.txt`);
+    writeFileSync(plan, planText({ agents: ['claude'], practices: [{ id: 'git-a' }] }));
     try {
       const r = kb('apply', '--plan', plan, '--project', project);
       assert.equal(r.status, 0, r.stderr);
@@ -119,7 +119,7 @@ test('Should_ReadTheBaseHistory_When_StatusRunsFromTheProjectWithBase', () => {
   withBase(({ base, project, commit }) => {
     installV1(project);
     commit(2, 'Rule, improved.');
-    const r = spawnSync(process.execPath, [KB, 'status', '.', '--json', '--base', base], { cwd: project, encoding: 'utf8' });
+    const r = runKb(['status', '.', '--json', '--base', base], { cwd: project, encoding: 'utf8' });
     assert.equal(r.status, 0, r.stderr);
     assert.deepEqual(JSON.parse(r.stdout).map(s => [s.id, s.installed, s.base, s.state]), [['git-a', 1, 2, 'update']]);
   });
@@ -128,7 +128,7 @@ test('Should_ReadTheBaseHistory_When_StatusRunsFromTheProjectWithBase', () => {
 test('Should_CheckVersionsAgainstTheBaseHistory_When_RunFromAnotherFolderWithBase', () => {
   withBase(({ base, project }) => {
     writeFileSync(join(base, 'practices', 'git-a.md'), practiceText(1, 'Rule, silently changed.'));
-    const r = spawnSync(process.execPath, [KB, 'check-versions', 'HEAD', '--base', base], { cwd: project, encoding: 'utf8' });
+    const r = runKb(['check-versions', 'HEAD', '--base', base], { cwd: project, encoding: 'utf8' });
     assert.equal(r.status, 1);
     assert.match(r.stderr, /git-a: canonical part changed without a version bump/);
   });

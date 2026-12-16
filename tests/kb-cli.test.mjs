@@ -1,13 +1,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const KB = join(dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'kb.mjs');
-const run = (...args) => spawnSync(process.execPath, [KB, ...args], { encoding: 'utf8' });
+import { runKb, planText } from './helpers/kb.mjs';
+
+const run = (...args) => runKb(args);
 
 const VALID = `---
 id: git-sample
@@ -151,10 +151,10 @@ function withProject(fn) {
 test('Should_PrintDiffAndWriteNothing_When_ApplyRunsWithoutWrite', () => {
   withProject(dir => {
     writeFileSync(join(dir, 'CLAUDE.md'), '# Project\n');
-    const plan = join(dir, '..', `${Date.now()}-plan.json`);
-    writeFileSync(plan, JSON.stringify({ agents: ['claude'], practices: [{ id: 'git-action-gate', local: 'Level: `commit`' }, { id: 'git-commit' }] }));
+    const plan = join(dir, '..', `${Date.now()}-plan.txt`);
+    writeFileSync(plan, planText({ agents: ['claude'], practices: [{ id: 'git-action-gate', local: 'Level: `commit`' }, { id: 'git-commit' }] }));
     try {
-      const r = spawnSync(process.execPath, [KB, 'apply', '--plan', plan, '--project', dir], { encoding: 'utf8', cwd: ROOT });
+      const r = runKb(['apply', '--plan', plan, '--project', dir], { encoding: 'utf8', cwd: ROOT });
       assert.equal(r.status, 0, r.stderr);
       assert.match(r.stdout, /\+<!-- ai-core:git-action-gate@v\d+ -->/);
       assert.match(r.stdout, /--- \/dev\/null\n\+\+\+ b\/\.claude\/skills\/git-commit\/SKILL\.md/);
@@ -168,15 +168,15 @@ test('Should_PrintDiffAndWriteNothing_When_ApplyRunsWithoutWrite', () => {
 
 test('Should_WriteExactlyThePlannedFiles_When_ApplyRunsWithWrite', () => {
   withProject(dir => {
-    const plan = join(dir, '..', `${Date.now()}-plan-w.json`);
-    writeFileSync(plan, JSON.stringify({ agents: ['claude'], practices: [{ id: 'git-commit', local: 'Scope: api, web.' }] }));
+    const plan = join(dir, '..', `${Date.now()}-plan-w.txt`);
+    writeFileSync(plan, planText({ agents: ['claude'], practices: [{ id: 'git-commit', local: 'Scope: api, web.' }] }));
     try {
-      const r = spawnSync(process.execPath, [KB, 'apply', '--plan', plan, '--project', dir, '--write'], { encoding: 'utf8', cwd: ROOT });
+      const r = runKb(['apply', '--plan', plan, '--project', dir, '--write'], { encoding: 'utf8', cwd: ROOT });
       assert.equal(r.status, 0, r.stderr);
       const skill = readFileSync(join(dir, '.claude', 'skills', 'git-commit', 'SKILL.md'), 'utf8');
       assert.match(skill, /<!-- ai-core:git-commit@v\d+ -->/);
       assert.match(skill, /## In this project\nScope: api, web\.\n$/);
-      const again = spawnSync(process.execPath, [KB, 'apply', '--plan', plan, '--project', dir], { encoding: 'utf8', cwd: ROOT });
+      const again = runKb(['apply', '--plan', plan, '--project', dir], { encoding: 'utf8', cwd: ROOT });
       assert.match(again.stdout, /no change/);
     } finally {
       rmSync(plan, { force: true });
@@ -186,10 +186,10 @@ test('Should_WriteExactlyThePlannedFiles_When_ApplyRunsWithWrite', () => {
 
 test('Should_ChangeNothing_When_AiCoreAppliesItsOwnAlwaysPractices', () => {
   const ids = ['method-deliberation', 'method-reviewable-batches', 'git-action-gate', 'test-tdd-cycle', 'lang-conversation-and-code'];
-  const plan = join(tmpdir(), `${Date.now()}-dogfood.json`);
-  writeFileSync(plan, JSON.stringify({ agents: ['claude'], practices: ids.map(id => ({ id })) }));
+  const plan = join(tmpdir(), `${Date.now()}-dogfood.txt`);
+  writeFileSync(plan, planText({ agents: ['claude'], practices: ids.map(id => ({ id })) }));
   try {
-    const r = spawnSync(process.execPath, [KB, 'apply', '--plan', plan, '--project', ROOT], { encoding: 'utf8', cwd: ROOT });
+    const r = runKb(['apply', '--plan', plan, '--project', ROOT], { encoding: 'utf8', cwd: ROOT });
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /no change/);
   } finally {
@@ -215,12 +215,12 @@ test('Should_FollowClaudeMdImports_When_InventoryingAProject', () => {
 test('Should_ListTheProjectChoicesWithTheirState_When_ChoicesRunsOnAProject', () => {
   withProject(dir => {
     writeFileSync(join(dir, 'CLAUDE.md'), '# P\n\n<!-- ai-core:git-action-gate@v1 -->\n## G\n<!-- /ai-core:git-action-gate -->\n\n### In this project\nLevel: `pr`\n\n<!-- ai-core:test-mutation-testing@v1 -->\n## M\n<!-- /ai-core:test-mutation-testing -->\n\n### In this project\nNo project-specific notes.\n');
-    const json = spawnSync(process.execPath, [KB, 'choices', dir, '--json'], { encoding: 'utf8', cwd: ROOT });
+    const json = runKb(['choices', dir, '--json'], { encoding: 'utf8', cwd: ROOT });
     assert.equal(json.status, 0, json.stderr);
     const rows = JSON.parse(json.stdout);
     assert.deepEqual(rows.map(r => [r.id, r.state]), [['git-action-gate', 'declared'], ['test-mutation-testing', 'undeclared']]);
     assert.match(rows[0].options, /autonomous-pr/);
-    const text = spawnSync(process.execPath, [KB, 'choices', dir], { encoding: 'utf8', cwd: ROOT });
+    const text = runKb(['choices', dir], { encoding: 'utf8', cwd: ROOT });
     assert.equal(text.status, 0, text.stderr);
     assert.match(text.stdout, /^declared {5}git-action-gate\n {2}CLAUDE\.md: Level: `pr`$/m);
     assert.match(text.stdout, /^undeclared {3}test-mutation-testing\n {2}CLAUDE\.md: —$/m);
@@ -230,7 +230,7 @@ test('Should_ListTheProjectChoicesWithTheirState_When_ChoicesRunsOnAProject', ()
 test('Should_SayNoChoice_When_ProjectHasNoChoicePractice', () => {
   withProject(dir => {
     writeFileSync(join(dir, 'CLAUDE.md'), '# P\n');
-    const r = spawnSync(process.execPath, [KB, 'choices', dir], { encoding: 'utf8', cwd: ROOT });
+    const r = runKb(['choices', dir], { encoding: 'utf8', cwd: ROOT });
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /no choice practice installed in this project/);
   });
@@ -242,7 +242,7 @@ test('Should_ExitTwoWithUsage_When_ChoicesHasNoProject', () => {
 
 test('Should_ValidateTheBaseGivenByBase_When_RunFromAnotherFolder', () => {
   withProject(dir => {
-    const r = spawnSync(process.execPath, [KB, 'validate', '--base', ROOT], { encoding: 'utf8', cwd: dir });
+    const r = runKb(['validate', '--base', ROOT], { encoding: 'utf8', cwd: dir });
     assert.equal(r.status, 0, r.stderr);
     assert.match(r.stdout, /\d+ practices valid/);
   });
@@ -251,10 +251,10 @@ test('Should_ValidateTheBaseGivenByBase_When_RunFromAnotherFolder', () => {
 test('Should_ApplyAndReportStatusFromTheBase_When_RunFromTheProjectFolder', () => {
   withProject(dir => {
     writeFileSync(join(dir, 'CLAUDE.md'), '# P\n');
-    const plan = join(dir, '..', `${Date.now()}-plan-base.json`);
-    writeFileSync(plan, JSON.stringify({ agents: ['claude'], practices: [{ id: 'git-action-gate', local: 'Level: `pr`' }] }));
+    const plan = join(dir, '..', `${Date.now()}-plan-base.txt`);
+    writeFileSync(plan, planText({ agents: ['claude'], practices: [{ id: 'git-action-gate', local: 'Level: `pr`' }] }));
     try {
-      const kb = (...args) => spawnSync(process.execPath, [KB, ...args, '--base', ROOT], { encoding: 'utf8', cwd: dir });
+      const kb = (...args) => runKb([...args, '--base', ROOT], { encoding: 'utf8', cwd: dir });
       const write = kb('apply', '--plan', plan, '--project', '.', '--write');
       assert.equal(write.status, 0, write.stderr);
       assert.match(readFileSync(join(dir, 'CLAUDE.md'), 'utf8'), /<!-- ai-core:git-action-gate@v\d+ -->/);
