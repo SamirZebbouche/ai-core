@@ -10,6 +10,8 @@ import { inventory, ruleFileKind, findStampedBlocks, importsOf, RULE_LOCATIONS }
 import { parsePractice, validatePractice, normalizeEol } from './lib/practice.mjs';
 import { scanText, parseTerms } from './lib/leak.mjs';
 import { renderCatalog } from './lib/catalog.mjs';
+import { projectChoices } from './lib/choices.mjs';
+import { NO_LOCAL_NOTES } from './lib/render.mjs';
 
 const USAGE = `usage: node tools/kb.mjs <command>
 
@@ -28,6 +30,8 @@ commands:
   status <project> [--json]               state of each installed practice: up-to-date, update, amended,
                                           conflict, orphan, unknown-origin (origin read from git history)
   diff <project> <id>                     for arbitration: diff origin → project and origin → base
+  choices <project> [--json]              each installed practice with options and the project's choice:
+                                          declared, undeclared or inconsistent across agent files
   check-versions <ref>                    fail when a practice's canonical part changed since <ref> without
                                           a version bump (CI)`;
 
@@ -325,7 +329,25 @@ function diff(project, id) {
   return 0;
 }
 
-const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand, apply, status, diff, 'check-versions': checkVersions };
+function choices(project, ...flags) {
+  if (!project || !isDirectory(project)) {
+    console.error(USAGE);
+    return 2;
+  }
+  const rows = projectChoices({ files: readRuleFiles(project), practices: loadPractices() });
+  if (flags.includes('--json')) {
+    console.log(JSON.stringify(rows, null, 2));
+    return 0;
+  }
+  if (!rows.length) console.log('no choice practice installed in this project');
+  for (const r of rows) {
+    console.log(`${r.state.padEnd(13)}${r.id}`);
+    for (const { path, local } of r.files) console.log(`  ${path}: ${local && local !== NO_LOCAL_NOTES ? local.split('\n').join(' / ') : '—'}`);
+  }
+  return 0;
+}
+
+const commands = { validate, 'leak-check': leakCheck, catalog, inventory: inventoryCommand, apply, status, diff, choices, 'check-versions': checkVersions };
 const [name, ...args] = process.argv.slice(2);
 if (!commands[name]) {
   console.error(USAGE);

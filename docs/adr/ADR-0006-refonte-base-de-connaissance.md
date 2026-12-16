@@ -121,6 +121,14 @@ le choix inverse.
   rendre le choix visible, pas le redemander. L'état du dépôt (historique, branches) n'est jamais une
   déclaration.
 - Le catalogue marque ces pratiques `· choice`.
+- **Revue des choix** (amendement du 2026-12-16) : reprendre un choix écrit sans reposer la question
+  laisse les choix d'un projet figés une fois installés. La commande interne `kb-choices` les repasse un par
+  un, sur demande : `kb choices <projet>` les liste de façon déterministe (`declared`, `undeclared`,
+  `inconsistent` entre fichiers d'agents), l'humain confirme ou change chacun, et seules les sections
+  « In this project » changent, par le même circuit plan → diff → GO que `kb-apply`. `kb-apply` la propose
+  à la fin de chaque passage, « non » par défaut. Branches écartées : un mode de `kb-apply` (commande déjà
+  longue, alors que la revue se relance seule) et une pratique du catalogue (elle doublerait `kb-apply` et
+  ferait dépendre le catalogue du format des tampons).
 
 Branche écartée : une convention de rédaction sans section dédiée. Rien ne garantirait que la question soit
 posée : c'est le trou constaté pendant les premières récoltes.

@@ -28,6 +28,7 @@ docs/adr/                    ← les décisions de la base
 | `diff <projet> <id>` | origine → projet et origine → base, pour arbitrer un conflit |
 | `apply --plan <p> --project <d> [--write]` | diff exact d'une installation, puis écriture sur GO |
 | `check-versions <ref>` | toute modification du canonique incrémente la version |
+| `choices <projet> [--json]` | les pratiques à choix installées et le choix du projet (`declared`, `undeclared`, `inconsistent`) |
 
 `npm test` lance les tests. La CI vérifie tests, format, fuites, catalogue et versions sur chaque PR.
 
@@ -38,6 +39,9 @@ Toujours depuis une session Claude Code ouverte **ici**, le projet cible ajouté
 - **Appliquer** (`/kb-apply`) : choisir des pratiques, les agents cibles (Claude, Copilot, Codex, Cursor,
   Gemini), relire le diff, GO. Le projet ne reçoit que des fichiers natifs tamponnés (`SKILL.md` ou une
   section de `CLAUDE.md` / `AGENTS.md`…), jamais de config ni de commit.
+- **Repasser les choix** (`/kb-choices`) : revoir un par un les choix du projet (niveau d'autonomie, rythme
+  des revues, mutation testing, langues…), confirmer ou changer, relire le diff, GO. `/kb-apply` la propose
+  à la fin de chaque passage.
 - **Récolter** (`/kb-harvest`) : énumérer les pratiques du projet, choisir celles à importer ou à amender,
   passer le test de la conférence et le contrôle de fuite, relire, GO → une PR ici. Le merge ratifie.
 
