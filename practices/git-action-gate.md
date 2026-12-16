@@ -1,7 +1,7 @@
 ---
 id: git-action-gate
 title: Git and remote action gate
-version: 9
+version: 10
 delivery: always
 origin: personal practice, distilled from day-to-day work with coding agents
 description: Use before any commit, push, pull request, tag, label or other remote action — act only within the autonomy level the project declares, and never perform the human's own acknowledgements.
@@ -63,6 +63,19 @@ only when all of these hold:
   sensitive in its "In this project" section. Those pull requests wait for the human;
 - it uses the forge's ordinary merge, the project's merge method, and nothing that bypasses a check or a
   protection (an administrator merge, a disabled rule).
+
+Before merging, it reads the forge's merge state (`gh pr view --json mergeStateStatus`) and acts on it:
+- `BEHIND`: it updates the branch by merging the base (`gh pr update-branch`, never `--rebase`: no pushed
+  history is rewritten), waits for the required checks and the refuters on the new head, then reads the
+  state again. An update is not a round of fixes;
+- `BLOCKED`: it waits for the required checks and the refuters, and never bypasses them;
+- `DIRTY`: it resolves the conflict itself only when it is trivial and its own: the conflicting lines are
+  its pull request's, and resolving them takes nothing away from the other side (generated files are
+  regenerated). It merges the base into the branch, checks for conflict markers, reruns the proofs, pushes
+  and reads the state again. Any other conflict stops the work on that pull request; it goes into the recap;
+- `UNKNOWN`: it reads the state again;
+- `CLEAN`: it merges;
+- any other state: no merge; it goes into the recap.
 
 After each merge it waits for the checks of the main line on the merge commit. **A red main line stops
 everything**: no further merge, no fix pushed in haste; it tells the human at once. Approval, tags and
