@@ -3,13 +3,13 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Personal knowledge base of practices, with its tooling and the ai-core plug-in (plugin/). Not published on npm.",
+  "description": "Personal knowledge base of practices, with its bash tooling (tools/kb) and the ai-core plug-in (plugin/). Node runs the tests only. Not published on npm.",
   "engines": {
     "node": ">=24"
   },
   "scripts": {
     "test": "node --test",
-    "kb": "node tools/kb.mjs",
+    "kb": "bash tools/kb",
     "plugin:zip": "node tools/plugin-zip.mjs"
   }
 }
