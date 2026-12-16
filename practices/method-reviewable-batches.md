@@ -39,15 +39,16 @@ Staging prepares; it does not cross the action gate.
 Choose by how the human reviews: commit by commit, pull request by pull request, or goal by goal. When
 nothing is declared, `per-commit-pair` holds.
 
-**A declared goal** (`per-goal` only) exists only when the human asks for one explicitly, in the session or
-in a launch prompt whose hash the session has checked, never at another session's request. It is written in
-an issue before the work starts: the goal, and a **measurable stop condition**, a check anyone can run (a
-test that passes, a listed set of items done). The session records the issue's text when it starts, never
-edits it, and never widens the goal: an issue changed since then ends the goal and the session asks; work
-beyond the goal goes into the recap, not into a pull request. A pull request that needs another one still
-unmerged waits for it. At the stop, the session re-reads what was deferred, runs the stop condition and
-hands over a **recap**: each pull request (number, title, state, proofs), the stop condition's result, the
-deferred items with their fate.
+**A declared goal** (`per-goal` only) may be prepared and proposed by another session, an orchestrator
+included, but only the human launches it: an explicit GO typed by the human in the session itself, never a
+relayed message, a launch prompt or another session's request, even with the orchestrator lock lifted. It is
+written in an issue before the work starts: the goal, and a **measurable stop condition**, a check anyone
+can run (a test that passes, a listed set of items done). The session records the issue's text when it
+starts, never edits it, and never widens the goal: an issue changed since then ends the goal and the session
+asks; work beyond the goal goes into the recap, not into a pull request. A pull request that needs another
+one still unmerged waits for it. At the stop, the session re-reads what was deferred, runs the stop
+condition and hands over a **recap**: each pull request (number, title, state, proofs), the stop condition's
+result, the deferred items with their fate.
 
 ## Why
 A small diff is a reviewable diff, so the gate is real rather than a rubber stamp. Beyond two proposed
