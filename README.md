@@ -8,11 +8,13 @@ Repo public, sous [licence MIT](LICENSE), un seul utilisateur.
 ```
 practices/<id>.md            ← les pratiques (règles, commandes, sentinelles), en anglais
 CATALOG.md                   ← l'index du catalogue, généré
-APPLY.md                     ← la procédure unique : appliquer, repasser les choix (en anglais)
-plugin/                      ← le plug-in ai-core : /ai-core:apply, /ai-core:choices
+APPLY.md                     ← la procédure d'application (en anglais)
+CHOICES.md                   ← la procédure de revue des choix (en anglais)
+HARVEST.md                   ← la procédure de récolte (en anglais)
+plugin/                      ← le plug-in ai-core : /ai-core:apply, /ai-core:choices, /ai-core:harvest
 .claude/skills/kb-apply/     ← renvoie vers APPLY.md, depuis ai-core
-.claude/skills/kb-choices/   ← renvoie vers APPLY.md, depuis ai-core
-.claude/skills/kb-harvest/   ← récolter les pratiques d'un projet vers la base
+.claude/skills/kb-choices/   ← renvoie vers CHOICES.md, depuis ai-core
+.claude/skills/kb-harvest/   ← renvoie vers HARVEST.md, depuis ai-core
 tools/                       ← l'outillage déterministe (Node ≥ 18, zéro dépendance)
 docs/adr/                    ← les décisions de la base
 ```
@@ -37,10 +39,11 @@ docs/adr/                    ← les décisions de la base
 
 ## Les flux
 
-Appliquer et repasser les choix suivent [`APPLY.md`](APPLY.md), la seule procédure. On les lance **depuis le
-projet ciblé** avec le plug-in (`/ai-core:apply`, `/ai-core:choices`), ou depuis une session Claude Code
-ouverte **ici**, le projet ajouté par `claude --add-dir <projet>` (`/kb-apply`, `/kb-choices`). Un agent sans
-plug-in suit `APPLY.md` directement. La récolte se lance toujours d'ici.
+Chaque flux a une seule procédure : [`APPLY.md`](APPLY.md), [`CHOICES.md`](CHOICES.md) et
+[`HARVEST.md`](HARVEST.md). On les lance **depuis le projet ciblé** avec le plug-in (`/ai-core:apply`,
+`/ai-core:choices`, `/ai-core:harvest`), ou depuis une session Claude Code ouverte **ici**, le projet ajouté
+par `claude --add-dir <projet>` (`/kb-apply`, `/kb-choices`, `/kb-harvest`). Un agent sans plug-in suit le
+fichier directement.
 
 - **Appliquer** (`/ai-core:apply`, `/kb-apply`) : choisir des pratiques, les agents cibles (Claude, Copilot, Codex, Cursor,
   Gemini), relire le diff, GO. Le projet ne reçoit que des fichiers natifs tamponnés (`SKILL.md` ou une
@@ -48,8 +51,10 @@ plug-in suit `APPLY.md` directement. La récolte se lance toujours d'ici.
 - **Repasser les choix** (`/ai-core:choices`, `/kb-choices`) : revoir un par un les choix du projet (niveau d'autonomie, rythme
   des revues, mutation testing, langues…), confirmer ou changer, relire le diff, GO. L'application la propose
   à la fin de chaque passage.
-- **Récolter** (`/kb-harvest`) : énumérer les pratiques du projet, choisir celles à importer ou à amender,
-  passer le test de la conférence et le contrôle de fuite, relire, GO → une PR ici. Le merge ratifie.
+- **Récolter** (`/ai-core:harvest`, `/kb-harvest`) : énumérer les pratiques du projet, choisir celles à
+  importer ou à amender, passer le test de la conférence et le contrôle de fuite, relire, GO. Depuis ici, cela
+  donne une PR, que le merge ratifie ; depuis le projet ciblé, un commit local dans **sa version locale**
+  d'ai-core (branche `local` du clone), jamais poussé.
 
 Les formats, les marqueurs et les règles de mise à jour sont décrits dans
 [ADR-0006](docs/adr/ADR-0006-refonte-base-de-connaissance.md) ; la distribution en plug-in dans
@@ -60,7 +65,10 @@ Les formats, les marqueurs et les règles de mise à jour sont décrits dans
 - **Installer** : télécharger [ai-core.zip](https://github.com/SamirZebbouche/ai-core/releases/latest/download/ai-core.zip),
   le zip de la dernière release, et l'importer comme plug-in dans Claude.
 - **À l'appel**, le plug-in tient un clone d'ai-core dans `$AI_CORE_HOME`, sinon `$HOME/.ai-core` : il le crée
-  la première fois, puis le met à jour en avance rapide. Prérequis : git, Node ≥ 18.
+  la première fois, puis le met à jour. Prérequis : git, Node ≥ 18.
+- **Version locale** : `/ai-core:harvest` récolte sur la branche `local` du clone. Ensuite, chaque appel y
+  intègre les évolutions officielles par une **fusion logique**, pratique par pratique, sans doublon ni
+  contradiction ; un vrai désaccord est tranché par l'humain (ADR-0007 §6).
 - **Version** : celle du dernier tag `v*` (ordre des versions) ; `plugin/.claude-plugin/plugin.json` n'en
   porte pas.
 - **Publier** : le propriétaire pousse un tag `v<version>`, c'est tout. Le workflow `Plug-in release` fabrique
