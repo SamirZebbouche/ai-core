@@ -139,7 +139,8 @@ Le message de commit et la description de PR obéissent aux mêmes règles : **a
 Avant le push, passe-les au contrôle de fuite avec les deux listes de termes (lignes d'attribution retirées) ;
 au moindre résultat : STOP, réécris, recommence.
 La description liste les nouveautés et les amendements (avec leurs versions) et le résultat des contrôles.
-Donne le lien de la PR. Après le merge, `/kb-apply` sur le projet source remplacera le tampon de
+Donne le lien de la PR. Après le merge, `/ai-core:apply` lancé depuis le projet source (ou `/kb-apply` depuis
+ai-core) remplacera le tampon de
 l'amendement par la nouvelle version, sans conflit.
 
 ## Interdits
