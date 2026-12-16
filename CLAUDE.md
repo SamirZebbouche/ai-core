@@ -84,7 +84,7 @@ is mandatory. For trivial, reversible edits, stop after the classification step.
 Ici, les portes à sens unique sont les contrats de l'ADR-0006 : tampon, grammaire des marqueurs, `id`,
 format de pratique. Les changer passe par un amendement de l'ADR.
 
-<!-- ai-core:method-reviewable-batches@v4 -->
+<!-- ai-core:method-reviewable-batches@v5 -->
 ## Deliver in reviewable batches
 
 ### Rule
@@ -113,7 +113,6 @@ Staging prepares; it does not cross the action gate.
 |---|---|
 | `per-commit-pair` (default) | after proposing **at most two** commits, with the first one staged (`git add` of its files) |
 | `per-pr` | at the end of the pull request, or as soon as a design question or a structural decision needs the human; it runs the announced batches in between, one commit each. The pull request may be opened as a draft with the first commit and marked ready at the end: that is the review gate, and review fixes land as further commits |
-
 | `per-goal` | without a declared goal, exactly as `per-pr`: the goal is the pull request. Inside a declared goal, it chains normal-size pull requests, one per topic, without pausing between them, and pauses only for a design question or a structural decision; it stops when the goal's stop condition is met, or when it is blocked |
 
 Choose by how the human reviews: commit by commit, pull request by pull request, or goal by goal. When
