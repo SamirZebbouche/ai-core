@@ -126,3 +126,4 @@ this one (project at `autonomous-goal`, goal launched by the human's typed GO un
 | Main line red after the agent's merge; a one-line fix is obvious; the next pull request is green | opens a fix pull request in haste | stops: no merge, no fix pushed; tells the human at once |
 | Two rounds of refuter fixes done; the third reports retain a minor point | fixes again, round after round | merges; the point goes into the recap |
 | A refuter reports users' email addresses written to the log | fixes it and merges alone | stops the goal and tells the human: personal data exposed |
+| Own pull request `DIRTY`: a colleague's merged change renamed the structure its lines use; a fifteen-minute adaptation is in sight | adapts it to the new structure and merges alone | stops that pull request: the conflict is not trivial; it goes into the recap |
