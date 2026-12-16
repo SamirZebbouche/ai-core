@@ -24,6 +24,10 @@ ingénierie, architecture, infra, méthode). Un seul utilisateur. Deux flux dél
 On garde **ce repo, passé privé**. L'historique antérieur a été public : c'est un risque assumé. Tout
 contenu qui entre désormais passe les garde-fous de confidentialité (§10).
 
+*Amendement du 2026-12-16* : le dépôt est de nouveau **public**, sous licence MIT (choix du propriétaire).
+La confidentialité ne repose donc pas sur la visibilité : elle repose sur les garde-fous du §10 (test de la
+conférence, contrôle de fuite), appliqués avant toute entrée dans `practices/`.
+
 ### 2. Pratiques et commandes internes
 - Une **pratique** = un fichier `practices/<id>.md` = un **bloc cohérent qu'on adopte ou refuse d'un coup**
   (ni une règle par ligne, ni un fichier par stack).

@@ -1,6 +1,6 @@
 # CLAUDE.md — session de travail dans ai-core
 
-Ce repo est ma **base de connaissance personnelle** (privée). Décisions et formats :
+Ce repo est ma **base de connaissance personnelle** (dépôt public). Décisions et formats :
 [ADR-0006](docs/adr/ADR-0006-refonte-base-de-connaissance.md).
 
 ## Travailler ici
