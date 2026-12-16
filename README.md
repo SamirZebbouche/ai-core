@@ -69,3 +69,7 @@ Les formats, les marqueurs et les règles de mise à jour sont décrits dans
   il faut alors un nouveau tag.
 - **Zip local**, pour vérifier : `npm run plugin:zip [v<version>]` → `dist/ai-core-<version>.zip` (contenu de
   `plugin/` au commit du tag, version du tag injectée dans le manifeste du zip).
+
+## Licence
+
+[MIT](LICENSE).
