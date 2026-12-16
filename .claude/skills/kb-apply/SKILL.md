@@ -166,6 +166,12 @@ Rapporte les fichiers écrits, rappelle que l'humain committe lui-même, et list
 `⚠`), dis en clair qu'elle n'est **pas active** tant que l'humain ne l'a pas lancée dans le projet, avec la
 commande exacte à lancer.
 
+## 9. Proposer la revue des choix
+À la fin de **chaque** passage, que quelque chose ait été écrit ou non, demande : « Repasser maintenant tous
+les choix du projet avec `/kb-choices` ? (non par défaut) ». Seul un oui explicite la lance ; toute autre
+réponse vaut non. Dans tous les cas, rappelle qu'on peut la lancer plus tard à la main :
+`/kb-choices <chemin-du-projet>`.
+
 ## Interdits
 - écrire quoi que ce soit hors du diff validé, ou entre des marqueurs ai-core à la main ;
 - committer ou pousser dans le projet ;
