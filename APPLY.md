@@ -18,7 +18,9 @@ to a project, and **B. review the project's choices**. The `ai-core` plug-in (`/
 Skip this when working from inside ai-core.
 
 1. The clone lives in `$AI_CORE_HOME`, otherwise `$HOME/.ai-core`.
-2. Missing: `git clone <ai-core repository URL> "<clone>"`. Present: `git -C "<clone>" pull --ff-only`.
+2. Missing: `git clone https://github.com/SamirZebbouche/ai-core.git "<clone>"` (the same URL as the
+   `repository` field of the plug-in's `plugin.json`). Present: `git -C "<clone>" pull --ff-only`.
+   While the repository is private, the clone only works for accounts that have access to it.
 3. The clone is read-only for you. A pull that fails or cannot fast-forward: **stop**, report the git output,
    and let the human fix it. Never reset, force or edit the clone.
 4. Prerequisites: git and Node ≥ 18. Missing: stop and say which.
