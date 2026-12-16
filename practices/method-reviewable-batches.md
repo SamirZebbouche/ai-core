@@ -1,7 +1,7 @@
 ---
 id: method-reviewable-batches
 title: Deliver in reviewable batches
-version: 4
+version: 5
 delivery: always
 origin: personal practice, distilled from day-to-day work with coding agents, and from projects where agent throughput carried a whole roadmap past a brief that asked for little
 description: Use when a task will produce more than one commit — split it into announced, reviewable batches, pause for human review at the cadence the project declares, and ask at each pause whether to continue or stop.
@@ -33,7 +33,6 @@ Staging prepares; it does not cross the action gate.
 |---|---|
 | `per-commit-pair` (default) | after proposing **at most two** commits, with the first one staged (`git add` of its files) |
 | `per-pr` | at the end of the pull request, or as soon as a design question or a structural decision needs the human; it runs the announced batches in between, one commit each. The pull request may be opened as a draft with the first commit and marked ready at the end: that is the review gate, and review fixes land as further commits |
-
 | `per-goal` | without a declared goal, exactly as `per-pr`: the goal is the pull request. Inside a declared goal, it chains normal-size pull requests, one per topic, without pausing between them, and pauses only for a design question or a structural decision; it stops when the goal's stop condition is met, or when it is blocked |
 
 Choose by how the human reviews: commit by commit, pull request by pull request, or goal by goal. When
