@@ -1,7 +1,7 @@
 ---
 id: git-create-pr
 title: Open a pull request
-version: 3
+version: 4
 kind: command
 invocation: manual
 delivery: on-demand
@@ -18,8 +18,10 @@ Open a review request with a description that explains the problem, the **why** 
 1. **Autonomy level** for git actions:
    - `none` or `commit`, or no level declared: do not push; give the human the title and description;
    - `pr`: push and open only after an explicit GO on the title and description;
-   - `autonomous-pr`: push and open without asking.
-   At every level: never from or onto `main` directly, never merge, never force-push.
+   - `autonomous-pr` or `autonomous-goal`: push and open without asking.
+   At every level: never from or onto `main` directly, never force-push, never merge, except the agent's
+   own pull request inside a declared goal at the `autonomous-goal` level, under the git action gate's
+   conditions.
 2. **Check the state**: the branch is up to date with its base, the full check is green, no work-in-progress
    or fixup commits remain, nothing relevant is left uncommitted.
 3. **Write the description**:
@@ -68,4 +70,5 @@ stale work. When several branches merge into the same base, a request reported r
 already conflict; only the forge's own answer, read just before saying so, makes "ready" true.
 
 ## When to apply
-On demand, when a branch holds a complete deliverable. Merging stays a human act, whatever the forge.
+On demand, when a branch holds a complete deliverable. Merging stays a human act, whatever the forge, but for
+the declared-goal exception of the git action gate.

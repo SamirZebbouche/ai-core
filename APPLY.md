@@ -176,8 +176,9 @@ default). Landmarks:
   source (file, sentence) and your reading; the human corrects it at the diff. Otherwise, or if it is
   ambiguous, present the options and their criteria, and **ask**. Never guess it. Write the choice in "In
   this project". `kb apply` flags (`⚠`) each choice practice still undecided;
-- `git-action-gate`: the level (`none`, `commit`, `pr`, `autonomous-pr`), taken from a written, quoted
-  declaration, or asked; never inferred. And the orchestrator lock: `locked` by default; it is lifted only by
+- `git-action-gate`: the level (`none`, `commit`, `pr`, `autonomous-pr`, `autonomous-goal`), taken from a
+  written, quoted declaration, or asked; never inferred; `autonomous-goal` only from the human's explicit
+  answer in the session, after the warnings of `CHOICES.md` step 2. And the orchestrator lock: `locked` by default; it is lifted only by
   the human's explicit answer in the session, after the warnings of `CHOICES.md` step 2;
 - `lang-conversation-and-code`: the conversation language;
 - `test-check`, `test-live`, `run-watch`: the real commands per stack (CI, task runners, project scripts), as
