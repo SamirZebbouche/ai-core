@@ -29,10 +29,23 @@ export function parseTerms(text) {
 
 const escapeRegex = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// A name leaks under many spellings: "demo-shop" also matches "Demo shop", "DemoShop", "demo_shop".
+// Case-insensitive by hand: the `i` flag would make \p{Lu} and \p{Ll} match both cases.
+const anyCase = ch => {
+  const [lower, upper] = [ch.toLowerCase(), ch.toUpperCase()];
+  if (lower === upper || [...lower].length > 1 || [...upper].length > 1) return escapeRegex(ch);
+  return `[${escapeRegex(lower)}${escapeRegex(upper)}]`;
+};
+
+// A term matches whole words only, so "art" never fires inside "start" or "artefact". A camelCase hump
+// is a word edge too: identifiers like "ArtClient" or "loadARTConfig" still leak the name.
+const WORD_START = '(?:(?<![\\p{L}\\p{N}])|(?<=\\p{Ll})(?=\\p{Lu}))';
+const WORD_END = '(?:(?![\\p{L}\\p{N}])|(?<=\\p{Ll})(?=\\p{Lu})|(?=\\p{Lu}\\p{Ll}))';
+
+// A name leaks under many spellings: "demo-shop" also matches "Demo shop", "DemoShop", "demo_shop",
+// and "ART" matches "A-R-T" or "a_r_t".
 function termRegex(term) {
-  const parts = term.split(/[-_. ]+/).filter(Boolean).map(escapeRegex);
-  return new RegExp(parts.join('[-_. ]?'), 'gi');
+  const letters = [...term.replace(/[-_. ]+/g, '')].map(anyCase);
+  return new RegExp(`${WORD_START}${letters.join('[-_. ]?')}${WORD_END}`, 'gu');
 }
 
 export function scanText(text, { terms = [] } = {}) {

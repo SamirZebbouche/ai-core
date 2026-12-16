@@ -48,8 +48,21 @@ un amendement vaut mieux qu'un doublon. L'humain choisit lesquelles traiter.
 - les noms de domaine présents dans la configuration **versionnée** (`git -C <projet> ls-files`). Ne lis
   jamais `.env`, un secret ou un fichier non versionné.
 
-Écris-la, un terme par ligne, dans un fichier du **dossier temporaire de la session**. Le fichier personnel
-`~/.kb/denylist.txt` (clients, projets, collègues) s'y ajoute s'il existe.
+Écris-la, un terme par ligne, dans un fichier du **dossier temporaire de la session**.
+
+La **liste personnelle** (clients, projets, collègues) s'y ajoute **toujours** : le fichier désigné par la
+variable d'environnement `DENYLIST`, sinon `DENYLIST.txt` placé à côté du dépôt ai-core (dans son dossier
+parent). Elle n'est jamais dans un dépôt ; ne l'affiche pas, vérifie seulement qu'elle existe :
+
+```bash
+liste="${DENYLIST:-../DENYLIST.txt}"; test -s "$liste" && echo "liste personnelle : trouvée"
+```
+```powershell
+$liste = if ($env:DENYLIST) { $env:DENYLIST } else { '../DENYLIST.txt' }; if ((Test-Path $liste) -and (Get-Item $liste).Length) { 'liste personnelle : trouvée' }
+```
+
+Introuvable ou vide : **STOP**. Dis-le à l'humain et attends qu'il la fournisse ; la récolte ne continue
+jamais sans elle.
 
 ## 3. Rédiger chaque pratique
 Format `practices/<id>.md` (ADR-0006 §3), **en anglais** :
@@ -94,7 +107,7 @@ Si une réponse est non : réécris, ou écarte la pratique et dis pourquoi.
 
 ## 5. Contrôles déterministes
 ```bash
-node tools/kb.mjs leak-check --terms <termes> [--terms ~/.kb/denylist.txt] <fichiers rédigés>
+node tools/kb.mjs leak-check --terms <termes> --terms "$liste" <fichiers rédigés>
 node tools/kb.mjs validate
 node tools/kb.mjs catalog
 node tools/kb.mjs check-versions main
@@ -134,6 +147,7 @@ l'amendement par la nouvelle version, sans conflit.
 - recopier un fichier, un diff ou un extrait du projet dans ai-core ;
 - écrire la liste des termes interdits dans ai-core ;
 - lire `.env`, des secrets ou des fichiers non versionnés ;
+- lancer le contrôle de fuite sans la liste personnelle ;
 - committer ou pousser au-delà du niveau déclaré ;
 - merger la PR ;
 - ignorer ou contourner un résultat du contrôle de fuite.

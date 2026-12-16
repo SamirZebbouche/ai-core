@@ -21,7 +21,7 @@ docs/adr/                    ← les décisions de la base
 | Commande | Rôle |
 |---|---|
 | `validate` | chaque pratique respecte le format (ADR-0006) |
-| `leak-check [--terms <f>] <chemins>` | motifs génériques de fuite + termes interdits (jamais stockés ici) |
+| `leak-check [--terms <f>] <chemins>` | motifs génériques de fuite + termes interdits en mot entier (jamais stockés ici ; liste personnelle : `$DENYLIST`, sinon `DENYLIST.txt` à côté du dépôt) |
 | `catalog [--check]` | (re)génère `CATALOG.md` |
 | `inventory <projet>` | agents détectés, pratiques tamponnées, règles locales d'un projet |
 | `status <projet>` | état de chaque pratique installée (`up-to-date`, `update`, `amended`, `conflict`…) |
