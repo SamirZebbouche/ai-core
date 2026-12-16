@@ -193,7 +193,8 @@ origine → projet et origine → base. États exposés par `kb status` : `up-to
 l'historique).
 
 ### 9. Outillage déterministe
-`tools/` dans ai-core uniquement : Node ≥ 18, zéro dépendance, en TDD. *Amendement du 2026-12-16*
+`tools/` dans ai-core uniquement : Node ≥ 24 (*amendement du 2026-12-16* : Node ≥ 18 auparavant ; la CI
+ne teste plus que Node 24), zéro dépendance, en TDD. *Amendement du 2026-12-16*
 ([ADR-0007](ADR-0007-distribution-en-plug-in.md)) : le plug-in les exécute depuis un clone d'ai-core, avec
 `--base`. Il couvre ce qui exige une égalité
 exacte ou un contrôle reproductible : contrôle de fuite (partagé par la récolte et la CI), extraction et

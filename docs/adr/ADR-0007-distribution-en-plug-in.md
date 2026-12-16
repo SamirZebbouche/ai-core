@@ -5,6 +5,7 @@
 - **Amendé** : 2026-12-16, §6 « Version locale » (branche `feat/2026-12-16-local-ai-core`) : trois
   procédures, récolte dans le clone, fusion logique des évolutions officielles.
 - **Amendé** : 2026-12-16, §7 « Contribuer » (branche `feat/2026-12-16-contribute`) : `/ai-core:contribute`.
+- **Amendé** : 2026-12-16, §3 et conséquences (branche `chore/2026-12-16-node-24`) : Node ≥ 24 au lieu de ≥ 18.
 
 ## Contexte
 
@@ -46,7 +47,8 @@ catalogue distant doit apporter cet historique, pas seulement les fichiers du jo
 - Les commandes s'exécutent avec les `tools/` du clone : `node <clone>/tools/kb.mjs <commande> … --base
   <clone>`. L'option `--base` (ajoutée en TDD) désigne la base : pratiques, catalogue et historique git y
   sont lus, quel que soit le dossier courant. Sans elle, la base reste le dossier courant (usage interne).
-- Prérequis sur la machine du projet ciblé : git et Node ≥ 18 (ADR-0006 §9 : zéro dépendance).
+- Prérequis sur la machine du projet ciblé : git et Node ≥ 24 (ADR-0006 §9 : zéro dépendance). *Amendé le
+  2026-12-16 : Node ≥ 18 auparavant.*
 
 ### 4. Publication
 - La version du plug-in est celle du **dernier tag `v*`** (le plus haut dans l'ordre des versions, qu'il
@@ -179,7 +181,7 @@ Branches écartées pour le §7 :
 ## Conséquences
 - ➕ Les deux flux partent du projet ciblé, avec n'importe quel agent ; toujours la dernière version.
 - ➕ Une seule procédure ; l'outillage et le catalogue viennent toujours du même commit.
-- ➖ git, Node ≥ 18 et le réseau sont requis à l'appel ; le premier appel clone le dépôt.
+- ➖ git, Node ≥ 24 et le réseau sont requis à l'appel ; le premier appel clone le dépôt.
 - ➖ Le code de `main` s'exécute sur la machine du projet ciblé : `main` doit rester protégée par la revue.
 - ➕ (§6) Chacun récolte dans sa version locale et continue de recevoir les évolutions officielles.
 - ➖ (§6) La fusion logique demande du jugement : l'agent propose, le pilote tranche les vrais désaccords. Une

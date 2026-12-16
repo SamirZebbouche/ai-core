@@ -5,7 +5,7 @@
   "type": "module",
   "description": "Personal knowledge base of practices, with its tooling and the ai-core plug-in (plugin/). Not published on npm.",
   "engines": {
-    "node": ">=18"
+    "node": ">=24"
   },
   "scripts": {
     "test": "node --test",

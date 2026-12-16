@@ -18,7 +18,7 @@ The `ai-core` plug-in (`/ai-core:apply`) and ai-core's internal command (`kb-app
 ## Get the base
 Skip this when working from inside ai-core.
 
-1. Prerequisites: git and Node ≥ 18. Missing: stop and say which.
+1. Prerequisites: git and Node ≥ 24. Missing: stop and say which.
 2. Find the clone: `$AI_CORE_HOME` if it is set, otherwise `$HOME/.ai-core` if it exists. Neither: **before
    cloning, ask the human** whether they already have a clone of ai-core on this machine, and where. Never
    search the disk for one.

@@ -18,7 +18,7 @@ plugin/                      ← le plug-in ai-core : /ai-core:apply, /ai-core:c
 .claude/skills/kb-choices/   ← renvoie vers CHOICES.md, depuis ai-core
 .claude/skills/kb-harvest/   ← renvoie vers HARVEST.md, depuis ai-core
 .claude/skills/kb-contribute/ ← renvoie vers CONTRIBUTE.md, depuis ai-core
-tools/                       ← l'outillage déterministe (Node ≥ 18, zéro dépendance)
+tools/                       ← l'outillage déterministe (Node ≥ 24, zéro dépendance)
 docs/adr/                    ← les décisions de la base
 ```
 
@@ -73,7 +73,7 @@ Les formats, les marqueurs et les règles de mise à jour sont décrits dans
   le zip de la dernière release, et l'importer comme plug-in dans Claude.
 - **À l'appel**, le plug-in tient un clone d'ai-core dans `$AI_CORE_HOME`, sinon `$HOME/.ai-core`. S'il n'y en
   a pas, il demande d'abord si un clone existe déjà sur le poste, et propose de faire pointer `AI_CORE_HOME`
-  dessus ; sinon il clone dans `$HOME/.ai-core`. Puis il le met à jour. Prérequis : git, Node ≥ 18.
+  dessus ; sinon il clone dans `$HOME/.ai-core`. Puis il le met à jour. Prérequis : git, Node ≥ 24.
 - **Version locale** : `/ai-core:harvest` récolte sur la branche `local` du clone. Ensuite, chaque appel y
   intègre les évolutions officielles par une **fusion logique**, pratique par pratique, sans doublon ni
   contradiction ; un vrai désaccord est tranché par l'humain (ADR-0007 §6).
