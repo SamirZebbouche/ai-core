@@ -72,8 +72,8 @@ Present the catalogue by domain (`id`, title, type, delivery, description), mark
 
 For practices already installed:
 - `update`: offer the update (the local section is kept);
-- `amended`: leave it alone; it is a harvest candidate: tell the human it can be proposed to the base with
-  `/kb-harvest`, run from inside ai-core;
+- `amended`: leave it alone; it is a harvest candidate: tell the human it can be harvested with
+  `/ai-core:harvest` (into their local version), or proposed to ai-core with `/kb-harvest` from inside it;
 - `conflict`: handle it in A5;
 - `orphan` (removed from the base): offer to remove it, or to unstamp it so it becomes local;
 - `unknown-origin`: explain, and offer `take-base` or leaving it as it is.
@@ -104,8 +104,8 @@ For each duplicate, close match or conflict, present:
      edit listed in the diff);
    - **keep the local rule** and do not install the practice;
    - **install both**, with the precedence written in "In this project";
-   - **keep the local rule and harvest it** as an amendment if it is better (suggest `/kb-harvest` from
-     inside ai-core afterwards).
+   - **keep the local rule and harvest it** as an amendment if it is better (suggest `/ai-core:harvest`
+     afterwards, or `/kb-harvest` from inside ai-core).
 
 An unresolved conflict **excludes** the practice from the installation.
 
