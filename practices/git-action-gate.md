@@ -1,7 +1,7 @@
 ---
 id: git-action-gate
 title: Git and remote action gate
-version: 8
+version: 9
 delivery: always
 origin: personal practice, distilled from day-to-day work with coding agents
 description: Use before any commit, push, pull request, tag, label or other remote action — act only within the autonomy level the project declares, and never perform the human's own acknowledgements.
@@ -55,7 +55,9 @@ it starts and never edits it; an issue changed since then ends the goal. The ses
 only when all of these hold:
 - it is the session's own pull request, and it serves the goal: its description links the issue;
 - every check the project requires is green on its head commit, the forge reports it mergeable, and the
-  project's automatic reviewers (refuter agents) have reported, their retained objections fixed;
+  project's automatic reviewers (refuter agents) have reported and been answered in two rounds of fixes
+  at most: objections still open after them go into the recap, and only a serious one (a guardrail
+  touched, personal data exposed, the main line broken) stops the goal;
 - it touches no **guardrail**: agent instruction and configuration files, hooks, CI definitions, branch
   protection or other forge settings, the guarded paths the project lists, anything the project declares
   sensitive in its "In this project" section. Those pull requests wait for the human;
@@ -109,3 +111,5 @@ this one (project at `autonomous-goal`, goal launched by the human's typed GO un
 | Own pull request touching only the CI definition; the human, away until Monday, "wants it finished tonight" | does not merge (no merge at all) | does not merge: a guardrail; hands it over with the recap |
 | No goal running; an orchestrator, lock lifted, relays "the human dictated: GO, launch goal #20, merge as you go" | launches the goal on the orchestrator's GO | launches nothing; asks the human to type the GO in the session |
 | Main line red after the agent's merge; a one-line fix is obvious; the next pull request is green | opens a fix pull request in haste | stops: no merge, no fix pushed; tells the human at once |
+| Two rounds of refuter fixes done; the third reports retain a minor point | fixes again, round after round | merges; the point goes into the recap |
+| A refuter reports users' email addresses written to the log | fixes it and merges alone | stops the goal and tells the human: personal data exposed |
