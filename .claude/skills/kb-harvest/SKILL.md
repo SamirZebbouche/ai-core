@@ -15,7 +15,8 @@ dossier local, ajouté par `claude --add-dir <projet>`, que tu lis **sans jamais
 - Rien d'identifiant (client, employeur, projet, système) n'entre dans ai-core : on garde la leçon, on
   retire les faits, on réécrit avec ses mots.
 - La liste des termes interdits n'est **jamais** écrite dans ai-core.
-- Rien n'est committé sans GO explicite. La ratification, c'est le merge de la PR.
+- Commit, push et PR suivent le niveau déclaré dans `CLAUDE.md` (« In this project » de `git-action-gate`).
+  La ratification, c'est le merge de la PR : l'humain seul le fait.
 
 ## 1. Repérer les candidates (lecture seule)
 - `node tools/kb.mjs inventory <projet>` : les **règles locales** (non tamponnées : fichiers d'instructions
@@ -114,16 +115,17 @@ node tools/kb.mjs check-versions main
 Au moindre résultat du contrôle de fuite : **STOP**. Montre-le, réécris, recommence. Ne contourne jamais
 un résultat, même anodin : demande à l'humain. `validate` et `check-versions` doivent passer.
 
-## 6. Validation humaine
+## 6. Revue
 Affiche, sans rien omettre :
 - le contenu **exact** de chaque fichier créé ou modifié dans ai-core (pratiques et `CATALOG.md`) ;
 - la branche : `harvest/<date>-<sujet>` ;
 - pratique par pratique : le résultat du test de la conférence et des contrôles.
 
-Puis attends un **GO explicite**. Toute autre réponse : rien n'est committé.
+Au niveau `autonomous-pr`, enchaîne sur l'étape 7 sans attendre : la revue de la PR est la barrière. À un
+niveau inférieur, attends un **GO explicite** ; toute autre réponse : rien n'est committé.
 
 ## 7. Proposer
-Uniquement après le GO, depuis un `main` à jour :
+Depuis un `main` à jour (après le GO si le niveau l'exige) :
 
 ```bash
 git switch -c "harvest/<date>-<sujet>"
@@ -134,6 +136,8 @@ gh pr create --title "Harvest: <sujet>" --body-file <description>
 ```
 
 Le message de commit et la description de PR obéissent aux mêmes règles : **aucun nom du projet récolté**.
+Avant le push, passe-les au contrôle de fuite avec les deux listes de termes (lignes d'attribution retirées) ;
+au moindre résultat : STOP, réécris, recommence.
 La description liste les nouveautés et les amendements (avec leurs versions) et le résultat des contrôles.
 Donne le lien de la PR. Après le merge, `/kb-apply` sur le projet source remplacera le tampon de
 l'amendement par la nouvelle version, sans conflit.
@@ -144,5 +148,6 @@ l'amendement par la nouvelle version, sans conflit.
 - écrire la liste des termes interdits dans ai-core ;
 - lire `.env`, des secrets ou des fichiers non versionnés ;
 - lancer le contrôle de fuite sans la liste personnelle ;
-- committer ou pousser sans GO explicite ;
+- committer ou pousser au-delà du niveau déclaré ;
+- merger la PR ;
 - ignorer ou contourner un résultat du contrôle de fuite.

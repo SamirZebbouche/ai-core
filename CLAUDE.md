@@ -182,7 +182,8 @@ invariants hold at every level.
 <!-- /ai-core:git-action-gate -->
 
 ### In this project
-Level: `pr` — `kb-harvest` pousse sa branche et ouvre la PR après GO.
+Level: `autonomous-pr` — commit, push de sa branche et PR sans demander, `kb-harvest` compris ; la revue
+de la PR est la barrière et le merge reste à l'humain.
 
 <!-- ai-core:test-tdd-cycle@v4 -->
 ## Test-driven development cycle
