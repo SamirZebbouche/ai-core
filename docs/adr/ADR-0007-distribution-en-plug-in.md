@@ -32,8 +32,8 @@ catalogue distant doit apporter cet historique, pas seulement les fichiers du jo
   (`git pull --ff-only`) à chaque appel.
 - Le clone apporte la dernière version ratifiée (`main`), l'**historique complet** et les `tools/` de la même
   révision.
-- Tant que le dépôt est privé, l'accès passe par les identifiants git de la machine ; public, il n'en faut
-  plus.
+- Le dépôt est public : le clone ne demande pas d'identifiants. (Écrit d'abord pour un dépôt privé, où
+  l'accès passait par les identifiants git de la machine.)
 - Le clone est en lecture seule pour l'agent : une mise à jour qui ne passe pas en avance rapide est un
   arrêt, signalé à l'humain, jamais une réécriture.
 

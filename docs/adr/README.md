@@ -5,7 +5,7 @@ Format : contexte · décision · branches écartées · conséquences · statut
 
 | # | Décision | Statut |
 |---|---|---|
-| [0006](ADR-0006-refonte-base-de-connaissance.md) | **Refonte** : base personnelle privée, pratiques `practices/<id>.md`, application et récolte délibérées | 🟡 Proposé |
+| [0006](ADR-0006-refonte-base-de-connaissance.md) | **Refonte** : base personnelle (publique depuis le 2026-12-16), pratiques `practices/<id>.md`, application et récolte délibérées | 🟡 Proposé |
 | [0007](ADR-0007-distribution-en-plug-in.md) | **Plug-in** : `/ai-core:apply` et `/ai-core:choices` lancés depuis le projet ciblé, clone persistant, `APPLY.md` seule procédure | 🟡 Proposé |
 
 Les ADR 0001 à 0005 (ancien ai-core : sync npm, adapters générés) sont remplacés par l'ADR-0006 et restent

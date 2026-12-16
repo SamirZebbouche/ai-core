@@ -1,7 +1,7 @@
 # ai-core — base de connaissance personnelle
 
 Mes bonnes pratiques ratifiées : travail avec les agents IA, ingénierie logicielle, architecture, infra, méthode.
-Repo privé, un seul utilisateur.
+Repo public, sous [licence MIT](LICENSE), un seul utilisateur.
 
 ## Ce qu'il y a dedans
 
