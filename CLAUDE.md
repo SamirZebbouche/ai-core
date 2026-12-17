@@ -11,7 +11,7 @@ Ce repo est ma **base de connaissance personnelle** (dépôt public). Décisions
 - **Une pratique** = un bloc cohérent qu'on adopte ou refuse d'un coup. Son `id` est **immuable**.
   **Toute** modification de sa partie canonique incrémente `version`.
 - **Aucune URL ni chemin absolu** dans une pratique : on cite titre et auteur.
-- Après toute modification de `practices/` : `node tools/kb.mjs validate`, `leak-check practices` et
+- Après toute modification de `practices/` : `bash tools/kb validate`, `leak-check practices` et
   `catalog` (la CI vérifie aussi `catalog --check` et `check-versions`). Outillage : `README.md`.
 
 ## Confidentialité — toujours actif ici
@@ -364,7 +364,7 @@ explanation makes no claim to verify.
 <!-- /ai-core:method-verify-before-claiming -->
 
 ### In this project
-Preuves ici : `npm test` pour l'outillage ; `node tools/kb.mjs validate`, `leak-check practices`, `catalog --check` et `check-versions origin/main` pour les pratiques ; `kb status` pour un projet équipé.
+Preuves ici : `npm test` pour l'outillage ; `bash tools/kb validate`, `leak-check practices`, `catalog --check` et `check-versions origin/main` pour les pratiques ; `kb status` pour un projet équipé.
 
 <!-- ai-core:method-self-contained-replies@v1 -->
 ## Write each reply to stand alone
