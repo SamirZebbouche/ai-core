@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const KB = join(dirname(fileURLToPath(import.meta.url)), '..', 'tools', 'kb.mjs');
+import { runKb } from './helpers/kb.mjs';
 
 const practiceText = (id, version, rule) => `---
 id: ${id}
@@ -54,7 +54,7 @@ function withDivergedBase(fn) {
     write('CATALOG.md', 'c2\n');
     commit('official');
     git('switch', '-q', 'local');
-    const kb = (...args) => spawnSync(process.execPath, [KB, ...args], { cwd: base, encoding: 'utf8' });
+    const kb = (...args) => runKb([...args], { cwd: base, encoding: 'utf8' });
     return fn({ kb, mergeBase: git('merge-base', 'HEAD', 'main') });
   } finally {
     rmSync(base, { recursive: true, force: true });

@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePractice } from '../tools/lib/practice.mjs';
-import { renderSkill, renderInstructionBlock } from '../tools/lib/render.mjs';
-import { targetsFor, planChanges, activationReminders, choiceReminders } from '../tools/lib/plan.mjs';
-import { unifiedDiff } from '../tools/lib/diff.mjs';
+import { parsePractice } from './helpers/kb.mjs';
+import { renderSkill, renderInstructionBlock } from './helpers/kb.mjs';
+import { targetsFor, planChanges, activationReminders, choiceReminders } from './helpers/kb.mjs';
+import { unifiedDiff } from './helpers/kb.mjs';
 
 const make = (id, { version = 1, delivery = 'on-demand', command = false } = {}) => parsePractice(`---
 id: ${id}

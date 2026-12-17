@@ -23,21 +23,47 @@ jobs:
         with:
           node-version: ${{ matrix.node }}
       - run: npm test
+      # Ubuntu's default awk may be gawk: run the suite on mawk too, the other common POSIX awk.
+      - run: command -v mawk || sudo apt-get install -y mawk
+      - run: npm test
+        env:
+          KB_AWK: mawk
+
+  # The tooling runs on the user's machine: macOS (bash 3.2, BSD awk) and Windows (Git Bash) as well.
+  portability:
+    name: Tooling tests (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - run: bash --version | head -1
+      - run: npm test
+      - name: The tooling checks ai-core itself
+        run: |
+          bash tools/kb validate
+          bash tools/kb leak-check practices
+          bash tools/kb catalog --check
 
   practices:
     name: Practices — format, leaks, catalogue
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '24'
       - name: Format (ADR-0006)
-        run: node tools/kb.mjs validate
+        run: bash tools/kb validate
       - name: Generic leak patterns — a finding means rewrite, never bypass
-        run: node tools/kb.mjs leak-check practices
+        run: bash tools/kb leak-check practices
       - name: Catalogue in sync with the practices
-        run: node tools/kb.mjs catalog --check
+        run: bash tools/kb catalog --check
 
   versions:
     name: Practices — version bumped on every canonical change
@@ -47,8 +73,5 @@ jobs:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v5
-        with:
-          node-version: '24'
       - name: A changed canonical part without a bump would make installed origins ambiguous
-        run: node tools/kb.mjs check-versions origin/${{ github.base_ref }}
+        run: bash tools/kb check-versions origin/${{ github.base_ref }}

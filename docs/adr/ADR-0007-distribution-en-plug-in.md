@@ -6,6 +6,8 @@
   procédures, récolte dans le clone, fusion logique des évolutions officielles.
 - **Amendé** : 2026-12-16, §7 « Contribuer » (branche `feat/2026-12-16-contribute`) : `/ai-core:contribute`.
 - **Amendé** : 2026-12-16, §3 et conséquences (branche `chore/2026-12-16-node-24`) : Node ≥ 24 au lieu de ≥ 18.
+- **Amendé** : 2026-12-16, §3, §6 et conséquences (branche `feat/2026-12-16-shell-tooling`, issue #52) :
+  l'outillage passe en bash et Git ; Node sort des prérequis.
 
 ## Contexte
 
@@ -44,11 +46,11 @@ catalogue distant doit apporter cet historique, pas seulement les fichiers du jo
   seule ; la version locale vit sur la branche `local`.*
 
 ### 3. L'outillage : celui du clone, avec `--base`
-- Les commandes s'exécutent avec les `tools/` du clone : `node <clone>/tools/kb.mjs <commande> … --base
-  <clone>`. L'option `--base` (ajoutée en TDD) désigne la base : pratiques, catalogue et historique git y
+- Les commandes s'exécutent avec les `tools/` du clone : `bash <clone>/tools/kb <commande> … --base
+  <clone>` (*amendé le 2026-12-16, issue #52* : `node <clone>/tools/kb.mjs` auparavant). L'option `--base` (ajoutée en TDD) désigne la base : pratiques, catalogue et historique git y
   sont lus, quel que soit le dossier courant. Sans elle, la base reste le dossier courant (usage interne).
-- Prérequis sur la machine du projet ciblé : git et Node ≥ 24 (ADR-0006 §9 : zéro dépendance). *Amendé le
-  2026-12-16 : Node ≥ 18 auparavant.*
+- Prérequis sur la machine du projet ciblé : git et bash, celui de Git Bash sous Windows (ADR-0006 §9).
+  *Amendé le 2026-12-16 (issue #52) : Node ≥ 24 auparavant, et Node ≥ 18 avant lui.*
 
 ### 4. Publication
 - La version du plug-in est celle du **dernier tag `v*`** (le plus haut dans l'ordre des versions, qu'il
@@ -86,7 +88,7 @@ But : chacun fait évoluer **sa version locale** d'ai-core tout en profitant des
 
 **Un clone déjà présent.** Sans `AI_CORE_HOME` ni `$HOME/.ai-core`, l'agent demande à l'humain, avant de
 cloner, s'il a déjà un clone d'ai-core et où ; jamais de recherche sur le disque. Si oui, ce clone sert de
-base (contrôlé : `APPLY.md`, `tools/kb.mjs`, remote `origin`), et l'agent propose de fixer `AI_CORE_HOME`
+base (contrôlé : `APPLY.md`, `tools/kb`, remote `origin`), et l'agent propose de fixer `AI_CORE_HOME`
 vers lui ; il ne lance la commande que sur un oui explicite. Le contrôle de branche ci-dessous s'y applique :
 un dépôt de travail sur une autre branche, ou modifié, est un arrêt. Branche écartée : la recherche
 automatique d'un clone (lente, intrusive, et un dossier trouvé n'est pas forcément celui à utiliser).
@@ -181,7 +183,7 @@ Branches écartées pour le §7 :
 ## Conséquences
 - ➕ Les deux flux partent du projet ciblé, avec n'importe quel agent ; toujours la dernière version.
 - ➕ Une seule procédure ; l'outillage et le catalogue viennent toujours du même commit.
-- ➖ git, Node ≥ 24 et le réseau sont requis à l'appel ; le premier appel clone le dépôt.
+- ➖ git, bash et le réseau sont requis à l'appel ; le premier appel clone le dépôt.
 - ➖ Le code de `main` s'exécute sur la machine du projet ciblé : `main` doit rester protégée par la revue.
 - ➕ (§6) Chacun récolte dans sa version locale et continue de recevoir les évolutions officielles.
 - ➖ (§6) La fusion logique demande du jugement : l'agent propose, le pilote tranche les vrais désaccords. Une

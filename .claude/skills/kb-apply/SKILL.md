@@ -11,7 +11,7 @@ La procédure est **`APPLY.md`**, à la racine d'ai-core : la seule source, part
 
 Lis `APPLY.md` en entier et suis sa **partie A « Apply »**, avec :
 - **BASE** = ai-core, le dossier courant : pas de clone à mettre à jour (saute « Get the base ») ;
-  `kb <commande>` s'écrit `node tools/kb.mjs <commande>` ;
+  `kb <commande>` s'écrit `bash tools/kb <commande>` ;
 - **PROJECT** = le dossier donné en argument, ajouté à la session par `claude --add-dir <projet>`.
 
 Formats et décisions : `docs/adr/ADR-0006-refonte-base-de-connaissance.md`,

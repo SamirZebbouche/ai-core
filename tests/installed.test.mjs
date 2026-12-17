@@ -1,8 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePractice } from '../tools/lib/practice.mjs';
-import { renderSkill, renderInstructionBlock } from '../tools/lib/render.mjs';
-import { findStampedBlocks, canonicalOf, inventory, ruleFileKind, importsOf } from '../tools/lib/installed.mjs';
+import { parsePractice } from './helpers/kb.mjs';
+import { renderSkill, renderInstructionBlock } from './helpers/kb.mjs';
+import { findStampedBlocks, canonicalOf, inventory, ruleFileKind, importsOf } from './helpers/kb.mjs';
 
 const practice = (id, version = 1, extra = '') => parsePractice(`---
 id: ${id}

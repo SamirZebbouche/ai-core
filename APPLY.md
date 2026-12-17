@@ -11,18 +11,18 @@ The `ai-core` plug-in (`/ai-core:apply`) and ai-core's internal command (`kb-app
   current working directory; from inside ai-core, it is the folder given to the command.
 - **BASE**: the ai-core folder whose catalogue is applied: the persistent clone (see "Get the base"), or the
   ai-core repository itself when working from inside it.
-- **`kb <command>`** means `node "<BASE>/tools/kb.mjs" <command> … --base "<BASE>"`: the tooling and the
+- **`kb <command>`** means `bash "<BASE>/tools/kb" <command> … --base "<BASE>"`: the tooling and the
   catalogue always come from the same commit.
 - Talk to the human in their language; the files you write follow the project's languages.
 
 ## Get the base
 Skip this when working from inside ai-core.
 
-1. Prerequisites: git and Node ≥ 24. Missing: stop and say which.
+1. Prerequisites: git and bash (Git Bash on Windows). Missing: stop and say which.
 2. Find the clone: `$AI_CORE_HOME` if it is set, otherwise `$HOME/.ai-core` if it exists. Neither: **before
    cloning, ask the human** whether they already have a clone of ai-core on this machine, and where. Never
    search the disk for one.
-   - **Yes**: check the folder holds `APPLY.md` and `tools/kb.mjs`, and that its `origin` remote is the
+   - **Yes**: check the folder holds `APPLY.md` and `tools/kb`, and that its `origin` remote is the
      repository below (HTTPS or SSH form); otherwise say so and ask again. Use it as the clone, and offer to
      set `AI_CORE_HOME` to it, so that later calls find it: give the command for their shell, and run it
      only on an explicit yes.
@@ -164,7 +164,7 @@ Guards on these resolutions:
 
 For a practice installed in `conflict` with the base: `kb diff <PROJECT> <id>` shows origin → project and
 origin → base. Give your opinion, then ask: **keep the project's version** (and harvest it) or **take the
-base** (`"resolve": "take-base"`). There is no third way: a merged canonical part would match no version.
+base** (`resolve: take-base` in the plan). There is no third way: a merged canonical part would match no version.
 
 ### A6. Contextualise: discover, confirm, freeze
 For each practice, propose its "In this project" section from what the project shows, have it confirmed,
@@ -191,14 +191,25 @@ For a practice already installed, keep its current local section (omit `local` i
 human changes it.
 
 ### A7. Plan and diff
-Write the JSON plan in the session's temporary folder:
+Write the plan in the session's temporary folder, as plain text:
 
-```json
-{ "agents": ["claude", "codex"],
-  "practices": [ { "id": "git-action-gate", "local": "Level: `commit`" },
-                 { "id": "git-commit" },
-                 { "id": "test-check", "resolve": "take-base" } ] }
+```text
+agents: claude codex
+practice: git-action-gate
+local:
+Level: `commit`
+.
+practice: git-commit
+practice: test-check
+resolve: take-base
 ```
+
+- `agents:` lists the agents, separated by spaces;
+- each `practice:` line starts an entry; the lines below it belong to that entry;
+- `local:` gives the whole "In this project" section: the lines after it, up to a line holding only `.`.
+  A section line that holds only `.` is written `..`. No `local:`: the installed section is kept;
+- `resolve: take-base` settles a conflict by taking the base (see A5);
+- blank lines between entries are ignored.
 
 Run `kb apply --plan <plan> --project <PROJECT>`. An error (amendment, conflict, local skill with the same
 name) sends you back to A5 and A6.

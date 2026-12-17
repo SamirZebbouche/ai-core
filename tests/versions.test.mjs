@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parsePractice } from '../tools/lib/practice.mjs';
-import { renderSkill, renderInstructionBlock } from '../tools/lib/render.mjs';
-import { classify, versionBumpErrors, statusOf } from '../tools/lib/versions.mjs';
-import { planChanges } from '../tools/lib/plan.mjs';
+import { parsePractice } from './helpers/kb.mjs';
+import { renderSkill, renderInstructionBlock } from './helpers/kb.mjs';
+import { classify, versionBumpErrors, statusOf } from './helpers/kb.mjs';
+import { planChanges } from './helpers/kb.mjs';
 
 const make = ({ id = 'git-a', version = 1, rule = 'Rule.', delivery = 'on-demand', examples = '' } = {}) => parsePractice(`---
 id: ${id}

@@ -11,7 +11,7 @@ La procédure est **`HARVEST.md`**, à la racine d'ai-core : la seule source, pa
 étape.
 
 Lis `HARVEST.md` en entier et suis-le dans son cas **« inside ai-core »**, avec :
-- **BASE** = ai-core, le dossier courant ; `kb <commande>` s'écrit `node tools/kb.mjs <commande>` ;
+- **BASE** = ai-core, le dossier courant ; `kb <commande>` s'écrit `bash tools/kb <commande>` ;
 - **PROJECT** = le dossier donné en argument, ajouté à la session par `claude --add-dir <projet>` ;
 - commit, push et PR selon le niveau déclaré dans `CLAUDE.md` (« In this project » de `git-action-gate`) ;
   la ratification, c'est le merge de la PR, que l'humain seul fait.

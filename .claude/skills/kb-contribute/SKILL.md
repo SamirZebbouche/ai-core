@@ -12,7 +12,7 @@ La procédure est **`CONTRIBUTE.md`**, à la racine d'ai-core : la seule source,
 
 Lis `CONTRIBUTE.md` en entier et suis-le, avec :
 - **BASE** = ai-core, le dossier courant, qui doit porter la branche `local` (dépôt de travail utilisé comme
-  clone) ; `kb <commande>` s'écrit `node tools/kb.mjs <commande>` ;
+  clone) ; `kb <commande>` s'écrit `bash tools/kb <commande>` ;
 - push et PR selon le niveau déclaré dans `CLAUDE.md` (« In this project » de `git-action-gate`) ; la fusion
   des PR reste à l'humain.
 
